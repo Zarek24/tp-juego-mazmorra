@@ -213,9 +213,454 @@ class GestionHeroes:
 #   - Atributos: lista de salas (minimo 10 salas).
 #   - Metodos: gen_mazmorra(self), prox_sala(self).
 
+# ==============================================================================
+# MODULO 3: CLASES DE MAZMORRA Y SALAS
+# ==============================================================================
+
+class Sala:
+    def __init__(self, num, tipo, dif):
+        self.num = num
+        self.tipo = tipo
+        self.dif = dif
+        self.visitada = False
+
+    def ver_sala(self):
+        print()
+        print("Numero:", self.num)
+        print("Tipo:", self.tipo)
+        print("Dificultad:", self.dif)
+
+        if self.visitada:
+            print("Visitada: Si")
+        else:
+            print("Visitada: No")
+
+
 class Mazmorra:
-    def __init__(self, salas):
-        self.salas = salas
+    def __init__(self, num_salas):
+        self.num_salas = num_salas
+        self.salas = []
+        self.pos_actual = 0
+        self.completada = False
+        self.rutas = []
+
+        self.crear_rutas()
+        self.gen_mazmorra()
+
+
+    def crear_rutas(self):
+        self.rutas = [
+
+            {
+                "der": "A la derecha aparece un campo verde. El lugar parece tranquilo y desprende un aroma agradable.",
+                "izq": "A la izquierda observas un objeto brillante a lo lejos, pero la oscuridad no permite distinguir que es.",
+                "der1": "descanso",
+                "der2": "trampa",
+                "izq1": "tesoro",
+                "izq2": "monstruo"
+            },
+
+            {
+                "der": "A la derecha escuchas el sonido del agua. Parece provenir de una pequeña fuente oculta entre las rocas.",
+                "izq": "A la izquierda encuentras unas antorchas encendidas y huellas que se internan en un pasillo oscuro.",
+                "der1": "descanso",
+                "der2": "trampa",
+                "izq1": "tesoro",
+                "izq2": "monstruo"
+            },
+
+            {
+                "der": "A la derecha encuentras una puerta antigua ligeramente abierta. Una luz dorada sale desde su interior.",
+                "izq": "A la izquierda hay un sendero cubierto de flores y vegetacion. Parece tranquilo, aunque algo se mueve entre las plantas.",
+                "der1": "tesoro",
+                "der2": "monstruo",
+                "izq1": "descanso",
+                "izq2": "trampa"
+            },
+
+            {
+                "der": "A la derecha puedes ver una fogata encendida y restos de un antiguo campamento abandonado.",
+                "izq": "A la izquierda escuchas el sonido de monedas cayendo detras de una enorme puerta de piedra.",
+                "der1": "descanso",
+                "der2": "trampa",
+                "izq1": "tesoro",
+                "izq2": "monstruo"
+            },
+
+            {
+                "der": "A la derecha ves un pequeño cofre cubierto de polvo en medio del pasillo.",
+                "izq": "A la izquierda una corriente de aire fresco sale de una cueva iluminada por cristales azules.",
+                "der1": "tesoro",
+                "der2": "monstruo",
+                "izq1": "descanso",
+                "izq2": "trampa"
+            },
+
+            {
+                "der": "A la derecha encuentras varias monedas en el suelo formando un camino hacia una habitacion oscura.",
+                "izq": "A la izquierda observas una pequeña zona iluminada donde crecen plantas y hongos de diferentes colores.",
+                "der1": "tesoro",
+                "der2": "monstruo",
+                "izq1": "descanso",
+                "izq2": "trampa"
+            },
+
+            {
+                "der": "A la derecha escuchas una suave melodia proveniente de una sala iluminada por antiguas velas.",
+                "izq": "A la izquierda encuentras un corredor estrecho cubierto de marcas y rasguños sobre las paredes.",
+                "der1": "descanso",
+                "der2": "trampa",
+                "izq1": "tesoro",
+                "izq2": "monstruo"
+            },
+
+            {
+                "der": "A la derecha observas una estatua sosteniendo una gema brillante entre sus manos de piedra.",
+                "izq": "A la izquierda se encuentra una sala con un pequeño estanque de agua clara y completamente tranquila.",
+                "der1": "tesoro",
+                "der2": "monstruo",
+                "izq1": "descanso",
+                "izq2": "trampa"
+            },
+
+            {
+                "der": "A la derecha encuentras un corredor cubierto por una neblina ligera con un aroma dulce.",
+                "izq": "A la izquierda escuchas un sonido metalico que parece provenir de un objeto oculto.",
+                "der1": "descanso",
+                "der2": "trampa",
+                "izq1": "tesoro",
+                "izq2": "monstruo"
+            },
+
+            {
+                "der": "A la derecha hay una habitacion con camas antiguas y una chimenea que todavia conserva calor.",
+                "izq": "A la izquierda observas una espada brillante clavada en el suelo de una sala oscura.",
+                "der1": "descanso",
+                "der2": "trampa",
+                "izq1": "tesoro",
+                "izq2": "monstruo"
+            },
+
+            {
+                "der": "A la derecha ves una mesa antigua cubierta de alimentos que parecen sorprendentemente frescos.",
+                "izq": "A la izquierda aparece un pasillo con pequeñas piedras brillantes esparcidas por el suelo.",
+                "der1": "descanso",
+                "der2": "trampa",
+                "izq1": "tesoro",
+                "izq2": "monstruo"
+            },
+
+            {
+                "der": "A la derecha escuchas el canto de pequeños pajaros provenientes de una abertura entre las rocas.",
+                "izq": "A la izquierda observas unas cadenas rotas y un cofre cerrado al fondo de una antigua celda.",
+                "der1": "descanso",
+                "der2": "trampa",
+                "izq1": "tesoro",
+                "izq2": "monstruo"
+            },
+
+            {
+                "der": "A la derecha un sendero de piedra esta cubierto por hojas verdes y pequeñas flores.",
+                "izq": "A la izquierda una luz rojiza parpadea desde una habitacion llena de sombras.",
+                "der1": "descanso",
+                "der2": "trampa",
+                "izq1": "tesoro",
+                "izq2": "monstruo"
+            },
+
+            {
+                "der": "A la derecha encuentras una fuente con agua transparente y varios asientos de piedra alrededor.",
+                "izq": "A la izquierda se escucha el sonido de algo pesado arrastrandose detras de una puerta.",
+                "der1": "descanso",
+                "der2": "trampa",
+                "izq1": "tesoro",
+                "izq2": "monstruo"
+            },
+
+            {
+                "der": "A la derecha observas un altar cubierto con monedas y pequeñas piedras brillantes.",
+                "izq": "A la izquierda encuentras una habitacion silenciosa cubierta por hierbas medicinales.",
+                "der1": "tesoro",
+                "der2": "monstruo",
+                "izq1": "descanso",
+                "izq2": "trampa"
+            },
+
+            {
+                "der": "A la derecha una puerta de madera tiene dibujado un simbolo dorado que brilla ligeramente.",
+                "izq": "A la izquierda una corriente de aire calido llega desde una zona iluminada por varias antorchas.",
+                "der1": "tesoro",
+                "der2": "monstruo",
+                "izq1": "descanso",
+                "izq2": "trampa"
+            },
+
+            {
+                "der": "A la derecha observas un puente de piedra que cruza sobre un pequeño rio subterraneo.",
+                "izq": "A la izquierda un pequeño objeto plateado refleja la luz desde el final del pasillo.",
+                "der1": "descanso",
+                "der2": "trampa",
+                "izq1": "tesoro",
+                "izq2": "monstruo"
+            },
+
+            {
+                "der": "A la derecha aparece una sala cubierta de musgo donde se siente una temperatura agradable.",
+                "izq": "A la izquierda escuchas un gruñido lejano junto al sonido de varias monedas chocando entre si.",
+                "der1": "descanso",
+                "der2": "trampa",
+                "izq1": "tesoro",
+                "izq2": "monstruo"
+            },
+
+            {
+                "der": "A la derecha encuentras una mochila vieja abandonada junto a varias monedas esparcidas.",
+                "izq": "A la izquierda observas un jardin subterraneo iluminado por pequeños cristales en las paredes.",
+                "der1": "tesoro",
+                "der2": "monstruo",
+                "izq1": "descanso",
+                "izq2": "trampa"
+            },
+
+            {
+                "der": "A la derecha hay una sala con una gran mesa de piedra y varios objetos brillantes encima.",
+                "izq": "A la izquierda encuentras un camino cubierto de plantas aromaticas que conduce hacia una zona tranquila.",
+                "der1": "tesoro",
+                "der2": "monstruo",
+                "izq1": "descanso",
+                "izq2": "trampa"
+            }
+        ]
+    def gen_mazmorra(self):
+        self.salas = []
+
+        tercio = self.num_salas // 3
+
+        for i in range(1, self.num_salas):
+
+            if i <= tercio:
+                dif = 1
+
+            elif i <= tercio * 2:
+                dif = 2
+
+            else:
+                dif = 3
+
+            nueva_sala = Sala(i, "pendiente", dif)
+
+            self.salas.append(nueva_sala)
+
+        salida = Sala(self.num_salas, "salida", 0)
+
+        self.salas.append(salida)
+
+
+    def prox_sala(self):
+        if self.completada:
+            print()
+            print("La mazmorra ya fue completada.")
+            return None
+
+        if self.pos_actual >= len(self.salas):
+            print()
+            print("No existen mas salas.")
+            return None
+
+        sala = self.salas[self.pos_actual]
+
+        self.pos_actual += 1
+
+        return sala
+
+    def elegir_camino(self):
+        pos = random.randint(0, len(self.rutas) - 1)
+        escena = self.rutas.pop(pos)
+
+        print()
+        print("Te encuentras frente a dos caminos.")
+        print("Debes decidir por donde continuar.")
+
+        print()
+        print("1. Camino de la derecha")
+        print(escena["der"])
+
+        print()
+        print("2. Camino de la izquierda")
+        print(escena["izq"])
+        while True:
+            opcion = input("¿Que camino eliges? (1-2): ")
+
+            if opcion == "1":
+                azar = random.randint(1, 2)
+
+                if azar == 1:
+                    tipo = escena["der1"]
+                else:
+                    tipo = escena["der2"]
+                return tipo
+
+            elif opcion == "2":
+                azar = random.randint(1, 2)
+
+                if azar == 1:
+                    tipo = escena["izq1"]
+                else:
+                    tipo = escena["izq2"]
+                return tipo
+
+            else:
+                print("Opcion invalida.")
+                print("Ingrese 1 o 2.")
+
+    def sala_desc(self, sala, heroe):
+        frases = [
+            "El lugar resulta ser seguro y decides descansar.",
+            "Encuentras un pequeño refugio donde puedes recuperar tus fuerzas.",
+            "La zona esta tranquila. Te sientas unos minutos antes de continuar.",
+            "Descubres que no existe ningun peligro cercano y aprovechas para descansar."
+        ]
+
+        pos = random.randint(0, len(frases) - 1)
+        print()
+        print("Sala de descanso")
+        print(frases[pos])
+
+        vida_rec = random.randint(10, 20)
+
+        vida_ant = heroe.vida
+
+        heroe.vida += vida_rec
+
+        if heroe.vida > heroe.vida_max:
+            heroe.vida = heroe.vida_max
+
+        vida_real = heroe.vida - vida_ant
+
+        print()
+        print("Recuperaste", vida_real, "puntos de vida.")
+        print("Vida actual:", heroe.vida, "/", heroe.vida_max)
+
+    def sala_trampa(self, sala, heroe):
+        frases = [
+            "Una planta venenosa libera una nube toxica.",
+            "El suelo cede y activa una trampa escondida.",
+            "Una flecha venenosa sale disparada desde la pared.",
+            "Una criatura venenosa escondida entre las rocas te ataca.",
+            "Una extraña niebla venenosa comienza a llenar el corredor.",
+            "Al pisar una piedra escuchas un mecanismo activarse debajo del suelo."
+        ]
+
+        pos = random.randint(0, len(frases) - 1)
+
+        print()
+        print("Caiste en una trampa.")
+        print(frases[pos])
+
+        danio = random.randint(5, 10)
+
+        danio = danio * sala.dif
+
+        heroe.vida -= danio
+
+        if heroe.vida < 0:
+            heroe.vida = 0
+
+        print()
+        print("Pierdes", danio, "puntos de vida.")
+        print("Vida actual:", heroe.vida, "/", heroe.vida_max)
+        if heroe.vida == 0:
+            print()
+            print("El heroe ha sido derrotado.")
+
+    def sala_tesoro(self, sala, heroe):
+        frases = [
+            "El brillo provenia de un antiguo cofre.",
+            "Encuentras una bolsa llena de monedas.",
+            "Descubres un cofre escondido detras de unas rocas.",
+            "El misterioso objeto resulta ser un pequeño tesoro.",
+            "Entre los restos de una antigua expedicion encuentras varias monedas.",
+            "Dentro de una caja cubierta de polvo encuentras un conjunto de monedas antiguas."
+        ]
+        pos = random.randint(0, len(frases) - 1)
+        print()
+        print("Encontraste un tesoro.")
+        print(frases[pos])
+        oro_gan = random.randint(10, 30)
+
+        oro_gan = oro_gan * sala.dif
+        heroe.oro += oro_gan
+        print()
+        print("Obtienes", oro_gan, "monedas de oro.")
+        print("Oro actual:", heroe.oro)
+
+    def sala_monst(self, sala):
+        frases = [
+            "El objeto brillante era un señuelo. Una criatura aparece desde la oscuridad.",
+            "Escuchas un fuerte rugido detras de ti. No estabas solo en este lugar.",
+            "Las huellas pertenecian a una criatura que ahora bloquea tu camino.",
+            "Cuando intentas acercarte, una criatura salta desde las sombras.",
+            "Una enorme sombra comienza a moverse frente a ti. Algo estaba esperando tu llegada.",
+            "El sonido que escuchabas se vuelve cada vez mas fuerte hasta que aparece una criatura."
+        ]
+
+        pos = random.randint(0, len(frases) - 1)
+
+        print()
+        print("Aparece un monstruo.")
+        print(frases[pos])
+
+        print()
+        print("Dificultad del enemigo:", sala.dif)
+        print("El combate corresponde al Modulo 4.")
+
+
+    def evento_sala(self, sala, heroe):
+        if sala.tipo == "descanso":
+            self.sala_desc(sala, heroe)
+
+        elif sala.tipo == "trampa":
+            self.sala_trampa(sala, heroe)
+
+        elif sala.tipo == "tesoro":
+            self.sala_tesoro(sala, heroe)
+
+        elif sala.tipo == "monstruo":
+            self.sala_monst(sala)
+
+    def expl_sala(self, heroe):
+        sala = self.prox_sala()
+
+        if sala is None:
+            return
+
+        sala.visitada = True
+
+        print()
+        print("Sala", sala.num, "de", self.num_salas)
+
+        if sala.tipo == "salida":
+            print()
+            print("Despues de un largo recorrido, observas una enorme puerta iluminada.")
+            print("Al acercarte puedes sentir el aire del exterior atravesar la entrada.")
+            print("Te das cuenta de que finalmente has encontrado la salida.")
+            print()
+            print("Mazmorra completada.")
+
+            self.completada = True
+
+            return
+
+        print()
+        print("Dificultad de la zona:", sala.dif)
+
+        tipo = self.elegir_camino()
+
+        sala.tipo = tipo
+
+        print()
+        print("Has elegido continuar por ese camino.")
+        self.evento_sala(sala, heroe)
 
 
 # ==============================================================================
