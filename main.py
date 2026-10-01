@@ -99,6 +99,43 @@ class Mazmorra:
 # Reportes:
 #   - Mostrar salas recorridas, oro acumulado y resumen de partida.
 
+# Estadisticas de la partida 
+class Est_Partida():
+    def __init__(self):
+        self.salas_exp = 0    # exp = exploradas
+        self.oro_total = 0    
+        self.max_daño_s = 0   # Daño máximo en una sala
+        self.max_tesoro = 0   # Tesoro más valioso
+        self.monst_dificil = ""  # Monstruo que hizo más daño
+        self.max_daño_m = 0   # Daño maximo del mostruo
+        self.items_uso = 0    # Cantidad de ítems usados
+        
+    def add_daño_s(self, daño):       # guarda los datos de si en esta sala se sufrio el daño maximo 
+        if daño > self.max_daño_s:
+            self.max_daño_s = daño
+
+    def add_monst(self, nombre, daño):   # registra si este monstruo hizo el daño maximo
+        if daño > self.max_daño_m:
+            self.max_daño_m = daño
+            self.monst_dificil = nombre
+
+    def add_tesoro(self, oro): #calculo de el oro y cual es el mayor tesoro
+        self.oro_total = self.oro_total + oro
+        if oro > self.max_tesoro:
+            self.max_tesoro = oro
+
+    def calc_report(self, heroe): # Reporte final de la partida
+        print("\n--- REPORTE FINAL DE EXPLORACIÓN ---")
+        print(f"Héroe: {heroe.nombre} (Nivel {heroe.nivel})")
+        print(f"Salas exploradas: {self.salas_exp}")
+        print(f"Oro total recolectado: {self.oro_total}")
+        print(f"Tesoro más valioso: {self.max_tesoro} de oro")
+        print(f"Mayor daño sufrido en sala: {self.max_daño_s}")
+        if self.monst_dificil:
+            print(f"Monstruo más difícil: {self.monst_dificil} ({self.max_daño_m} pts daño)")
+        print(f"Ítems consumidos: {self.items_uso}")
+        print("------------------------------------")
+
 class Item:
     def __init__(self, nombre, tipo, valor):
         self.nombre = nombre
