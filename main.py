@@ -11,56 +11,196 @@ import random
 #   - ganar_exp(self, pts): suma exp y llama a subir_nivel si corresponde.
 #   - subir_nivel(self): aumenta nivel y atributos.
 
+
+# TODO: Crear la clase Heroe.
+
 class Heroe:
     def __init__(self, nombre, rol, vida, ataque, defensa, oro, nivel, exp):
         self.nombre = nombre
         self.rol = rol
+        self.vida_max = vida
         self.vida = vida
         self.ataque = ataque
         self.defensa = defensa
         self.oro = oro
         self.nivel = nivel
         self.exp = exp
-        self.inventario = []  # Lista para almacenar los items comprados o encontrados
+        self.inventario = []
+    def ganar_exp(self, pts):
+        print(f"{self.nombre} ganó {pts} puntos de experiencia.")
+
+        self.exp += pts
+
+        while self.exp >= self.exp_necesaria:
+            self.exp -= self.exp_necesaria
+            self.subir_nivel()
+
+    def subir_nivel(self):
+        self.nivel += 1
+
+        self.vida_max += 20
+        self.vida = self.vida_max
+        self.ataque += 5
+        self.defensa += 2
+
+        self.exp_necesaria += 50
+
+        print(f"\n¡{self.nombre} subió al nivel {self.nivel}!")
+        print(f"Vida máxima: {self.vida_max}")
+        print(f"Ataque: {self.ataque}")
+        print(f"Defensa: {self.defensa}")
+        print(f"Próxima EXP necesaria: {self.exp_necesaria}")
+
+    def ver_estado(self):
+        print("\n--------------- ESTADO DEL HÉROE ----------------")
+        print(f"|| Nombre: {self.nombre}               ")
+        print(f"|| Clase: {self.rol}                   ")
+        print(f"|| Vida: {self.vida}/{self.vida_max}    ")
+        print(f"|| Ataque: {self.ataque}                    ")
+        print(f"|| Defensa: {self.defensa}              ")
+        print(f"|| Oro: {self.oro}                       ")
+        print(f"|| Nivel: {self.nivel}                  ")
+        print(f"|| EXP: {self.exp}                      ")
+        print("----------------------------------------------------")
+
+        if self.rol == "Picaro":
+            print(f"Probabilidad de crítico: {self.critico}%")
+
+        if self.rol == "Mago":
+            print(f"Maná: {self.mana}/{self.mana_max}")
+
+        inventario_texto = [item.nombre for item in self.inventario] if self.inventario else "Vacío"
+        print(f"Inventario: {inventario_texto}")
 
 
 class Guerrero(Heroe):
     def __init__(self, nombre):
         self.nombre = nombre
         self.rol = "Guerrero"
+        self.vida_max = 150
         self.vida = 150
-        self.ataque = 15
+        self.ataque = 20
         self.defensa = 10
-        self.oro = 30  # Oro inicial para la tienda
+        self.oro = 10
         self.nivel = 1
         self.exp = 0
         self.inventario = []
 
 
-class Asesino(Heroe):
+class Picaro(Heroe):
     def __init__(self, nombre):
         self.nombre = nombre
-        self.rol = "Asesino"
+        self.rol = "Picaro"
+        self.vida_max = 100
         self.vida = 100
-        self.ataque = 20
-        self.defensa = 5
-        self.oro = 40  # Oro inicial para la tienda
+        self.ataque = 10
+        self.defensa = 10
+        self.oro = 100
         self.nivel = 1
         self.exp = 0
+        self.critico = 25
         self.inventario = []
+
+    def ataque_critico(self):
+        if random.randint(1, 100) <= self.critico:
+            return self.ataque * 2
+        else:
+            return self.ataque
 
 
 class Mago(Heroe):
     def __init__(self, nombre):
         self.nombre = nombre
         self.rol = "Mago"
+        self.vida_max = 100
         self.vida = 100
-        self.ataque = 10
+        self.ataque = 15
         self.defensa = 5
-        self.oro = 35  # Oro inicial para la tienda
+        self.oro = 35
         self.nivel = 1
         self.exp = 0
+        self.mana_max = 100
+        self.mana = 100
         self.inventario = []
+
+    def magia(self):
+        costo = 40
+
+        if self.mana >= costo:
+            self.mana -= costo
+            return self.ataque * 2
+        else:
+            return 0
+
+    def curar(self):
+        costo = 100
+        curacion = 30
+
+        if self.mana >= costo:
+            self.mana -= costo
+            self.vida += curacion
+
+            if self.vida > self.vida_max:
+                self.vida = self.vida_max
+
+            return curacion
+        else:
+            return 0
+
+    def recuperar_mana(self):
+        recuperacion = 20
+        self.mana += recuperacion
+
+        if self.mana > self.mana_max:
+            self.mana = self.mana_max
+
+
+
+class GestionHeroes:
+    def __init__(self):
+        self.heroes = []
+
+    def agregar_heroe(self, heroe):
+        self.heroes.append(heroe)
+
+    def listar_heroes(self):
+        if len(self.heroes) == 0:
+            print("\nNo hay héroes registrados actualmente.")
+            return
+
+        print("\n========== Lista de los Héroes registrados ==========")
+
+        for i, heroe in enumerate(self.heroes):
+            print(f"\nHéroe {i + 1}")
+            print(f"Nombre: {heroe.nombre}")
+            print(f"Clase: {heroe.rol}")
+            print(f"Nivel: {heroe.nivel}")
+            print(f"Vida: {heroe.vida}/{heroe.vida_max}")
+            print(f"Ataque: {heroe.ataque}")
+            print(f"Defensa: {heroe.defensa}")
+            print(f"Oro: {heroe.oro}")
+
+    def editar_heroe(self, nombre):
+        for heroe in self.heroes:
+            if heroe.nombre == nombre:
+                nuevo_nombre = input("Ingrese el nuevo nombre del heroe: ")
+
+                if nuevo_nombre != "":
+                    heroe.nombre = nuevo_nombre
+
+                print("Héroe editado correctamente.")
+                return
+
+        print("No se encontró el héroe seleccionado.")
+
+    def eliminar_heroe(self, nombre):
+        for heroe in self.heroes:
+            if heroe.nombre == nombre:
+                self.heroes.remove(heroe)
+                print("Héroe eliminado correctamente.")
+                return
+
+        print("No se encontró el héroe.")
 
 
 # ==============================================================================
@@ -168,14 +308,14 @@ class Partida:
 
         print("\nElige tu clase:")
         print("1. Guerrero")
-        print("2. Asesino")
+        print("2. Picaro")
         print("3. Mago")
         rol = input("Ingrese una opción (1-3): ").strip()
 
         if rol == "1":
             self.heroe = Guerrero(nombre)
         elif rol == "2":
-            self.heroe = Asesino(nombre)
+            self.heroe = Picaro(nombre)
         elif rol == "3":
             self.heroe = Mago(nombre)
         else:
@@ -184,7 +324,8 @@ class Partida:
 
         print(f"\n¡Héroe '{self.heroe.nombre}' creado con éxito como {self.heroe.rol}!")
         print(f"Oro disponible: {self.heroe.oro} monedas.")
-
+        self.heroe.ver_estado()
+        
     def crear_mazmorra(self, dificultad):
         print("\nCreando mazmorra...")
         self.dificultad = dificultad
@@ -247,9 +388,9 @@ class Partida:
 
     def menu(self):
         while True:
-            print("\n==============================")
-            print("     JUEGO DE MAZMORRAS")
-            print("==============================")
+            print("\n==============================================")
+            print("||     Juego de las mazmorras de Aurora        ||")     
+            print("================================================")
             print("1. Jugar")
             print("2. Salir")
             opcion = input("Ingrese una opción: ").strip()
