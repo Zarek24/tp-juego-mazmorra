@@ -4,12 +4,63 @@ import random
 # MODULO 2: CLASES DEL HEROE (Integrante 2)
 # ==============================================================================
 # TODO: Crear la clase Heroe.
-# Atributos sugeridos: nombre, clase (Guerrero, Picaro, Mago), vida_max, vida,
+# Atributos sugeridos: nombre, clase (Guerrero, Asesino, Mago), vida_max, vida,
 #                      ataque, defensa, oro, nivel, exp.
 # Metodos a programar:
 #   - ver_estado(self): muestra las estadisticas del heroe.
 #   - ganar_exp(self, pts): suma exp y llama a subir_nivel si corresponde.
 #   - subir_nivel(self): aumenta nivel y atributos.
+
+class Heroe:
+    def __init__(self, nombre, rol, vida, ataque, defensa, oro, nivel, exp):
+        self.nombre = nombre
+        self.rol = rol
+        self.vida = vida
+        self.ataque = ataque
+        self.defensa = defensa
+        self.oro = oro
+        self.nivel = nivel
+        self.exp = exp
+        self.inventario = []  # Lista para almacenar los items comprados o encontrados
+
+
+class Guerrero(Heroe):
+    def __init__(self, nombre):
+        self.nombre = nombre
+        self.rol = "Guerrero"
+        self.vida = 150
+        self.ataque = 15
+        self.defensa = 10
+        self.oro = 30  # Oro inicial para la tienda
+        self.nivel = 1
+        self.exp = 0
+        self.inventario = []
+
+
+class Asesino(Heroe):
+    def __init__(self, nombre):
+        self.nombre = nombre
+        self.rol = "Asesino"
+        self.vida = 100
+        self.ataque = 20
+        self.defensa = 5
+        self.oro = 40  # Oro inicial para la tienda
+        self.nivel = 1
+        self.exp = 0
+        self.inventario = []
+
+
+class Mago(Heroe):
+    def __init__(self, nombre):
+        self.nombre = nombre
+        self.rol = "Mago"
+        self.vida = 100
+        self.ataque = 10
+        self.defensa = 5
+        self.oro = 35  # Oro inicial para la tienda
+        self.nivel = 1
+        self.exp = 0
+        self.inventario = []
 
 
 # ==============================================================================
@@ -21,6 +72,10 @@ import random
 # Mazmorra:
 #   - Atributos: lista de salas (minimo 10 salas).
 #   - Metodos: gen_mazmorra(self), prox_sala(self).
+
+class Mazmorra:
+    def __init__(self, salas):
+        self.salas = salas
 
 
 # ==============================================================================
@@ -44,8 +99,166 @@ import random
 # Reportes:
 #   - Mostrar salas recorridas, oro acumulado y resumen de partida.
 
+class Item:
+    def __init__(self, nombre, tipo, valor):
+        self.nombre = nombre
+        self.tipo = tipo  # 'pocion', 'arma', 'armadura'
+        self.valor = valor
+
+    def aplicar(self, heroe):
+        # Efecto al usar el item en el heroe
+        if self.tipo == "pocion":
+            heroe.vida += self.valor
+            print(f"{heroe.nombre} utilizó {self.nombre} y recuperó {self.valor} de vida.")
+
 
 # ==============================================================================
 # MODULO 1: CONTROLADOR PRINCIPAL Y MENU (Integrante 1 - Tu parte)
 # ==============================================================================
-# Aqui programas tu menu interactivo con un bucle while que conecte todo.
+
+class Partida:
+    def __init__(self):
+        # Atributos de la partida (empiezan vacíos hasta que el usuario juegue)
+        self.heroe = None
+        self.mazmorra = None
+        self.dificultad = ""
+
+    def crear_personaje(self):
+        print("\n--- CREACIÓN DEL HÉROE ---")
+        nombre = input("Ingresa el nombre de tu héroe: ").strip()
+        while not nombre:
+            nombre = input("El nombre no puede estar vacío: ").strip()
+
+        print("\nElige tu clase:")
+        print("1. Guerrero")
+        print("2. Asesino")
+        print("3. Mago")
+        rol = input("Ingrese una opción (1-3): ").strip()
+
+        if rol == "1":
+            self.heroe = Guerrero(nombre)
+        elif rol == "2":
+            self.heroe = Asesino(nombre)
+        elif rol == "3":
+            self.heroe = Mago(nombre)
+        else:
+            print("Opción inválida, se asigna Guerrero por defecto.")
+            self.heroe = Guerrero(nombre)
+
+        print(f"\n¡Héroe '{self.heroe.nombre}' creado con éxito como {self.heroe.rol}!")
+        print(f"Oro disponible: {self.heroe.oro} monedas.")
+
+    def crear_mazmorra(self, dificultad):
+        print("\nCreando mazmorra...")
+        self.dificultad = dificultad
+        if dificultad == "1":
+            num_salas = 11
+        elif dificultad == "2":
+            num_salas = 15
+        elif dificultad == "3":
+            num_salas = 20
+        else:
+            num_salas = 11
+
+        self.mazmorra = Mazmorra(num_salas)
+        print(f"Mazmorra generada con {num_salas} salas.")
+
+    def tienda(self):
+        """Conecta con la clase Item del Módulo 5 y el inventario del héroe."""
+        while True:
+            print("\n--- TIENDA DE LA VILLA ---")
+            print(f"Oro de {self.heroe.nombre}: {self.heroe.oro} monedas")
+            print("1. Poción de vida (+50 HP) - 10 monedas")
+            print("2. Poción mayor de curación (+100 HP) - 20 monedas")
+            print("3. Salir de la tienda")
+            opcion = input("Ingrese una opción (1-3): ").strip()
+
+            if opcion == "1":
+                precio = 10
+                if self.heroe.oro >= precio:
+                    self.heroe.oro -= precio
+                    item_pocion = Item("Poción de vida", "pocion", 50)
+                    self.heroe.inventario.append(item_pocion)
+                    print(f"¡Compraste '{item_pocion.nombre}'! Se guardó en tu inventario.")
+                else:
+                    print("No tienes suficiente oro.")
+
+            elif opcion == "2":
+                precio = 20
+                if self.heroe.oro >= precio:
+                    self.heroe.oro -= precio
+                    item_pocion = Item("Poción mayor de curación", "pocion", 100)
+                    self.heroe.inventario.append(item_pocion)
+                    print(f"¡Compraste '{item_pocion.nombre}'! Se guardó en tu inventario.")
+                else:
+                    print("No tienes suficiente oro.")
+
+            elif opcion == "3":
+                print("Gracias por tu visita a la tienda.")
+                break
+            else:
+                print("Opción inválida, intente de nuevo.")
+
+    def ver_inventario(self):
+        """Muestra los items que el heroe ha comprado o recolectado."""
+        print(f"\n--- INVENTARIO DE {self.heroe.nombre.upper()} ---")
+        if not self.heroe.inventario:
+            print("Tu mochila está vacía.")
+        else:
+            for i, it in enumerate(self.heroe.inventario, 1):
+                print(f" {i}. {it.nombre} ({it.tipo} - Valor: +{it.valor})")
+
+    def menu(self):
+        while True:
+            print("\n==============================")
+            print("     JUEGO DE MAZMORRAS")
+            print("==============================")
+            print("1. Jugar")
+            print("2. Salir")
+            opcion = input("Ingrese una opción: ").strip()
+
+            if opcion == "1":
+                # 1. Creamos el personaje
+                self.crear_personaje()
+
+                # 2. Elegimos la dificultad y creamos la mazmorra
+                print("\nElija su dificultad:")
+                print("1. Fácil (11 salas)")
+                print("2. Normal (15 salas)")
+                print("3. Difícil (20 salas)")
+                dif = input("Ingrese la dificultad (1-3): ").strip()
+                self.crear_mazmorra(dif)
+
+                # 3. Flujo previo a entrar a la mazmorra
+                while True:
+                    print("\n--- PREPARACIÓN ANTES DE ENTRAR ---")
+                    print("1. Ir a la Tienda (comprar ítems)")
+                    print("2. Ver inventario")
+                    print("3. Entrar a la mazmorra (Comenzar exploración)")
+                    print("4. Volver al menú principal")
+                    sub_opc = input("Seleccione una opción (1-4): ").strip()
+
+                    if sub_opc == "1":
+                        self.tienda()
+                    elif sub_opc == "2":
+                        self.ver_inventario()
+                    elif sub_opc == "3":
+                        print("\n[!] ¡Entrando a las profundidades de la mazmorra!")
+                        print("    (El sistema de combate y salas se activará con los módulos 3 y 4).")
+                        break
+                    elif sub_opc == "4":
+                        break
+                    else:
+                        print("Opción inválida.")
+
+            elif opcion == "2":
+                print("\nSaliendo del juego...")
+                break
+            else:
+                print("Opción inválida, intente de nuevo.")
+
+
+# Ejecución del juego
+if __name__ == "__main__":
+    juego = Partida()
+    juego.menu()
