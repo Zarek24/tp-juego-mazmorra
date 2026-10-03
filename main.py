@@ -1,18 +1,6 @@
 import random
 
-# ==============================================================================
-# MODULO 2: CLASES DEL HEROE (Integrante 2)
-# ==============================================================================
-# TODO: Crear la clase Heroe.
-# Atributos sugeridos: nombre, clase (Guerrero, Asesino, Mago), vida_max, vida,
-#                      ataque, defensa, oro, nivel, exp.
-# Metodos a programar:
-#   - ver_estado(self): muestra las estadisticas del heroe.
-#   - ganar_exp(self, pts): suma exp y llama a subir_nivel si corresponde.
-#   - subir_nivel(self): aumenta nivel y atributos.
-
-
-# TODO: Crear la clase Heroe.
+# Clases del héroe
 
 class Heroe:
     def __init__(self, nombre, rol, vida, ataque, defensa, oro, nivel, exp):
@@ -70,7 +58,7 @@ class Heroe:
         if self.rol == "Mago":
             print(f"Maná: {self.mana}/{self.mana_max}")
 
-        inventario_texto = [item.nombre for item in self.inventario] if self.inventario else "Vacío"
+        inventario_texto = ", ".join([item.nombre for item in self.inventario]) if self.inventario else "Vacío"
         print(f"Inventario: {inventario_texto}")
 
 
@@ -207,19 +195,7 @@ class GestionHeroes:
         print("No se encontró el héroe.")
 
 
-# ==============================================================================
-# MODULO 3: CLASES DE MAZMORRA Y SALAS (Integrante 3)
-# ==============================================================================
-# TODO: Crear la clase Sala y la clase Mazmorra.
-# Sala:
-#   - Atributos: num, tipo (monstruo, tesoro, trampa, descanso, salida), dif, visitada.
-# Mazmorra:
-#   - Atributos: lista de salas (minimo 10 salas).
-#   - Metodos: gen_mazmorra(self), prox_sala(self).
-
-# ==============================================================================
-# MODULO 3: CLASES DE MAZMORRA Y SALAS
-# ==============================================================================
+# Clases de la mazmorra y salas
 
 class Sala:
     def __init__(self, num, tipo, dif):
@@ -247,6 +223,7 @@ class Mazmorra:
         self.pos_actual = 0
         self.completada = False
         self.rutas = []
+        self.ultimo_monstruo = None
 
         self.crear_rutas()
         self.gen_mazmorra()
@@ -478,6 +455,8 @@ class Mazmorra:
         return sala
 
     def elegir_camino(self):
+        if not self.rutas:
+            self.crear_rutas()
         pos = random.randint(0, len(self.rutas) - 1)
         escena = self.rutas.pop(pos)
 
@@ -493,7 +472,7 @@ class Mazmorra:
         print("2. Camino de la izquierda")
         print(escena["izq"])
         while True:
-            opcion = input("¿Que camino eliges? (1-2): ")
+            opcion = input("¿Que camino eliges? (1-2): ").strip()
 
             if opcion == "1":
                 azar = random.randint(1, 2)
@@ -617,6 +596,7 @@ class Mazmorra:
         print()
         print("Dificultad del enemigo:", sala.dif)
         monstruo = generarMonstruo(sala.dif)
+        self.ultimo_monstruo = monstruo['nombre']
         resultado = iniciarcombate(heroe, monstruo)
         return resultado
 
@@ -672,9 +652,7 @@ class Mazmorra:
         return self.evento_sala(sala, heroe)
 
 
-# ==============================================================================
-# MODULO 4: MONSTRUOS Y COMBATE (Integrante 4)
-# ==============================================================================
+# Monstruos y sistema de combate
 
 def generarMonstruo(nivel_mazmorra):
     monstruos = {
@@ -701,10 +679,16 @@ def iniciarcombate(Heroe, monstruo):
         print(f"\n--- Tu turno ({Heroe.vida} HP) ---")
         print("1. Atacar")
         print("2. Intentar huir")
-        opcion = input("Elige una acción (Ingresar dato correcto o perderás el turno): ")
+        opcion = input("Elige una acción (Ingresar dato correcto o perderás el turno): ").strip()
         match opcion:
             case "1":
-                dañoHeroe = max(5, Heroe.ataque - monstruo["defensa"])
+                if hasattr(Heroe, "ataque_critico"):
+                    daño_base = Heroe.ataque_critico()
+                    if daño_base > Heroe.ataque:
+                        print("¡Golpe crítico del Pícaro!")
+                else:
+                    daño_base = Heroe.ataque
+                dañoHeroe = max(5, daño_base - monstruo["defensa"])
                 monstruo["hp"] -= dañoHeroe
                 print(f"Atacas a {monstruo['nombre']} y le infliges {dañoHeroe} de daño. (HP Monstruo: {max(0, monstruo['hp'])}) (Defensa Monstruo: {max(0, monstruo['defensa'])})")
             case "2":
@@ -733,15 +717,7 @@ def iniciarcombate(Heroe, monstruo):
             return "derrota"
 
 
-# ==============================================================================
-# MODULO 5: ITEMS Y REPORTES (Integrante 5)
-# ==============================================================================
-# TODO: Crear la clase Item y la logica de reportes.
-# Item:
-#   - Atributos: nombre, tipo, valor.
-#   - Metodos: aplicar(self, heroe).
-# Reportes:
-#   - Mostrar salas recorridas, oro acumulado y resumen de partida.
+# Ítems y estadísticas de la partida
 
 # Estadisticas de la partida 
 class Est_Partida():
@@ -795,9 +771,7 @@ class Item:
             print(f"{heroe.nombre} utilizó {self.nombre} y recuperó {self.valor} de vida.")
 
 
-# ==============================================================================
-# MODULO 1: CONTROLADOR PRINCIPAL Y MENU (Integrante 1 - Tu parte)
-# ==============================================================================
+# Controlador principal y menú de juego
 
 class Partida:
     def __init__(self):
@@ -843,13 +817,14 @@ class Partida:
         elif dificultad == "3":
             num_salas = 20
         else:
+            print("Opción inválida, se asigna Fácil (11 salas) por defecto.")
             num_salas = 11
 
         self.mazmorra = Mazmorra(num_salas)
         print(f"Mazmorra generada con {num_salas} salas.")
 
     def tienda(self):
-        """Conecta con la clase Item del Módulo 5 y el inventario del héroe."""
+        """Permite comprar pociones para el héroe."""
         while True:
             print("\n--- TIENDA DE LA VILLA ---")
             print(f"Oro de {self.heroe.nombre}: {self.heroe.oro} monedas")
@@ -951,6 +926,11 @@ class Partida:
                 oro_ganado = max(0, self.heroe.oro - oro_antes)
                 if oro_ganado > 0:
                     self.estadisticas.add_tesoro(oro_ganado)
+
+                # Registrar monstruo si hubo combate
+                if hasattr(self.mazmorra, "ultimo_monstruo") and self.mazmorra.ultimo_monstruo:
+                    self.estadisticas.add_monst(self.mazmorra.ultimo_monstruo, daño_sala)
+                    self.mazmorra.ultimo_monstruo = None
 
                 if res == "derrota" or self.heroe.vida <= 0:
                     print(f"\n💀 {self.heroe.nombre} ha caído... Fin de la exploración.")
