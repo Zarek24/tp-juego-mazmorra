@@ -132,9 +132,9 @@ class GestionHeroes:
             print(f"Nombre: {heroe.nombre}")
             print(f"Clase: {heroe.rol}")
             print(f"Nivel: {heroe.nivel}")
-            print(f"Vida: {heroe.vida}/{heroe.vida_max}")
+            print(f"Vida: {max(0, heroe.vida)}/{heroe.vida_max}")
             print(f"Ataque: {heroe.ataque} | Defensa: {heroe.defensa} | Oro actual: {heroe.oro}")
-            if hasattr(heroe, "partidas_jugadas") and heroe.partidas_jugadas > 0:
+            if heroe.partidas_jugadas > 0:
                 print(f"Salas exploradas: {heroe.total_salas}")
                 print(f"Oro recolectado: {heroe.total_oro}")
                 print(f"Ultimo resultado: {heroe.ultimo_resultado}")
@@ -234,6 +234,9 @@ class Mazmorra:
         return sala
 
     def elegir_camino(self):
+        if not self.rutas:
+            self.crear_rutas()
+
         pos = random.randint(0, len(self.rutas) - 1)
         escena = self.rutas.pop(pos)
 
@@ -245,7 +248,7 @@ class Mazmorra:
         print(escena["izq"])
         
         while True:
-            opcion = input("Que camino eliges? (1-2): ")
+            opcion = input("Que camino eliges? (1-2): ").strip()
             if opcion == "1":
                 azar = random.randint(1, 2)
                 return escena["der1"] if azar == 1 else escena["der2"]
@@ -265,6 +268,9 @@ class Mazmorra:
         vida_real = heroe.vida - vida_ant
         print(f"\nRecuperaste {vida_real} puntos de vida.")
         print(f"Vida actual: {heroe.vida}/{heroe.vida_max}")
+        if heroe.rol == "Mago":
+            heroe.recuperar_mana()
+            print(f"Tambien recuperaste mana al descansar: {heroe.mana}/{heroe.mana_max}")
 
     def sala_trampa(self, sala, heroe):
         print("\nCaiste en una trampa.")
@@ -284,6 +290,10 @@ class Mazmorra:
         heroe.oro += oro_gan
         print(f"\nObtienes {oro_gan} monedas de oro.")
         print(f"Oro actual: {heroe.oro}")
+        if random.randint(1, 100) <= 50:
+            pocion = Item("Pocion de vida", "pocion", 50)
+            heroe.inventario.append(pocion)
+            print(f"[BOTIN] Ademas encontraste una '{pocion.nombre}' en el cofre!")
 
     def sala_monst(self, sala, heroe):
         print("\nAparece un monstruo de las sombras.")
@@ -346,27 +356,99 @@ def generarMonstruo(nivel_mazmorra):
     monstruo["exp"] += int(nivel_mazmorra * 1.5)
     return monstruo
 
+def usar_pocion_combate(heroe):
+    pociones = [it for it in heroe.inventario if it.tipo == "pocion"]
+    if not pociones:
+        print("\nNo tienes pociones en tu mochila para usar en combate.")
+        return False
+    print(f"\n--- POCIONES EN MOCHILA ({heroe.vida}/{heroe.vida_max} HP) ---")
+    for i, it in enumerate(pociones, 1):
+        print(f" {i}. {it.nombre} (+{it.valor} HP)")
+    print(f" {len(pociones) + 1}. Cancelar")
+    opc = input(f"Seleccione una pocion (1-{len(pociones) + 1}): ").strip()
+    if opc.isdigit():
+        idx = int(opc) - 1
+        if 0 <= idx < len(pociones):
+            it = pociones[idx]
+            heroe.inventario.remove(it)
+            it.aplicar(heroe)
+            return True
+    print("Accion cancelada.")
+    return False
+
 def iniciarcombate(Heroe, monstruo):
     print(f"COMBATE INICIADO! {Heroe.nombre} VS {monstruo['nombre']} ({monstruo['hp']} HP)")
     dano_rec = 0 
     
     while (Heroe.vida > 0 and monstruo["hp"] > 0):
-        print(f"\n--- Tu turno ({Heroe.vida} HP) ---")
-        print("1. Atacar")
-        print("2. Intentar huir")
-        opcion = input("Elige una accion (Ingresar dato correcto o perderas el turno): ")
-        match opcion:
-            case "1":
+        if Heroe.rol == "Mago":
+            print(f"\n--- Tu turno ({Heroe.vida}/{Heroe.vida_max} HP) | Mana: {Heroe.mana}/{Heroe.mana_max} ---")
+            print("1. Atacar")
+            print("2. Lanzar Magia (40 Mana - Doble danio)")
+            print("3. Curacion Magica (100 Mana - +30 HP)")
+            print("4. Usar pocion")
+            print("5. Intentar huir")
+            opcion = input("Elige una accion (1-5): ").strip()
+
+            if opcion == "1":
                 danioHeroe = max(5, Heroe.ataque - monstruo["defensa"])
                 monstruo["hp"] -= danioHeroe
                 print(f"Atacas a {monstruo['nombre']} y le infliges {danioHeroe} de danio. (HP Monstruo: {max(0, monstruo['hp'])}) (Defensa Monstruo: {max(0, monstruo['defensa'])})")
-            case "2":
-                if (random.randint(1, 100) <= 5):
+            elif opcion == "2":
+                if Heroe.mana >= 40:
+                    dano_magico = Heroe.magia()
+                    danioHeroe = max(10, dano_magico - (monstruo["defensa"] // 2))
+                    monstruo["hp"] -= danioHeroe
+                    print(f"[MAGIA] Lanzas un hechizo devastador a {monstruo['nombre']} e infliges {danioHeroe} de danio! (HP Monstruo: {max(0, monstruo['hp'])}) (Mana restante: {Heroe.mana}/{Heroe.mana_max})")
+                else:
+                    print(f"No tienes suficiente mana ({Heroe.mana}/40). Pierdes turno.")
+            elif opcion == "3":
+                if Heroe.mana >= 100:
+                    Heroe.curar()
+                    print(f"[MAGIA] Te has curado con tu magia. (HP: {Heroe.vida}/{Heroe.vida_max}) (Mana restante: {Heroe.mana}/{Heroe.mana_max})")
+                else:
+                    print(f"No tienes suficiente mana ({Heroe.mana}/100). Pierdes turno.")
+            elif opcion == "4":
+                usado = usar_pocion_combate(Heroe)
+                if not usado:
+                    continue
+            elif opcion == "5":
+                if (random.randint(1, 100) <= 20):
                     print("Lograste huir del combate exitosamente.")
                     return "huida", monstruo["nombre"], dano_rec
                 else:
                     print("\nNO LOGRASTE HUIR DEL COMBATE!!")
-            case _:
+            else:
+                print("Dato incorrecto. Pierdes turno")
+
+        else:
+            print(f"\n--- Tu turno ({Heroe.vida}/{Heroe.vida_max} HP) ---")
+            print("1. Atacar")
+            print("2. Usar pocion")
+            print("3. Intentar huir")
+            opcion = input("Elige una accion (1-3): ").strip()
+
+            if opcion == "1":
+                if Heroe.rol == "Picaro":
+                    danio_base = Heroe.ataque_critico()
+                    if danio_base > Heroe.ataque:
+                        print("[CRITICO] Golpe critico del Picaro!")
+                else:
+                    danio_base = Heroe.ataque
+                danioHeroe = max(5, danio_base - monstruo["defensa"])
+                monstruo["hp"] -= danioHeroe
+                print(f"Atacas a {monstruo['nombre']} y le infliges {danioHeroe} de danio. (HP Monstruo: {max(0, monstruo['hp'])}) (Defensa Monstruo: {max(0, monstruo['defensa'])})")
+            elif opcion == "2":
+                usado = usar_pocion_combate(Heroe)
+                if not usado:
+                    continue
+            elif opcion == "3":
+                if (random.randint(1, 100) <= 20):
+                    print("Lograste huir del combate exitosamente.")
+                    return "huida", monstruo["nombre"], dano_rec
+                else:
+                    print("\nNO LOGRASTE HUIR DEL COMBATE!!")
+            else:
                 print("Dato incorrecto. Pierdes turno")
 
         if monstruo["hp"] <= 0:
@@ -374,6 +456,13 @@ def iniciarcombate(Heroe, monstruo):
             Heroe.oro += int(monstruo["oro"])
             Heroe.ganar_exp(int(monstruo["exp"]))
             print(f"Recompensas obtenidas: +{int(monstruo['oro'])} de oro, +{int(monstruo['exp'])} de experiencia.")
+            if Heroe.rol == "Mago":
+                Heroe.recuperar_mana()
+                print(f"[MANA] Recuperas 20 de mana tras la batalla. (Mana: {Heroe.mana}/{Heroe.mana_max})")
+            if random.randint(1, 100) <= 35:
+                botin = Item("Pocion de vida", "pocion", 50)
+                Heroe.inventario.append(botin)
+                print(f"[BOTIN] {monstruo['nombre']} dejo caer una '{botin.nombre}'!")
             return "victoria", monstruo["nombre"], dano_rec
         
         print(f"\n--- Turno del monstruo {monstruo['nombre']} ---")
@@ -514,32 +603,56 @@ class Partida:
         print(f"Mazmorra generada con {num_salas} salas.")
 
     def tienda(self):
+        # Equipamiento adaptado por clase
+        if self.heroe.rol == "Mago":
+            nombre_arma = "Baculo Magico"
+            nombre_armadura = "Tunica Encantada"
+        elif self.heroe.rol == "Picaro":
+            nombre_arma = "Daga Afilada"
+            nombre_armadura = "Escudo de Cuero"
+        else:
+            nombre_arma = "Espada Corta"
+            nombre_armadura = "Escudo de Madera"
+
         while True:
             print("\n--- TIENDA DE LA VILLA ---")
-            print(f"Oro de {self.heroe.nombre}: {self.heroe.oro} monedas")
+            print(f"Oro de {self.heroe.nombre} ({self.heroe.rol}): {self.heroe.oro} monedas")
             print("1. Pocion de vida (+50 HP) - 10 monedas")
-            print("2. Espada Corta (+5 ATK) - 20 monedas")
-            print("3. Escudo de Madera (+5 DEF) - 20 monedas")
+            print(f"2. {nombre_arma} (+5 ATK) - 20 monedas")
+            print(f"3. {nombre_armadura} (+5 DEF) - 20 monedas")
             print("4. Salir de la tienda")
             opcion = input("Ingrese una opcion (1-4): ").strip()
 
-            if opcion == "1" and self.heroe.oro >= 10:
-                self.heroe.oro -= 10
-                self.heroe.inventario.append(Item("Pocion de vida", "pocion", 50))
-                print("Compraste Pocion de vida!")
-            elif opcion == "2" and self.heroe.oro >= 20:
-                self.heroe.oro -= 20
-                self.heroe.inventario.append(Item("Espada Corta", "arma", 5))
-                print("Compraste Espada Corta!")
-            elif opcion == "3" and self.heroe.oro >= 20:
-                self.heroe.oro -= 20
-                self.heroe.inventario.append(Item("Escudo de Madera", "armadura", 5))
-                print("Compraste Escudo de Madera!")
+            if opcion == "1":
+                if self.heroe.oro >= 10:
+                    self.heroe.oro -= 10
+                    self.heroe.inventario.append(Item("Pocion de vida", "pocion", 50))
+                    print("Compraste Pocion de vida!")
+                else:
+                    print("No tienes suficiente oro.")
+            elif opcion == "2":
+                if self.heroe.oro >= 20:
+                    self.heroe.oro -= 20
+                    item_arma = Item(nombre_arma, "arma", 5)
+                    self.heroe.inventario.append(item_arma)
+                    item_arma.aplicar(self.heroe)
+                    print(f"Compraste y equipaste {nombre_arma}!")
+                else:
+                    print("No tienes suficiente oro.")
+            elif opcion == "3":
+                if self.heroe.oro >= 20:
+                    self.heroe.oro -= 20
+                    item_armadura = Item(nombre_armadura, "armadura", 5)
+                    self.heroe.inventario.append(item_armadura)
+                    item_armadura.aplicar(self.heroe)
+                    print(f"Compraste y equipaste {nombre_armadura}!")
+                else:
+                    print("No tienes suficiente oro.")
             elif opcion == "4":
                 print("Gracias por tu visita a la tienda.")
                 break
             else:
-                print("Opcion invalida o no tienes suficiente oro.")
+                print("Opcion invalida, intente de nuevo.")
 
     def ver_inventario(self):
         print(f"\n--- INVENTARIO DE {self.heroe.nombre.upper()} ---")
@@ -550,23 +663,25 @@ class Partida:
                 print(f" {i}. {it.nombre} ({it.tipo} - Valor: +{it.valor})")
 
     def usar_item(self):
-        if not self.heroe.inventario:
-            print("\nTu mochila esta vacia. No tienes items para usar.")
+        pociones = [it for it in self.heroe.inventario if it.tipo == "pocion"]
+        if not pociones:
+            print("\nNo tienes pociones consumibles en tu mochila.")
             return
 
-        print(f"\n--- USAR ITEM ({self.heroe.vida}/{self.heroe.vida_max} HP) ---")
-        for i, it in enumerate(self.heroe.inventario, 1):
-            print(f" {i}. {it.nombre} (+{it.valor})")
-        print(f" {len(self.heroe.inventario) + 1}. Cancelar")
+        print(f"\n--- USAR POCION ({self.heroe.vida}/{self.heroe.vida_max} HP) ---")
+        for i, it in enumerate(pociones, 1):
+            print(f" {i}. {it.nombre} (+{it.valor} HP)")
+        print(f" {len(pociones) + 1}. Cancelar")
 
-        opc = input(f"Seleccione un item (1-{len(self.heroe.inventario) + 1}): ").strip()
+        opc = input(f"Seleccione una pocion (1-{len(pociones) + 1}): ").strip()
         if opc.isdigit():
             idx = int(opc) - 1
-            if 0 <= idx < len(self.heroe.inventario):
-                item = self.heroe.inventario.pop(idx)
+            if 0 <= idx < len(pociones):
+                item = pociones[idx]
+                self.heroe.inventario.remove(item)
                 item.aplicar(self.heroe)
                 self.estadisticas.items_uso += 1
-            elif idx == len(self.heroe.inventario):
+            elif idx == len(pociones):
                 print("Accion cancelada.")
             else:
                 print("Opcion invalida.")
@@ -578,6 +693,7 @@ class Partida:
         print("||   INICIANDO EXPLORACION DE LA MAZMORRA! ||")
         print("==============================================")
 
+        self.estadisticas = Est_Partida()
         oro_inicial = self.heroe.oro
         res = "retirado"
 
@@ -641,12 +757,6 @@ class Partida:
         self.estadisticas.calc_report(self.heroe)
 
         # Actualizar reporte historico del heroe
-        if not hasattr(self.heroe, "partidas_jugadas"):
-            self.heroe.partidas_jugadas = 0
-            self.heroe.total_salas = 0
-            self.heroe.total_oro = 0
-            self.heroe.ultimo_resultado = "Pendiente de explorar"
-
         self.heroe.partidas_jugadas += 1
         self.heroe.total_salas += self.estadisticas.salas_exp
         self.heroe.total_oro += self.estadisticas.oro_total
@@ -697,7 +807,10 @@ class Partida:
                     elif sub_opc == "3":
                         print("\n[!] Entrando a las profundidades de la mazmorra!")
                         self.exp_mazmorra()
-                        break
+                        if self.heroe.vida <= 0 or self.mazmorra.completada:
+                            break
+                        print(f"\nRegresas a salvo a la villa con {self.heroe.oro} monedas de oro.")
+                        self.crear_mazmorra(self.dificultad)
                     elif sub_opc == "4":
                         self.gestor.editar_heroe(self.heroe.nombre)
                     elif sub_opc == "5":
@@ -721,3 +834,4 @@ class Partida:
 
 juego = Partida()
 juego.menu()
+
