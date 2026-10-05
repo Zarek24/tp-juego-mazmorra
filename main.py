@@ -1,6 +1,14 @@
 import random
 
-# Clases del héroe
+vic_clase = {
+    "Guerrero": {"jug": 0, "vic": 0},
+    "Picaro": {"jug": 0, "vic": 0},
+    "Mago": {"jug": 0, "vic": 0}
+}
+
+# ==============================================================================
+# MODULO 2: CLASES DEL HEROE
+# ==============================================================================
 
 class Heroe:
     def __init__(self, nombre, rol, vida, ataque, defensa, oro, nivel, exp):
@@ -15,25 +23,21 @@ class Heroe:
         self.exp = exp
         self.exp_necesaria = 100
         self.inventario = []
+        
     def ganar_exp(self, pts):
         print(f"{self.nombre} ganó {pts} puntos de experiencia.")
-
         self.exp += pts
-
         while self.exp >= self.exp_necesaria:
             self.exp -= self.exp_necesaria
             self.subir_nivel()
 
     def subir_nivel(self):
         self.nivel += 1
-
         self.vida_max += 20
         self.vida = self.vida_max
         self.ataque += 5
         self.defensa += 2
-
         self.exp_necesaria += 50
-
         print(f"\n¡{self.nombre} subió al nivel {self.nivel}!")
         print(f"Vida máxima: {self.vida_max}")
         print(f"Ataque: {self.ataque}")
@@ -54,13 +58,11 @@ class Heroe:
 
         if self.rol == "Picaro":
             print(f"Probabilidad de crítico: {self.critico}%")
-
         if self.rol == "Mago":
             print(f"Maná: {self.mana}/{self.mana_max}")
 
-        inventario_texto = ", ".join([item.nombre for item in self.inventario]) if self.inventario else "Vacío"
+        inventario_texto = [item.nombre for item in self.inventario] if self.inventario else "Vacío"
         print(f"Inventario: {inventario_texto}")
-
 
 class Guerrero(Heroe):
     def __init__(self, nombre):
@@ -75,7 +77,6 @@ class Guerrero(Heroe):
         self.exp = 0
         self.exp_necesaria = 100
         self.inventario = []
-
 
 class Picaro(Heroe):
     def __init__(self, nombre):
@@ -98,7 +99,6 @@ class Picaro(Heroe):
         else:
             return self.ataque
 
-
 class Mago(Heroe):
     def __init__(self, nombre):
         self.nombre = nombre
@@ -117,7 +117,6 @@ class Mago(Heroe):
 
     def magia(self):
         costo = 40
-
         if self.mana >= costo:
             self.mana -= costo
             return self.ataque * 2
@@ -127,14 +126,11 @@ class Mago(Heroe):
     def curar(self):
         costo = 100
         curacion = 30
-
         if self.mana >= costo:
             self.mana -= costo
             self.vida += curacion
-
             if self.vida > self.vida_max:
                 self.vida = self.vida_max
-
             return curacion
         else:
             return 0
@@ -142,11 +138,8 @@ class Mago(Heroe):
     def recuperar_mana(self):
         recuperacion = 20
         self.mana += recuperacion
-
         if self.mana > self.mana_max:
             self.mana = self.mana_max
-
-
 
 class GestionHeroes:
     def __init__(self):
@@ -159,30 +152,22 @@ class GestionHeroes:
         if len(self.heroes) == 0:
             print("\nNo hay héroes registrados actualmente.")
             return
-
-        print("\n========== Lista de los Héroes registrados ==========")
-
+        print("\n------------- Lista de los Héroes registrados -------------")
         for i, heroe in enumerate(self.heroes):
             print(f"\nHéroe {i + 1}")
             print(f"Nombre: {heroe.nombre}")
             print(f"Clase: {heroe.rol}")
             print(f"Nivel: {heroe.nivel}")
             print(f"Vida: {heroe.vida}/{heroe.vida_max}")
-            print(f"Ataque: {heroe.ataque}")
-            print(f"Defensa: {heroe.defensa}")
-            print(f"Oro: {heroe.oro}")
 
     def editar_heroe(self, nombre):
         for heroe in self.heroes:
             if heroe.nombre == nombre:
                 nuevo_nombre = input("Ingrese el nuevo nombre del heroe: ")
-
                 if nuevo_nombre != "":
                     heroe.nombre = nuevo_nombre
-
                 print("Héroe editado correctamente.")
                 return
-
         print("No se encontró el héroe seleccionado.")
 
     def eliminar_heroe(self, nombre):
@@ -190,12 +175,14 @@ class GestionHeroes:
             if heroe.nombre == nombre:
                 self.heroes.remove(heroe)
                 print("Héroe eliminado correctamente.")
-                return
-
+                return True
         print("No se encontró el héroe.")
+        return False
 
 
-# Clases de la mazmorra y salas
+# ==============================================================================
+# MODULO 3: CLASES DE MAZMORRA Y SALAS
+# ==============================================================================
 
 class Sala:
     def __init__(self, num, tipo, dif):
@@ -209,12 +196,10 @@ class Sala:
         print("Numero:", self.num)
         print("Tipo:", self.tipo)
         print("Dificultad:", self.dif)
-
         if self.visitada:
             print("Visitada: Si")
         else:
             print("Visitada: No")
-
 
 class Mazmorra:
     def __init__(self, num_salas):
@@ -223,436 +208,145 @@ class Mazmorra:
         self.pos_actual = 0
         self.completada = False
         self.rutas = []
-        self.ultimo_monstruo = None
 
         self.crear_rutas()
         self.gen_mazmorra()
 
-
     def crear_rutas(self):
         self.rutas = [
-
-            {
-                "der": "A la derecha aparece un campo verde. El lugar parece tranquilo y desprende un aroma agradable.",
-                "izq": "A la izquierda observas un objeto brillante a lo lejos, pero la oscuridad no permite distinguir que es.",
-                "der1": "descanso",
-                "der2": "trampa",
-                "izq1": "tesoro",
-                "izq2": "monstruo"
-            },
-
-            {
-                "der": "A la derecha escuchas el sonido del agua. Parece provenir de una pequeña fuente oculta entre las rocas.",
-                "izq": "A la izquierda encuentras unas antorchas encendidas y huellas que se internan en un pasillo oscuro.",
-                "der1": "descanso",
-                "der2": "trampa",
-                "izq1": "tesoro",
-                "izq2": "monstruo"
-            },
-
-            {
-                "der": "A la derecha encuentras una puerta antigua ligeramente abierta. Una luz dorada sale desde su interior.",
-                "izq": "A la izquierda hay un sendero cubierto de flores y vegetacion. Parece tranquilo, aunque algo se mueve entre las plantas.",
-                "der1": "tesoro",
-                "der2": "monstruo",
-                "izq1": "descanso",
-                "izq2": "trampa"
-            },
-
-            {
-                "der": "A la derecha puedes ver una fogata encendida y restos de un antiguo campamento abandonado.",
-                "izq": "A la izquierda escuchas el sonido de monedas cayendo detras de una enorme puerta de piedra.",
-                "der1": "descanso",
-                "der2": "trampa",
-                "izq1": "tesoro",
-                "izq2": "monstruo"
-            },
-
-            {
-                "der": "A la derecha ves un pequeño cofre cubierto de polvo en medio del pasillo.",
-                "izq": "A la izquierda una corriente de aire fresco sale de una cueva iluminada por cristales azules.",
-                "der1": "tesoro",
-                "der2": "monstruo",
-                "izq1": "descanso",
-                "izq2": "trampa"
-            },
-
-            {
-                "der": "A la derecha encuentras varias monedas en el suelo formando un camino hacia una habitacion oscura.",
-                "izq": "A la izquierda observas una pequeña zona iluminada donde crecen plantas y hongos de diferentes colores.",
-                "der1": "tesoro",
-                "der2": "monstruo",
-                "izq1": "descanso",
-                "izq2": "trampa"
-            },
-
-            {
-                "der": "A la derecha escuchas una suave melodia proveniente de una sala iluminada por antiguas velas.",
-                "izq": "A la izquierda encuentras un corredor estrecho cubierto de marcas y rasguños sobre las paredes.",
-                "der1": "descanso",
-                "der2": "trampa",
-                "izq1": "tesoro",
-                "izq2": "monstruo"
-            },
-
-            {
-                "der": "A la derecha observas una estatua sosteniendo una gema brillante entre sus manos de piedra.",
-                "izq": "A la izquierda se encuentra una sala con un pequeño estanque de agua clara y completamente tranquila.",
-                "der1": "tesoro",
-                "der2": "monstruo",
-                "izq1": "descanso",
-                "izq2": "trampa"
-            },
-
-            {
-                "der": "A la derecha encuentras un corredor cubierto por una neblina ligera con un aroma dulce.",
-                "izq": "A la izquierda escuchas un sonido metalico que parece provenir de un objeto oculto.",
-                "der1": "descanso",
-                "der2": "trampa",
-                "izq1": "tesoro",
-                "izq2": "monstruo"
-            },
-
-            {
-                "der": "A la derecha hay una habitacion con camas antiguas y una chimenea que todavia conserva calor.",
-                "izq": "A la izquierda observas una espada brillante clavada en el suelo de una sala oscura.",
-                "der1": "descanso",
-                "der2": "trampa",
-                "izq1": "tesoro",
-                "izq2": "monstruo"
-            },
-
-            {
-                "der": "A la derecha ves una mesa antigua cubierta de alimentos que parecen sorprendentemente frescos.",
-                "izq": "A la izquierda aparece un pasillo con pequeñas piedras brillantes esparcidas por el suelo.",
-                "der1": "descanso",
-                "der2": "trampa",
-                "izq1": "tesoro",
-                "izq2": "monstruo"
-            },
-
-            {
-                "der": "A la derecha escuchas el canto de pequeños pajaros provenientes de una abertura entre las rocas.",
-                "izq": "A la izquierda observas unas cadenas rotas y un cofre cerrado al fondo de una antigua celda.",
-                "der1": "descanso",
-                "der2": "trampa",
-                "izq1": "tesoro",
-                "izq2": "monstruo"
-            },
-
-            {
-                "der": "A la derecha un sendero de piedra esta cubierto por hojas verdes y pequeñas flores.",
-                "izq": "A la izquierda una luz rojiza parpadea desde una habitacion llena de sombras.",
-                "der1": "descanso",
-                "der2": "trampa",
-                "izq1": "tesoro",
-                "izq2": "monstruo"
-            },
-
-            {
-                "der": "A la derecha encuentras una fuente con agua transparente y varios asientos de piedra alrededor.",
-                "izq": "A la izquierda se escucha el sonido de algo pesado arrastrandose detras de una puerta.",
-                "der1": "descanso",
-                "der2": "trampa",
-                "izq1": "tesoro",
-                "izq2": "monstruo"
-            },
-
-            {
-                "der": "A la derecha observas un altar cubierto con monedas y pequeñas piedras brillantes.",
-                "izq": "A la izquierda encuentras una habitacion silenciosa cubierta por hierbas medicinales.",
-                "der1": "tesoro",
-                "der2": "monstruo",
-                "izq1": "descanso",
-                "izq2": "trampa"
-            },
-
-            {
-                "der": "A la derecha una puerta de madera tiene dibujado un simbolo dorado que brilla ligeramente.",
-                "izq": "A la izquierda una corriente de aire calido llega desde una zona iluminada por varias antorchas.",
-                "der1": "tesoro",
-                "der2": "monstruo",
-                "izq1": "descanso",
-                "izq2": "trampa"
-            },
-
-            {
-                "der": "A la derecha observas un puente de piedra que cruza sobre un pequeño rio subterraneo.",
-                "izq": "A la izquierda un pequeño objeto plateado refleja la luz desde el final del pasillo.",
-                "der1": "descanso",
-                "der2": "trampa",
-                "izq1": "tesoro",
-                "izq2": "monstruo"
-            },
-
-            {
-                "der": "A la derecha aparece una sala cubierta de musgo donde se siente una temperatura agradable.",
-                "izq": "A la izquierda escuchas un gruñido lejano junto al sonido de varias monedas chocando entre si.",
-                "der1": "descanso",
-                "der2": "trampa",
-                "izq1": "tesoro",
-                "izq2": "monstruo"
-            },
-
-            {
-                "der": "A la derecha encuentras una mochila vieja abandonada junto a varias monedas esparcidas.",
-                "izq": "A la izquierda observas un jardin subterraneo iluminado por pequeños cristales en las paredes.",
-                "der1": "tesoro",
-                "der2": "monstruo",
-                "izq1": "descanso",
-                "izq2": "trampa"
-            },
-
-            {
-                "der": "A la derecha hay una sala con una gran mesa de piedra y varios objetos brillantes encima.",
-                "izq": "A la izquierda encuentras un camino cubierto de plantas aromaticas que conduce hacia una zona tranquila.",
-                "der1": "tesoro",
-                "der2": "monstruo",
-                "izq1": "descanso",
-                "izq2": "trampa"
-            }
+            {"der": "A la derecha aparece un campo verde...", "izq": "A la izquierda observas...", "der1": "descanso", "der2": "trampa", "izq1": "tesoro", "izq2": "monstruo"},
+            {"der": "A la derecha escuchas agua...", "izq": "A la izquierda encuentras antorchas...", "der1": "descanso", "der2": "trampa", "izq1": "tesoro", "izq2": "monstruo"},
+            {"der": "A la derecha encuentras una puerta...", "izq": "A la izquierda hay un sendero...", "der1": "tesoro", "der2": "monstruo", "izq1": "descanso", "izq2": "trampa"},
+            {"der": "A la derecha puedes ver una fogata...", "izq": "A la izquierda escuchas el sonido de monedas...", "der1": "descanso", "der2": "trampa", "izq1": "tesoro", "izq2": "monstruo"},
+            {"der": "A la derecha ves un pequeño cofre...", "izq": "A la izquierda una corriente de aire...", "der1": "tesoro", "der2": "monstruo", "izq1": "descanso", "izq2": "trampa"}
         ]
+        while len(self.rutas) < 20:
+             self.rutas.append({"der": "Camino oscuro.", "izq": "Camino húmedo.", "der1": "descanso", "der2": "trampa", "izq1": "tesoro", "izq2": "monstruo"})
+
     def gen_mazmorra(self):
         self.salas = []
-
         tercio = self.num_salas // 3
-
         for i in range(1, self.num_salas):
-
             if i <= tercio:
                 dif = 1
-
             elif i <= tercio * 2:
                 dif = 2
-
             else:
                 dif = 3
-
             nueva_sala = Sala(i, "pendiente", dif)
-
             self.salas.append(nueva_sala)
 
         salida = Sala(self.num_salas, "salida", 0)
-
         self.salas.append(salida)
-
 
     def prox_sala(self):
         if self.completada:
-            print()
-            print("La mazmorra ya fue completada.")
+            print("\nLa mazmorra ya fue completada.")
             return None
-
         if self.pos_actual >= len(self.salas):
-            print()
-            print("No existen mas salas.")
+            print("\nNo existen mas salas.")
             return None
 
         sala = self.salas[self.pos_actual]
-
         self.pos_actual += 1
-
         return sala
 
     def elegir_camino(self):
-        if not self.rutas:
-            self.crear_rutas()
         pos = random.randint(0, len(self.rutas) - 1)
         escena = self.rutas.pop(pos)
 
-        print()
-        print("Te encuentras frente a dos caminos.")
-        print("Debes decidir por donde continuar.")
-
-        print()
+        print("\nTe encuentras frente a dos caminos.")
+        print("Debes decidir por donde continuar.\n")
         print("1. Camino de la derecha")
         print(escena["der"])
-
-        print()
-        print("2. Camino de la izquierda")
+        print("\n2. Camino de la izquierda")
         print(escena["izq"])
+        
         while True:
-            opcion = input("¿Que camino eliges? (1-2): ").strip()
-
+            opcion = input("¿Que camino eliges? (1-2): ")
             if opcion == "1":
                 azar = random.randint(1, 2)
-
-                if azar == 1:
-                    tipo = escena["der1"]
-                else:
-                    tipo = escena["der2"]
-                return tipo
-
+                return escena["der1"] if azar == 1 else escena["der2"]
             elif opcion == "2":
                 azar = random.randint(1, 2)
-
-                if azar == 1:
-                    tipo = escena["izq1"]
-                else:
-                    tipo = escena["izq2"]
-                return tipo
-
+                return escena["izq1"] if azar == 1 else escena["izq2"]
             else:
-                print("Opcion invalida.")
-                print("Ingrese 1 o 2.")
+                print("Opcion invalida. Ingrese 1 o 2.")
 
     def sala_desc(self, sala, heroe):
-        frases = [
-            "El lugar resulta ser seguro y decides descansar.",
-            "Encuentras un pequeño refugio donde puedes recuperar tus fuerzas.",
-            "La zona esta tranquila. Te sientas unos minutos antes de continuar.",
-            "Descubres que no existe ningun peligro cercano y aprovechas para descansar."
-        ]
-
-        pos = random.randint(0, len(frases) - 1)
-        print()
-        print("Sala de descanso")
-        print(frases[pos])
-
+        print("\nSala de descanso. El lugar resulta ser seguro y decides descansar.")
         vida_rec = random.randint(10, 20)
-
         vida_ant = heroe.vida
-
         heroe.vida += vida_rec
-
         if heroe.vida > heroe.vida_max:
             heroe.vida = heroe.vida_max
-
         vida_real = heroe.vida - vida_ant
-
-        print()
-        print("Recuperaste", vida_real, "puntos de vida.")
-        print("Vida actual:", heroe.vida, "/", heroe.vida_max)
+        print(f"\nRecuperaste {vida_real} puntos de vida.")
+        print(f"Vida actual: {heroe.vida}/{heroe.vida_max}")
 
     def sala_trampa(self, sala, heroe):
-        frases = [
-            "Una planta venenosa libera una nube toxica.",
-            "El suelo cede y activa una trampa escondida.",
-            "Una flecha venenosa sale disparada desde la pared.",
-            "Una criatura venenosa escondida entre las rocas te ataca.",
-            "Una extraña niebla venenosa comienza a llenar el corredor.",
-            "Al pisar una piedra escuchas un mecanismo activarse debajo del suelo."
-        ]
-
-        pos = random.randint(0, len(frases) - 1)
-
-        print()
-        print("Caiste en una trampa.")
-        print(frases[pos])
-
-        danio = random.randint(5, 10)
-
-        danio = danio * sala.dif
-
+        print("\nCaiste en una trampa.")
+        danio = random.randint(5, 10) * sala.dif
         heroe.vida -= danio
-
         if heroe.vida < 0:
             heroe.vida = 0
-
-        print()
-        print("Pierdes", danio, "puntos de vida.")
-        print("Vida actual:", heroe.vida, "/", heroe.vida_max)
+        print(f"\nPierdes {danio} puntos de vida.")
+        print(f"Vida actual: {heroe.vida}/{heroe.vida_max}")
         if heroe.vida == 0:
-            print()
-            print("El heroe ha sido derrotado.")
+            print("\nEl heroe ha sido derrotado.")
+        return danio  
 
     def sala_tesoro(self, sala, heroe):
-        frases = [
-            "El brillo provenia de un antiguo cofre.",
-            "Encuentras una bolsa llena de monedas.",
-            "Descubres un cofre escondido detras de unas rocas.",
-            "El misterioso objeto resulta ser un pequeño tesoro.",
-            "Entre los restos de una antigua expedicion encuentras varias monedas.",
-            "Dentro de una caja cubierta de polvo encuentras un conjunto de monedas antiguas."
-        ]
-        pos = random.randint(0, len(frases) - 1)
-        print()
-        print("Encontraste un tesoro.")
-        print(frases[pos])
-        oro_gan = random.randint(10, 30)
-
-        oro_gan = oro_gan * sala.dif
+        print("\nEncontraste un tesoro.")
+        oro_gan = random.randint(10, 30) * sala.dif
         heroe.oro += oro_gan
-        print()
-        print("Obtienes", oro_gan, "monedas de oro.")
-        print("Oro actual:", heroe.oro)
+        print(f"\nObtienes {oro_gan} monedas de oro.")
+        print(f"Oro actual: {heroe.oro}")
 
     def sala_monst(self, sala, heroe):
-        frases = [
-            "El objeto brillante era un señuelo. Una criatura aparece desde la oscuridad.",
-            "Escuchas un fuerte rugido detras de ti. No estabas solo en este lugar.",
-            "Las huellas pertenecian a una criatura que ahora bloquea tu camino.",
-            "Cuando intentas acercarte, una criatura salta desde las sombras.",
-            "Una enorme sombra comienza a moverse frente a ti. Algo estaba esperando tu llegada.",
-            "El sonido que escuchabas se vuelve cada vez mas fuerte hasta que aparece una criatura."
-        ]
-
-        pos = random.randint(0, len(frases) - 1)
-
-        print()
-        print("Aparece un monstruo.")
-        print(frases[pos])
-
-        print()
-        print("Dificultad del enemigo:", sala.dif)
+        print("\nAparece un monstruo de las sombras.")
+        print(f"\nDificultad del enemigo: {sala.dif}")
         monstruo = generarMonstruo(sala.dif)
-        self.ultimo_monstruo = monstruo['nombre']
-        resultado = iniciarcombate(heroe, monstruo)
-        return resultado
-
+        res, nom_m, dano_m = iniciarcombate(heroe, monstruo)
+        return res, nom_m, dano_m
 
     def evento_sala(self, sala, heroe):
         if sala.tipo == "descanso":
             self.sala_desc(sala, heroe)
-            return "descanso"
-
+            return "descanso", "", 0
         elif sala.tipo == "trampa":
-            self.sala_trampa(sala, heroe)
-            return "trampa"
-
+            dano_t = self.sala_trampa(sala, heroe)
+            return "trampa", "", dano_t
         elif sala.tipo == "tesoro":
             self.sala_tesoro(sala, heroe)
-            return "tesoro"
-
+            return "tesoro", "", 0
         elif sala.tipo == "monstruo":
             return self.sala_monst(sala, heroe)
 
     def expl_sala(self, heroe):
         sala = self.prox_sala()
-
         if sala is None:
-            return "fin"
+            return "fin", "", 0
 
         sala.visitada = True
-
-        print()
-        print("Sala", sala.num, "de", self.num_salas)
+        print(f"\nSala {sala.num} de {self.num_salas}")
 
         if sala.tipo == "salida":
-            print()
-            print("Despues de un largo recorrido, observas una enorme puerta iluminada.")
-            print("Al acercarte puedes sentir el aire del exterior atravesar la entrada.")
-            print("Te das cuenta de que finalmente has encontrado la salida.")
-            print()
+            print("\nDespues de un largo recorrido, observas una enorme puerta iluminada.")
             print("Mazmorra completada.")
-
             self.completada = True
+            return "salida", "", 0
 
-            return "salida"
-
-        print()
-        print("Dificultad de la zona:", sala.dif)
-
+        print(f"\nDificultad de la zona: {sala.dif}")
         tipo = self.elegir_camino()
-
         sala.tipo = tipo
-
-        print()
-        print("Has elegido continuar por ese camino.")
+        print("\nHas elegido continuar por ese camino.")
         return self.evento_sala(sala, heroe)
 
 
-# Monstruos y sistema de combate
+# ==============================================================================
+# MODULO 4: MONSTRUOS Y COMBATE 
+# ==============================================================================
 
 def generarMonstruo(nivel_mazmorra):
     monstruos = {
@@ -661,10 +355,8 @@ def generarMonstruo(nivel_mazmorra):
         "monstruo3" : {"nombre": "Zombies", "hp": 30, "ataque": 15, "defensa": 5, "oro": 20, "exp": 5},
         "monstruo4" : {"nombre": "Leviatan", "hp": 100, "ataque": 50, "defensa": 10, "oro": 100, "exp": 50}, 
     } 
-    # Selección ponderada o aleatoria según el nivel
     monstruoBase = random.choice(list(monstruos.values()))
-    monstruo = monstruoBase.copy() #Copia para que no se modifique el valor del diccionario original
-    # Escalar ligeramente según el nivel de la mazmorra
+    monstruo = monstruoBase.copy() 
     monstruo["hp"] += int(nivel_mazmorra * 10)
     monstruo["ataque"] += int(nivel_mazmorra * 3)
     monstruo["defensa"] += int(nivel_mazmorra * 1.5)
@@ -674,27 +366,22 @@ def generarMonstruo(nivel_mazmorra):
 
 def iniciarcombate(Heroe, monstruo):
     print(f"¡COMBATE INICIADO! {Heroe.nombre} VS {monstruo['nombre']} ({monstruo['hp']} HP)")
+    dano_rec = 0 
+    
     while (Heroe.vida > 0 and monstruo["hp"] > 0):
-        # Turno del Héroe
         print(f"\n--- Tu turno ({Heroe.vida} HP) ---")
         print("1. Atacar")
         print("2. Intentar huir")
-        opcion = input("Elige una acción (Ingresar dato correcto o perderás el turno): ").strip()
+        opcion = input("Elige una acción (Ingresar dato correcto o perderás el turno): ")
         match opcion:
             case "1":
-                if hasattr(Heroe, "ataque_critico"):
-                    daño_base = Heroe.ataque_critico()
-                    if daño_base > Heroe.ataque:
-                        print("¡Golpe crítico del Pícaro!")
-                else:
-                    daño_base = Heroe.ataque
-                dañoHeroe = max(5, daño_base - monstruo["defensa"])
+                dañoHeroe = max(5, Heroe.ataque - monstruo["defensa"])
                 monstruo["hp"] -= dañoHeroe
                 print(f"Atacas a {monstruo['nombre']} y le infliges {dañoHeroe} de daño. (HP Monstruo: {max(0, monstruo['hp'])}) (Defensa Monstruo: {max(0, monstruo['defensa'])})")
             case "2":
                 if (random.randint(1, 100) <= 5):
                     print("Lograste huir del combate exitosamente.")
-                    return "huida"
+                    return "huida", monstruo["nombre"], dano_rec
                 else:
                     print("\n¡¡NO LOGRASTE HUIR DEL COMBATE!!")
             case _:
@@ -705,46 +392,48 @@ def iniciarcombate(Heroe, monstruo):
             Heroe.oro += int(monstruo["oro"])
             Heroe.ganar_exp(int(monstruo["exp"]))
             print(f"Recompensas obtenidas: +{int(monstruo['oro'])} de oro, +{int(monstruo['exp'])} de experiencia.")
-            return "victoria"
+            return "victoria", monstruo["nombre"], dano_rec
         
-        #Turno del monstruo
         print(f"\n--- Turno del monstruo {monstruo['nombre']} ---")
-        daño_monstruo = max(1, monstruo["ataque"] - Heroe.defensa) #uso del max para impedir que el daño del monstruo cure al personaje por si su defensa en mayor al atque del monstruo
+        daño_monstruo = max(1, monstruo["ataque"] - Heroe.defensa) 
         Heroe.vida -= daño_monstruo
+        dano_rec += daño_monstruo 
+        
         print(f"{monstruo['nombre']} te ha atacado y te infligió {daño_monstruo} de daño. (Tu HP: {max(0, Heroe.vida)})(Tu defensa: {max(0, Heroe.defensa)})")
         if Heroe.vida <= 0:
             print(f"\n{Heroe.nombre} ha caído en combate por {monstruo['nombre']}... ¡DERROTA!")
-            return "derrota"
+            return "derrota", monstruo["nombre"], dano_rec
 
 
-# Ítems y estadísticas de la partida
+# ==============================================================================
+# MODULO 5: ITEMS Y REPORTES (Integrante 5)
+# ==============================================================================
 
-# Estadisticas de la partida 
 class Est_Partida():
     def __init__(self):
-        self.salas_exp = 0    # exp = exploradas
+        self.salas_exp = 0    
         self.oro_total = 0    
-        self.max_daño_s = 0   # Daño máximo en una sala
-        self.max_tesoro = 0   # Tesoro más valioso
-        self.monst_dificil = ""  # Monstruo que hizo más daño
-        self.max_daño_m = 0   # Daño maximo del mostruo
-        self.items_uso = 0    # Cantidad de ítems usados
+        self.max_daño_s = 0   
+        self.max_tesoro = 0   
+        self.monst_dificil = ""  
+        self.max_daño_m = 0   
+        self.items_uso = 0    
         
-    def add_daño_s(self, daño):       # guarda los datos de si en esta sala se sufrio el daño maximo 
+    def add_daño_s(self, daño):       
         if daño > self.max_daño_s:
             self.max_daño_s = daño
 
-    def add_monst(self, nombre, daño):   # registra si este monstruo hizo el daño maximo
+    def add_monst(self, nombre, daño):   
         if daño > self.max_daño_m:
             self.max_daño_m = daño
             self.monst_dificil = nombre
 
-    def add_tesoro(self, oro): #calculo de el oro y cual es el mayor tesoro
+    def add_tesoro(self, oro): 
         self.oro_total = self.oro_total + oro
         if oro > self.max_tesoro:
             self.max_tesoro = oro
 
-    def calc_report(self, heroe): # Reporte final de la partida
+    def calc_report(self, heroe): 
         print("\n--- REPORTE FINAL DE EXPLORACIÓN ---")
         print(f"Héroe: {heroe.nombre} (Nivel {heroe.nivel})")
         print(f"Salas exploradas: {self.salas_exp}")
@@ -754,32 +443,45 @@ class Est_Partida():
         if self.monst_dificil:
             print(f"Monstruo más difícil: {self.monst_dificil} ({self.max_daño_m} pts daño)")
         print(f"Ítems consumidos: {self.items_uso}")
+        
+        # Métrica global exigida por el documento
+        jugados = vic_clase[heroe.rol]["jug"]
+        victorias = vic_clase[heroe.rol]["vic"]
+        porcentaje = (victorias / jugados * 100) if jugados > 0 else 0
+        print(f"Porcentaje de victorias ({heroe.rol}): {porcentaje:.2f}%")
         print("------------------------------------")
 
 class Item:
     def __init__(self, nombre, tipo, valor):
         self.nombre = nombre
-        self.tipo = tipo  # 'pocion', 'arma', 'armadura'
+        self.tipo = tipo  
         self.valor = valor
 
     def aplicar(self, heroe):
-        # Efecto al usar el item en el heroe
         if self.tipo == "pocion":
             heroe.vida += self.valor
             if heroe.vida > heroe.vida_max:
                 heroe.vida = heroe.vida_max
-            print(f"{heroe.nombre} utilizó {self.nombre} y recuperó {self.valor} de vida.")
+            print(f"[{heroe.nombre} usó {self.nombre}: +{self.valor} PV]")
+        elif self.tipo == "arma":
+            heroe.ataque += self.valor
+            print(f"[{heroe.nombre} equipó {self.nombre}: +{self.valor} ATK]")
+        elif self.tipo == "armadura":
+            heroe.defensa += self.valor
+            print(f"[{heroe.nombre} equipó {self.nombre}: +{self.valor} DEF]")
 
 
-# Controlador principal y menú de juego
+# ==============================================================================
+# MODULO 1: CONTROLADOR PRINCIPAL Y MENU 
+# ==============================================================================
 
 class Partida:
     def __init__(self):
-        # Atributos de la partida (empiezan vacíos hasta que el usuario juegue)
         self.heroe = None
         self.mazmorra = None
         self.dificultad = ""
         self.estadisticas = Est_Partida()
+        self.gestor = GestionHeroes()
 
     def crear_personaje(self):
         print("\n--- CREACIÓN DEL HÉROE ---")
@@ -803,6 +505,8 @@ class Partida:
             print("Opción inválida, se asigna Guerrero por defecto.")
             self.heroe = Guerrero(nombre)
 
+        self.gestor.agregar_heroe(self.heroe)
+
         print(f"\n¡Héroe '{self.heroe.nombre}' creado con éxito como {self.heroe.rol}!")
         print(f"Oro disponible: {self.heroe.oro} monedas.")
         self.heroe.ver_estado()
@@ -817,50 +521,40 @@ class Partida:
         elif dificultad == "3":
             num_salas = 20
         else:
-            print("Opción inválida, se asigna Fácil (11 salas) por defecto.")
             num_salas = 11
 
         self.mazmorra = Mazmorra(num_salas)
         print(f"Mazmorra generada con {num_salas} salas.")
 
     def tienda(self):
-        """Permite comprar pociones para el héroe."""
         while True:
             print("\n--- TIENDA DE LA VILLA ---")
             print(f"Oro de {self.heroe.nombre}: {self.heroe.oro} monedas")
             print("1. Poción de vida (+50 HP) - 10 monedas")
-            print("2. Poción mayor de curación (+100 HP) - 20 monedas")
-            print("3. Salir de la tienda")
-            opcion = input("Ingrese una opción (1-3): ").strip()
+            print("2. Espada Corta (+5 ATK) - 20 monedas")
+            print("3. Escudo de Madera (+5 DEF) - 20 monedas")
+            print("4. Salir de la tienda")
+            opcion = input("Ingrese una opción (1-4): ").strip()
 
-            if opcion == "1":
-                precio = 10
-                if self.heroe.oro >= precio:
-                    self.heroe.oro -= precio
-                    item_pocion = Item("Poción de vida", "pocion", 50)
-                    self.heroe.inventario.append(item_pocion)
-                    print(f"¡Compraste '{item_pocion.nombre}'! Se guardó en tu inventario.")
-                else:
-                    print("No tienes suficiente oro.")
-
-            elif opcion == "2":
-                precio = 20
-                if self.heroe.oro >= precio:
-                    self.heroe.oro -= precio
-                    item_pocion = Item("Poción mayor de curación", "pocion", 100)
-                    self.heroe.inventario.append(item_pocion)
-                    print(f"¡Compraste '{item_pocion.nombre}'! Se guardó en tu inventario.")
-                else:
-                    print("No tienes suficiente oro.")
-
-            elif opcion == "3":
+            if opcion == "1" and self.heroe.oro >= 10:
+                self.heroe.oro -= 10
+                self.heroe.inventario.append(Item("Poción de vida", "pocion", 50))
+                print("¡Compraste Poción de vida!")
+            elif opcion == "2" and self.heroe.oro >= 20:
+                self.heroe.oro -= 20
+                self.heroe.inventario.append(Item("Espada Corta", "arma", 5))
+                print("¡Compraste Espada Corta!")
+            elif opcion == "3" and self.heroe.oro >= 20:
+                self.heroe.oro -= 20
+                self.heroe.inventario.append(Item("Escudo de Madera", "armadura", 5))
+                print("¡Compraste Escudo de Madera!")
+            elif opcion == "4":
                 print("Gracias por tu visita a la tienda.")
                 break
             else:
-                print("Opción inválida, intente de nuevo.")
+                print("Opción inválida o no tienes suficiente oro.")
 
     def ver_inventario(self):
-        """Muestra los items que el heroe ha comprado o recolectado."""
         print(f"\n--- INVENTARIO DE {self.heroe.nombre.upper()} ---")
         if not self.heroe.inventario:
             print("Tu mochila está vacía.")
@@ -869,14 +563,13 @@ class Partida:
                 print(f" {i}. {it.nombre} ({it.tipo} - Valor: +{it.valor})")
 
     def usar_item(self):
-        """Permite al héroe consumir un ítem de su inventario."""
         if not self.heroe.inventario:
             print("\nTu mochila está vacía. No tienes ítems para usar.")
             return
 
         print(f"\n--- USAR ÍTEM ({self.heroe.vida}/{self.heroe.vida_max} HP) ---")
         for i, it in enumerate(self.heroe.inventario, 1):
-            print(f" {i}. {it.nombre} (+{it.valor} vida)")
+            print(f" {i}. {it.nombre} (+{it.valor})")
         print(f" {len(self.heroe.inventario) + 1}. Cancelar")
 
         opc = input(f"Seleccione un ítem (1-{len(self.heroe.inventario) + 1}): ").strip()
@@ -893,8 +586,7 @@ class Partida:
         else:
             print("Opción inválida.")
 
-    def explorar_mazmorra(self):
-        """Gestiona el avance por las salas de la mazmorra."""
+    def exp_mazmorra(self):
         print("\n==============================================")
         print("||   ¡INICIANDO EXPLORACIÓN DE LA MAZMORRA! ||")
         print("==============================================")
@@ -914,23 +606,24 @@ class Partida:
                 vida_antes = self.heroe.vida
                 oro_antes = self.heroe.oro
 
-                res = self.mazmorra.expl_sala(self.heroe)
+                res, nom_m, dano_m = self.mazmorra.expl_sala(self.heroe)
                 self.estadisticas.salas_exp += 1
 
-                # Registrar daño sufrido en sala para estadísticas
+                if res in ["victoria", "derrota", "huida"]:
+                    vic_clase[self.heroe.rol]["jug"] += 1
+                    if res == "victoria":
+                        vic_clase[self.heroe.rol]["vic"] += 1
+
                 daño_sala = max(0, vida_antes - self.heroe.vida)
                 if daño_sala > 0:
                     self.estadisticas.add_daño_s(daño_sala)
+                    
+                if nom_m != "":
+                    self.estadisticas.add_monst(nom_m, dano_m)
 
-                # Registrar tesoro si se ganó oro
                 oro_ganado = max(0, self.heroe.oro - oro_antes)
                 if oro_ganado > 0:
                     self.estadisticas.add_tesoro(oro_ganado)
-
-                # Registrar monstruo si hubo combate
-                if hasattr(self.mazmorra, "ultimo_monstruo") and self.mazmorra.ultimo_monstruo:
-                    self.estadisticas.add_monst(self.mazmorra.ultimo_monstruo, daño_sala)
-                    self.mazmorra.ultimo_monstruo = None
 
                 if res == "derrota" or self.heroe.vida <= 0:
                     print(f"\n💀 {self.heroe.nombre} ha caído... Fin de la exploración.")
@@ -961,17 +654,15 @@ class Partida:
     def menu(self):
         while True:
             print("\n==============================================")
-            print("||     Juego de las mazmorras de Aurora        ||")     
+            print("||          Las criptas de Aurora             ||")     
             print("================================================")
             print("1. Jugar")
             print("2. Salir")
             opcion = input("Ingrese una opción: ").strip()
 
             if opcion == "1":
-                # 1. Creamos el personaje
                 self.crear_personaje()
 
-                # 2. Elegimos la dificultad y creamos la mazmorra
                 print("\nElija su dificultad:")
                 print("1. Fácil (11 salas)")
                 print("2. Normal (15 salas)")
@@ -979,14 +670,18 @@ class Partida:
                 dif = input("Ingrese la dificultad (1-3): ").strip()
                 self.crear_mazmorra(dif)
 
-                # 3. Flujo previo a entrar a la mazmorra
                 while True:
+                    if self.heroe not in self.gestor.heroes:
+                        break
+                        
                     print("\n--- PREPARACIÓN ANTES DE ENTRAR ---")
                     print("1. Ir a la Tienda (comprar ítems)")
                     print("2. Ver inventario")
                     print("3. Entrar a la mazmorra (Comenzar exploración)")
-                    print("4. Volver al menú principal")
-                    sub_opc = input("Seleccione una opción (1-4): ").strip()
+                    print("4. Editar nombre del héroe")
+                    print("5. Eliminar héroe y volver")
+                    print("6. Volver al menú principal")
+                    sub_opc = input("Seleccione una opción (1-6): ").strip()
 
                     if sub_opc == "1":
                         self.tienda()
@@ -994,9 +689,15 @@ class Partida:
                         self.ver_inventario()
                     elif sub_opc == "3":
                         print("\n[!] ¡Entrando a las profundidades de la mazmorra!")
-                        self.explorar_mazmorra()
+                        self.exp_mazmorra()
                         break
                     elif sub_opc == "4":
+                        self.gestor.editar_heroe(self.heroe.nombre)
+                    elif sub_opc == "5":
+                        exito = self.gestor.eliminar_heroe(self.heroe.nombre)
+                        if exito:
+                            break
+                    elif sub_opc == "6":
                         break
                     else:
                         print("Opción inválida.")
@@ -1007,7 +708,5 @@ class Partida:
             else:
                 print("Opción inválida, intente de nuevo.")
 
-
-# Ejecución del juego
 juego = Partida()
 juego.menu()
