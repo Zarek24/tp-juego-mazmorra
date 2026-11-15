@@ -29,3 +29,16 @@ siguen siendo públicos. Los atributos heredados se muestran en la clase base.
 ## Verificación
 
 Ejecutar `python -m unittest discover -s tests -v`.
+
+## Simplificación del código
+
+- `usar_pocion(heroe)` comparte la selección y consumo dentro y fuera del combate.
+- La tienda elige primero el producto y luego realiza una sola lógica de compra.
+- El combate comparte ataque, poción y huida; mantiene los números originales
+  de las opciones y las habilidades del mago.
+- Los límites de vida y maná se controlan en sus setters, sin repetirlos en
+  cada efecto. Los datos usados solo por su propia clase, como las rutas y
+  los máximos del reporte, no necesitan propiedades públicas.
+
+Esta rama sigue siendo un avance: aún faltan las clases abstractas,
+el polimorfismo solicitado, la persistencia y los gráficos del trabajo final.
