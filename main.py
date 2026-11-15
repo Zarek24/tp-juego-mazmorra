@@ -166,138 +166,243 @@ class GestionHeroes:
 # MODULO 3: CLASES DE MAZMORRA Y SALAS
 # ==============================================================================
 
+import random
 class Sala:
     def __init__(self, num, tipo, dif):
+        self.__num = 0
+        self.__tipo = "pendiente"
+        self.__dif = 0
+        self.__visitada = False
         self.num = num
         self.tipo = tipo
         self.dif = dif
-        self.visitada = False
+    @property
+    def num(self):
+        return self.__num
+    @num.setter
+    def num(self, valor):
+        if isinstance(valor, int) and not isinstance(valor, bool) and valor > 0:
+            self.__num = valor
+        else:
+            raise ValueError("El numero de sala debe ser positivo.")
+    @property
+    def tipo(self):
+        return self.__tipo
 
+    @tipo.setter
+    def tipo(self, valor):
+        tipos = [
+            "pendiente", "descanso", "trampa",
+            "tesoro", "monstruo", "salida"
+        ]
+        if valor in tipos:
+            self.__tipo = valor
+        else:
+            raise ValueError("Tipo de sala invalido.")
+
+    @property
+    def dif(self):
+        return self.__dif
+
+    @dif.setter
+    def dif(self, valor):
+        if type(valor) == int and 0 <= valor <= 3:
+            self.__dif = valor
+        else:
+            raise ValueError("La dificultad debe estar entre 0 y 3.")
+
+    @property
+    def visitada(self):
+        return self.__visitada
+
+    @visitada.setter
+    def visitada(self, valor):
+        if type(valor) == bool:
+            self.__visitada = valor
+        else:
+            raise ValueError("Visitada debe ser True o False.")
     def ver_sala(self):
         print()
-        print("Numero:", self.num)
-        print("Tipo:", self.tipo)
-        print("Dificultad:", self.dif)
-        if self.visitada:
+        print("Numero:", self.__num)
+        print("Tipo:", self.__tipo)
+        print("Dificultad:", self.__dif)
+
+        if self.__visitada:
             print("Visitada: Si")
         else:
             print("Visitada: No")
 
 class Mazmorra:
     def __init__(self, num_salas):
-        self.num_salas = num_salas
-        self.salas = []
-        self.pos_actual = 0
-        self.completada = False
-        self.rutas = []
+        if type(num_salas) != int or num_salas < 2:
+            raise ValueError("La mazmorra debe tener al menos 2 salas.")
 
+        self.__num_salas = num_salas
+        self.__salas = []
+        self.__pos_actual = 0
+        self.__completada = False
+        self.__rutas = []
         self.crear_rutas()
         self.gen_mazmorra()
 
+    @property
+    def num_salas(self):
+        return self.__num_salas
+
+    @property
+    def salas(self):
+        return tuple(self.__salas)
+
+    @property
+    def pos_actual(self):
+        return self.__pos_actual
+
+    @property
+    def completada(self):
+        return self.__completada
+
     def crear_rutas(self):
-        self.rutas = [
-            {"der": "A la derecha aparece un campo verde...", "izq": "A la izquierda observas...", "der1": "descanso", "der2": "trampa", "izq1": "tesoro", "izq2": "monstruo"},
+        self.__rutas = [
+ {"der": "A la derecha aparece un campo verde...", "izq": "A la izquierda observas...", "der1": "descanso", "der2": "trampa", "izq1": "tesoro", "izq2": "monstruo"},
             {"der": "A la derecha escuchas agua...", "izq": "A la izquierda encuentras antorchas...", "der1": "descanso", "der2": "trampa", "izq1": "tesoro", "izq2": "monstruo"},
             {"der": "A la derecha encuentras una puerta...", "izq": "A la izquierda hay un sendero...", "der1": "tesoro", "der2": "monstruo", "izq1": "descanso", "izq2": "trampa"},
             {"der": "A la derecha puedes ver una fogata...", "izq": "A la izquierda escuchas el sonido de monedas...", "der1": "descanso", "der2": "trampa", "izq1": "tesoro", "izq2": "monstruo"},
             {"der": "A la derecha ves un pequeno cofre...", "izq": "A la izquierda una corriente de aire...", "der1": "tesoro", "der2": "monstruo", "izq1": "descanso", "izq2": "trampa"}
         ]
-        while len(self.rutas) < 20:
-             self.rutas.append({"der": "Camino oscuro.", "izq": "Camino humedo.", "der1": "descanso", "der2": "trampa", "izq1": "tesoro", "izq2": "monstruo"})
 
+        while len(self.__rutas) < 20:
+             self.rutas.append({"der": "Camino oscuro.", "izq": "Camino humedo.", "der1": "descanso", "der2": "trampa", "izq1": "tesoro", "izq2": "monstruo"})
     def gen_mazmorra(self):
-        self.salas = []
-        tercio = self.num_salas // 3
-        for i in range(1, self.num_salas):
+        self.__salas = []
+        self.__pos_actual = 0
+        self.__completada = False
+        self.crear_rutas()
+        tercio = self.__num_salas // 3
+        for i in range(1, self.__num_salas):
             if i <= tercio:
                 dif = 1
             elif i <= tercio * 2:
                 dif = 2
             else:
                 dif = 3
-            nueva_sala = Sala(i, "pendiente", dif)
-            self.salas.append(nueva_sala)
 
-        salida = Sala(self.num_salas, "salida", 0)
-        self.salas.append(salida)
+            nueva_sala = Sala(i, "pendiente", dif)
+            self.__salas.append(nueva_sala)
+
+        salida = Sala(self.__num_salas, "salida", 0)
+        self.__salas.append(salida)
+
+    def reiniciar(self):
+        print("\nReiniciando mazmorra...")
+        self.gen_mazmorra()
+        print("Las salas y rutas fueron reiniciadas.")
 
     def prox_sala(self):
-        if self.completada:
+        if self.__completada:
             print("\nLa mazmorra ya fue completada.")
             return None
-        if self.pos_actual >= len(self.salas):
+
+        if self.__pos_actual >= len(self.__salas):
             print("\nNo existen mas salas.")
             return None
 
-        sala = self.salas[self.pos_actual]
-        self.pos_actual += 1
+        sala = self.__salas[self.__pos_actual]
+        self.__pos_actual += 1
         return sala
 
     def elegir_camino(self):
-        if not self.rutas:
+        if not self.__rutas:
             self.crear_rutas()
 
-        pos = random.randint(0, len(self.rutas) - 1)
-        escena = self.rutas.pop(pos)
+        pos = random.randint(0, len(self.__rutas) - 1)
+        escena = self.__rutas.pop(pos)
 
         print("\nTe encuentras frente a dos caminos.")
         print("Debes decidir por donde continuar.\n")
+
         print("1. Camino de la derecha")
         print(escena["der"])
+
         print("\n2. Camino de la izquierda")
         print(escena["izq"])
-        
+
         while True:
             opcion = input("Que camino eliges? (1-2): ").strip()
+
             if opcion == "1":
                 azar = random.randint(1, 2)
-                return escena["der1"] if azar == 1 else escena["der2"]
+                if azar == 1:
+                    return escena["der1"]
+                return escena["der2"]
+
             elif opcion == "2":
                 azar = random.randint(1, 2)
-                return escena["izq1"] if azar == 1 else escena["izq2"]
+                if azar == 1:
+                    return escena["izq1"]
+                return escena["izq2"]
+
             else:
                 print("Opcion invalida. Ingrese 1 o 2.")
 
     def sala_desc(self, sala, heroe):
-        print("\nSala de descanso. El lugar resulta ser seguro y decides descansar.")
+        print("\nSala de descanso.")
+        print("El lugar es seguro y decides descansar.")
+
         vida_rec = random.randint(10, 20)
         vida_ant = heroe.vida
+
         heroe.vida += vida_rec
-        if heroe.vida > heroe.vida_max:
-            heroe.vida = heroe.vida_max
+
         vida_real = heroe.vida - vida_ant
+
         print(f"\nRecuperaste {vida_real} puntos de vida.")
         print(f"Vida actual: {heroe.vida}/{heroe.vida_max}")
+
         if heroe.rol == "Mago":
             heroe.recuperar_mana()
-            print(f"Tambien recuperaste mana al descansar: {heroe.mana}/{heroe.mana_max}")
+            print(
+                f"Tambien recuperaste mana: "
+                f"{heroe.mana}/{heroe.mana_max}"
+            )
 
     def sala_trampa(self, sala, heroe):
         print("\nCaiste en una trampa.")
+
         danio = random.randint(5, 10) * sala.dif
+
+        # El setter del Heroe impide valores negativos.
         heroe.vida -= danio
-        if heroe.vida < 0:
-            heroe.vida = 0
+
         print(f"\nPierdes {danio} puntos de vida.")
         print(f"Vida actual: {heroe.vida}/{heroe.vida_max}")
+
         if heroe.vida == 0:
             print("\nEl heroe ha sido derrotado.")
-        return danio  
+
+        return danio
 
     def sala_tesoro(self, sala, heroe):
         print("\nEncontraste un tesoro.")
+
         oro_gan = random.randint(10, 30) * sala.dif
         heroe.oro += oro_gan
+
         print(f"\nObtienes {oro_gan} monedas de oro.")
         print(f"Oro actual: {heroe.oro}")
-        if random.randint(1, 100) <= 50:
-            pocion = Item("Pocion de vida", "pocion", 50)
-            heroe.inventario.append(pocion)
-            print(f"[BOTIN] Ademas encontraste una '{pocion.nombre}' en el cofre!")
 
+        if random.randint(1, 100) <= 50:
+            # Requiere la clase concreta del integrante 5.
+            pocion = PocionVida()
+            heroe.inventario.append(pocion)
+
+            print(
+                f"[BOTIN] Encontraste una "
+                f"'{pocion.nombre}' en el cofre!"
+            )
     def sala_monst(self, sala, heroe):
         print("\nAparece un monstruo de las sombras.")
         print(f"\nDificultad del enemigo: {sala.dif}")
+
         monstruo = generarMonstruo(sala.dif)
         res, nom_m, dano_m = iniciarcombate(heroe, monstruo)
         return res, nom_m, dano_m
@@ -312,21 +417,30 @@ class Mazmorra:
         elif sala.tipo == "tesoro":
             self.sala_tesoro(sala, heroe)
             return "tesoro", "", 0
+
         elif sala.tipo == "monstruo":
             return self.sala_monst(sala, heroe)
 
+        return "sin_evento", "", 0
+
     def expl_sala(self, heroe):
         sala = self.prox_sala()
+
         if sala is None:
             return "fin", "", 0
 
         sala.visitada = True
-        print(f"\nSala {sala.num} de {self.num_salas}")
+
+        print(f"\nSala {sala.num} de {self.__num_salas}")
 
         if sala.tipo == "salida":
-            print("\nDespues de un largo recorrido, observas una enorme puerta iluminada.")
+            print(
+                "\nDespues de un largo recorrido, "
+                "observas una enorme puerta iluminada."
+            )
             print("Mazmorra completada.")
-            self.completada = True
+
+            self.__completada = True
             return "salida", "", 0
 
         print(f"\nDificultad de la zona: {sala.dif}")
@@ -334,8 +448,6 @@ class Mazmorra:
         sala.tipo = tipo
         print("\nHas elegido continuar por ese camino.")
         return self.evento_sala(sala, heroe)
-
-
 # ==============================================================================
 # MODULO 4: MONSTRUOS Y COMBATE 
 # ==============================================================================
