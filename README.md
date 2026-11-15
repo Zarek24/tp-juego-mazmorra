@@ -42,3 +42,21 @@ Ejecutar `python -m unittest discover -s tests -v`.
 
 Esta rama sigue siendo un avance: aún faltan las clases abstractas,
 el polimorfismo solicitado, la persistencia y los gráficos del trabajo final.
+
+## Como leer el programa
+
+Empieza por las ultimas lineas: `juego = Partida()` construye el controlador y
+`juego.menu()` inicia la interaccion. Luego lee `Partida.menu()`,
+`crear_personaje()`, `crear_mazmorra()` y `exp_mazmorra()`.
+
+En `Partida.__init__`, `self.__heroe = None` significa que todavia no se eligio
+un personaje. `Guerrero(nombre)` crea el objeto; al asignarlo a `self.__heroe`,
+Partida guarda una referencia a ese objeto. El constructor de Guerrero llama
+al constructor de Heroe mediante `super().__init__` para inicializar los datos
+comunes. La creacion del objeto y el almacenamiento de su referencia son dos
+pasos distintos. Partida elige cuando crearlo; Heroe inicializa sus datos.
+
+Cada clase esta ordenada como: descripcion, constructor, propiedades y acciones.
+Las secciones del archivo agrupan heroes, inventario, registro, exploracion,
+combate, estadisticas y controlador. En VS Code, el panel Esquema (Outline)
+permite saltar directamente a una clase o metodo.
