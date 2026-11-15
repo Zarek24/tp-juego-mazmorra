@@ -1,0 +1,16 @@
+digraph UML {
+graph [rankdir=TB,bgcolor="white",pad="0.3",nodesep="0.55",ranksep="0.85",splines=polyline];
+node [shape=plain,fontname="DejaVu Sans",fontsize=12];
+edge [fontname="DejaVu Sans"];
+Item [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#dbeafe" ALIGN="CENTER"><B>Item<BR/><FONT POINT-SIZE="10">«abstracta»</FONT></B></TD></TR><TR><TD ALIGN="LEFT">- __consumible: bool<BR ALIGN="LEFT"/>- __nombre: str<BR ALIGN="LEFT"/>- __tipo: str<BR ALIGN="LEFT"/>- __valor: int<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ aplicar_efecto(heroe) {abstracto}<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT"><FONT POINT-SIZE="10">Propiedades públicas:<BR ALIGN="LEFT"/>nombre / tipo / valor<BR ALIGN="LEFT"/>consumible</FONT></TD></TR></TABLE>>];
+PocionVida [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#dbeafe" ALIGN="CENTER"><B>PocionVida<BR/><FONT POINT-SIZE="10">«implementada»</FONT></B></TD></TR><TR><TD ALIGN="LEFT">—<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ aplicar_efecto(heroe)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+PocionMana [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#dbeafe" ALIGN="CENTER"><B>PocionMana<BR/><FONT POINT-SIZE="10">«implementada»</FONT></B></TD></TR><TR><TD ALIGN="LEFT">—<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ aplicar_efecto(heroe)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+ElixirFuerza [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#dbeafe" ALIGN="CENTER"><B>ElixirFuerza<BR/><FONT POINT-SIZE="10">«implementada»</FONT></B></TD></TR><TR><TD ALIGN="LEFT">—<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ aplicar_efecto(heroe)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+Arma [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#dbeafe" ALIGN="CENTER"><B>Arma<BR/><FONT POINT-SIZE="10">«implementada»</FONT></B></TD></TR><TR><TD ALIGN="LEFT">—<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ aplicar_efecto(heroe)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+Armadura [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#dbeafe" ALIGN="CENTER"><B>Armadura<BR/><FONT POINT-SIZE="10">«implementada»</FONT></B></TD></TR><TR><TD ALIGN="LEFT">—<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ aplicar_efecto(heroe)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+PocionVida -> Item [color="#475569", fontcolor="#334155", fontsize="10", label="", arrowhead="empty"];
+PocionMana -> Item [color="#475569", fontcolor="#334155", fontsize="10", label="", arrowhead="empty"];
+ElixirFuerza -> Item [color="#475569", fontcolor="#334155", fontsize="10", label="", arrowhead="empty"];
+Arma -> Item [color="#475569", fontcolor="#334155", fontsize="10", label="", arrowhead="empty"];
+Armadura -> Item [color="#475569", fontcolor="#334155", fontsize="10", label="", arrowhead="empty"];
+}

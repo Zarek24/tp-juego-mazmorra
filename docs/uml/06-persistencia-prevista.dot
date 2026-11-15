@@ -1,0 +1,16 @@
+digraph UML {
+graph [rankdir=TB,bgcolor="white",pad="0.3",nodesep="0.55",ranksep="0.85",splines=polyline];
+node [shape=plain,fontname="DejaVu Sans",fontsize=12];
+edge [fontname="DejaVu Sans"];
+Partida [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#fef3c7" ALIGN="CENTER"><B>Partida<BR/><FONT POINT-SIZE="10">«existente a ampliar»</FONT></B></TD></TR><TR><TD ALIGN="LEFT">- __eventos: list[Evento]<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ guardar()<BR ALIGN="LEFT"/>+ cargar()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+Evento [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#fef3c7" ALIGN="CENTER"><B>Evento<BR/><FONT POINT-SIZE="10">«prevista»</FONT></B></TD></TR><TR><TD ALIGN="LEFT">- __sala: int<BR ALIGN="LEFT"/>- __tipo: str<BR ALIGN="LEFT"/>- __resultado: str<BR ALIGN="LEFT"/>- __vida_final: int<BR ALIGN="LEFT"/>- __danio: int<BR ALIGN="LEFT"/>- __oro_ganado: int<BR ALIGN="LEFT"/>- __monstruo: str<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ a_registro(): dict<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+Combate [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#fef3c7" ALIGN="CENTER"><B>Combate<BR/><FONT POINT-SIZE="10">«prevista»</FONT></B></TD></TR><TR><TD ALIGN="LEFT">- __heroe: Heroe<BR ALIGN="LEFT"/>- __monstruo: Monstruo<BR ALIGN="LEFT"/>- __eventos: list[Evento]<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ iniciar(): str<BR ALIGN="LEFT"/>+ registrar_turno()<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+PersistenciaCSV [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#fef3c7" ALIGN="CENTER"><B>PersistenciaCSV<BR/><FONT POINT-SIZE="10">«prevista»</FONT></B></TD></TR><TR><TD ALIGN="LEFT">- __directorio: str<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ guardar(partida)<BR ALIGN="LEFT"/>+ cargar(): Partida<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+ReporteGrafico [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#fef3c7" ALIGN="CENTER"><B>ReporteGrafico<BR/><FONT POINT-SIZE="10">«prevista»</FONT></B></TD></TR><TR><TD ALIGN="LEFT">—<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ victorias_por_clase(partidas)<BR ALIGN="LEFT"/>+ vida_por_sala(eventos)<BR ALIGN="LEFT"/>+ oro_por_partida(partidas)<BR ALIGN="LEFT"/>+ ranking(heroes)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+Partida -> Evento [color="#475569", fontcolor="#334155", fontsize="10", label="historial", dir="both", arrowtail="diamond", arrowhead="vee", taillabel="1", headlabel="0..*"];
+Combate -> Evento [color="#475569", fontcolor="#334155", fontsize="10", label="registra", style="dashed", arrowhead="vee"];
+Partida -> Combate [color="#475569", fontcolor="#334155", fontsize="10", label="coordina", style="dashed", arrowhead="vee"];
+Partida -> PersistenciaCSV [color="#475569", fontcolor="#334155", fontsize="10", label="guardar / cargar", style="dashed", arrowhead="vee"];
+PersistenciaCSV -> Partida [color="#475569", fontcolor="#334155", fontsize="10", label="reconstruye", style="dashed", arrowhead="vee"];
+ReporteGrafico -> Evento [color="#475569", fontcolor="#334155", fontsize="10", label="consulta", style="dashed", arrowhead="vee"];
+}

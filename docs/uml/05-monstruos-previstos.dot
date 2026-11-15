@@ -1,0 +1,14 @@
+digraph UML {
+graph [rankdir=TB,bgcolor="white",pad="0.3",nodesep="0.55",ranksep="0.85",splines=polyline];
+node [shape=plain,fontname="DejaVu Sans",fontsize=12];
+edge [fontname="DejaVu Sans"];
+Monstruo [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#fef3c7" ALIGN="CENTER"><B>Monstruo<BR/><FONT POINT-SIZE="10">«abstracta prevista»</FONT></B></TD></TR><TR><TD ALIGN="LEFT">- __nombre: str<BR ALIGN="LEFT"/>- __vida: int<BR ALIGN="LEFT"/>- __ataque: int<BR ALIGN="LEFT"/>- __defensa: int<BR ALIGN="LEFT"/>- __oro: int<BR ALIGN="LEFT"/>- __exp: int<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ atacar(heroe): int {abstracto}<BR ALIGN="LEFT"/>+ recibir_dano(cantidad)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+Gato [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#fef3c7" ALIGN="CENTER"><B>Gato<BR/><FONT POINT-SIZE="10">«prevista»</FONT></B></TD></TR><TR><TD ALIGN="LEFT">—<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ atacar(heroe): int<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+Payaso [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#fef3c7" ALIGN="CENTER"><B>Payaso<BR/><FONT POINT-SIZE="10">«prevista»</FONT></B></TD></TR><TR><TD ALIGN="LEFT">—<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ atacar(heroe): int<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+Zombie [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#fef3c7" ALIGN="CENTER"><B>Zombie<BR/><FONT POINT-SIZE="10">«prevista»</FONT></B></TD></TR><TR><TD ALIGN="LEFT">—<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ atacar(heroe): int<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+Leviatan [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#fef3c7" ALIGN="CENTER"><B>Leviatan<BR/><FONT POINT-SIZE="10">«prevista»</FONT></B></TD></TR><TR><TD ALIGN="LEFT">—<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ atacar(heroe): int<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+Gato -> Monstruo [color="#475569", fontcolor="#334155", fontsize="10", label="", arrowhead="empty"];
+Payaso -> Monstruo [color="#475569", fontcolor="#334155", fontsize="10", label="", arrowhead="empty"];
+Zombie -> Monstruo [color="#475569", fontcolor="#334155", fontsize="10", label="", arrowhead="empty"];
+Leviatan -> Monstruo [color="#475569", fontcolor="#334155", fontsize="10", label="", arrowhead="empty"];
+}

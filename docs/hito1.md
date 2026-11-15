@@ -57,6 +57,7 @@ y selección de consumibles son funciones independientes. No presentar estas
 funciones como clases en el UML actual.
 
 El archivo `clases.mmd` representa las clases implementadas, no las futuras.
+`UML.md` reúne las imágenes del modelo actual y las propuestas para el final.
 Usa `-` para atributos privados y `+` para propiedades y métodos públicos.
 
 ## Diseño de reportes y gráficos

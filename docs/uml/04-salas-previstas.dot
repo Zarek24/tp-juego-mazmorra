@@ -1,0 +1,18 @@
+digraph UML {
+graph [rankdir=TB,bgcolor="white",pad="0.3",nodesep="0.55",ranksep="0.85",splines=polyline];
+node [shape=plain,fontname="DejaVu Sans",fontsize=12];
+edge [fontname="DejaVu Sans"];
+Sala [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#fef3c7" ALIGN="CENTER"><B>Sala<BR/><FONT POINT-SIZE="10">«base a modificar»</FONT></B></TD></TR><TR><TD ALIGN="LEFT">- __num: int<BR ALIGN="LEFT"/>- __dif: int<BR ALIGN="LEFT"/>- __visitada: bool<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ aplicar_evento(heroe): Evento {abstracto}<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+Mazmorra [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#fef3c7" ALIGN="CENTER"><B>Mazmorra<BR/><FONT POINT-SIZE="10">«existente a adaptar»</FONT></B></TD></TR><TR><TD ALIGN="LEFT">- __salas: list[Sala]<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ gen_mazmorra()<BR ALIGN="LEFT"/>+ expl_sala(heroe)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+SalaMonstruo [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#fef3c7" ALIGN="CENTER"><B>SalaMonstruo<BR/><FONT POINT-SIZE="10">«prevista»</FONT></B></TD></TR><TR><TD ALIGN="LEFT">—<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ aplicar_evento(heroe): Evento<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+SalaTesoro [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#fef3c7" ALIGN="CENTER"><B>SalaTesoro<BR/><FONT POINT-SIZE="10">«prevista»</FONT></B></TD></TR><TR><TD ALIGN="LEFT">—<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ aplicar_evento(heroe): Evento<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+SalaTrampa [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#fef3c7" ALIGN="CENTER"><B>SalaTrampa<BR/><FONT POINT-SIZE="10">«prevista»</FONT></B></TD></TR><TR><TD ALIGN="LEFT">—<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ aplicar_evento(heroe): Evento<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+SalaDescanso [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#fef3c7" ALIGN="CENTER"><B>SalaDescanso<BR/><FONT POINT-SIZE="10">«prevista»</FONT></B></TD></TR><TR><TD ALIGN="LEFT">—<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ aplicar_evento(heroe): Evento<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+SalaSalida [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#fef3c7" ALIGN="CENTER"><B>SalaSalida<BR/><FONT POINT-SIZE="10">«prevista»</FONT></B></TD></TR><TR><TD ALIGN="LEFT">—<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT">+ aplicar_evento(heroe): Evento<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+SalaMonstruo -> Sala [color="#475569", fontcolor="#334155", fontsize="10", label="", arrowhead="empty"];
+SalaTesoro -> Sala [color="#475569", fontcolor="#334155", fontsize="10", label="", arrowhead="empty"];
+SalaTrampa -> Sala [color="#475569", fontcolor="#334155", fontsize="10", label="", arrowhead="empty"];
+SalaDescanso -> Sala [color="#475569", fontcolor="#334155", fontsize="10", label="", arrowhead="empty"];
+SalaSalida -> Sala [color="#475569", fontcolor="#334155", fontsize="10", label="", arrowhead="empty"];
+Mazmorra -> Sala [color="#475569", fontcolor="#334155", fontsize="10", label="contiene", dir="both", arrowtail="diamond", arrowhead="vee", taillabel="1", headlabel="10..*"];
+}

@@ -122,3 +122,8 @@ usados en combate y exploración y distingue tesoros de recompensas de combate.
 Regenerar una mazmorra crea salas nuevas y reinicia posición, rutas y estado.
 
 Ctrl+C termina el juego con un mensaje breve, sin mostrar el traceback.
+
+## Diagramas UML
+
+[UML del Hito 1: imágenes, PDF y explicación](docs/UML.md).
+Azul identifica lo implementado y ámbar el diseño previsto para el final.
