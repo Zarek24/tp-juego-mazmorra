@@ -96,8 +96,9 @@ creación de personajes siguen existiendo porque resuelven otras decisiones.
 - `Arma`: aumenta el ataque en 5 al comprar y equipar.
 - `Armadura`: aumenta la defensa en 5 al comprar y equipar.
 
-La tienda conserva 1 vida, 2 arma, 3 armadura y 4 salir; añade 5 maná (10 de
-oro) y 6 elixir (20 de oro). Los consumibles se aplican desde el inventario
+La tienda muestra 1 vida, 2 arma y 3 armadura. Guerrero y Picaro tienen
+4 elixir y 5 salir; Mago tiene 4 maná, 5 elixir y 6 salir. La poción de
+maná cuesta 10 de oro y el elixir 20. Los consumibles se aplican desde el inventario
 o durante el combate. El equipo no aparece en la selección de consumibles,
 para evitar aplicar varias veces su efecto. Vida y maná respetan sus máximos;
 un consumible válido se gasta incluso si su recurso ya estaba al máximo.
@@ -119,3 +120,5 @@ La opción 4 del menú principal muestra el historial de exploraciones de la
 sesión. Cerrar el programa borra esos datos. El reporte cuenta consumibles
 usados en combate y exploración y distingue tesoros de recompensas de combate.
 Regenerar una mazmorra crea salas nuevas y reinicia posición, rutas y estado.
+
+Ctrl+C termina el juego con un mensaje breve, sin mostrar el traceback.

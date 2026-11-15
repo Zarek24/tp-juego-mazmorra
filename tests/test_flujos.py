@@ -72,7 +72,7 @@ class FlujosTest(unittest.TestCase):
 
     def test_tienda_compra_y_equipa_solo_equipo(self):
         partida = self.crear_partida()
-        with patch('builtins.input', side_effect=['1', '2', '3', '4']):
+        with patch('builtins.input', side_effect=['1', '2', '3', '5']):
             partida.tienda()
         self.assertEqual(partida.heroe.oro, 50)
         self.assertEqual(len(partida.heroe.inventario), 3)
@@ -80,7 +80,7 @@ class FlujosTest(unittest.TestCase):
         self.assertEqual(partida.heroe.defensa, 15)
         self.assertEqual(partida.heroe.vida, 100)
         partida.heroe.oro = 0
-        with patch('builtins.input', side_effect=['1', '4']):
+        with patch('builtins.input', side_effect=['1', '5']):
             partida.tienda()
         self.assertEqual(len(partida.heroe.inventario), 3)
 

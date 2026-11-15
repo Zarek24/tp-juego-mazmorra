@@ -1039,38 +1039,30 @@ class Partida:
             nombre_armadura = "Escudo de Madera"
 
         while True:
+            productos = [
+                (PocionVida(), 10, "+50 HP"),
+                (Arma(nombre_arma), 20, "+5 ATK"),
+                (Armadura(nombre_armadura), 20, "+5 DEF")
+            ]
+            if self.heroe.rol == "Mago":
+                productos.append((PocionMana(), 10, "+40 MP"))
+            productos.append((ElixirFuerza(), 20, "+5 ATK permanente"))
+            salida = len(productos) + 1
+
             print("\n--- TIENDA DE LA VILLA ---")
             print(f"Oro de {self.heroe.nombre} ({self.heroe.rol}): {self.heroe.oro} monedas")
-            print("1. Pocion de vida (+50 HP) - 10 monedas")
-            print(f"2. {nombre_arma} (+5 ATK) - 20 monedas")
-            print(f"3. {nombre_armadura} (+5 DEF) - 20 monedas")
-            print("4. Salir de la tienda")
-            print("5. Pocion de mana (+40 MP) - 10 monedas")
-            print("6. Elixir de fuerza (+5 ATK permanente) - 20 monedas")
-            opcion = input("Ingrese una opcion (1-6): ").strip()
+            for numero, (item, precio, efecto) in enumerate(productos, 1):
+                print(f"{numero}. {item.nombre} ({efecto}) - {precio} monedas")
+            print(f"{salida}. Salir de la tienda")
+            opcion = input(f"Ingrese una opcion (1-{salida}): ").strip()
 
-            if opcion == "4":
+            if opcion == str(salida):
                 print("Gracias por tu visita a la tienda.")
                 break
-            if opcion == "1":
-                item = PocionVida()
-                precio = 10
-            elif opcion == "2":
-                item = Arma(nombre_arma)
-                precio = 20
-            elif opcion == "3":
-                item = Armadura(nombre_armadura)
-                precio = 20
-            elif opcion == "5":
-                item = PocionMana()
-                precio = 10
-            elif opcion == "6":
-                item = ElixirFuerza()
-                precio = 20
-            else:
+            if not opcion.isdigit() or not 1 <= int(opcion) < salida:
                 print("Opcion invalida, intente de nuevo.")
                 continue
-
+            item, precio, efecto = productos[int(opcion) - 1]
             if self.heroe.oro < precio:
                 print("No tienes suficiente oro.")
                 continue
@@ -1197,4 +1189,7 @@ class Partida:
 
 if __name__ == "__main__":
     juego = Partida()
-    juego.menu()
+    try:
+        juego.menu()
+    except KeyboardInterrupt:
+        print("\nJuego interrumpido. Hasta luego.")

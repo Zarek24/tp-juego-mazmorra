@@ -49,7 +49,7 @@ class ItemsTest(unittest.TestCase):
         partida = Partida()
         with patch('builtins.input', side_effect=['A', '3']):
             partida.crear_personaje()
-        with patch('builtins.input', side_effect=['5', '6', '4']):
+        with patch('builtins.input', side_effect=['4', '5', '6']):
             partida.tienda()
         self.assertEqual(partida.heroe.oro, 5)
         self.assertEqual(partida.heroe.ataque, 15)
