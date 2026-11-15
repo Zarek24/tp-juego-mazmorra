@@ -34,14 +34,13 @@ Ejecutar `python -m unittest discover -s tests -v`.
 
 - `usar_pocion(heroe)` comparte la selección y consumo dentro y fuera del combate.
 - La tienda elige primero el producto y luego realiza una sola lógica de compra.
-- El combate comparte ataque, poción y huida; mantiene los números originales
-  de las opciones y las habilidades del mago.
+- El combate comparte ataque, poción y huida, y delega las habilidades al héroe.
 - Los límites de vida y maná se controlan en sus setters, sin repetirlos en
   cada efecto. Los datos usados solo por su propia clase, como las rutas y
   los máximos del reporte, no necesitan propiedades públicas.
 
-Esta rama sigue siendo un avance: aún faltan las clases abstractas,
-el polimorfismo solicitado, la persistencia y los gráficos del trabajo final.
+Esta rama sigue siendo un avance: aún faltan los ítems abstractos,
+la persistencia y los gráficos del trabajo final.
 
 ## Como leer el programa
 
@@ -60,3 +59,29 @@ Cada clase esta ordenada como: descripcion, constructor, propiedades y acciones.
 Las secciones del archivo agrupan heroes, inventario, registro, exploracion,
 combate, estadisticas y controlador. En VS Code, el panel Esquema (Outline)
 permite saltar directamente a una clase o metodo.
+
+
+## Héroes abstractos y habilidades
+
+`Heroe(ABC)` define `habilidad_especial(enemigo)` con `@abstractmethod`.
+No se puede crear un Heroe directamente ni una subclase que no implemente
+esa habilidad. Guerrero, Picaro y Mago sí son clases concretas.
+
+- Guerrero: golpe fuerte, fuerza de ataque multiplicada por 1,5 y redondeada
+  hacia abajo; se resta la defensa del enemigo y se aplica un mínimo de 5.
+- Picaro: golpe preciso, ataque que descuenta solo la mitad de la defensa
+  enemiga (división entera), con un mínimo de 5. Su ataque normal conserva
+  la probabilidad de crítico.
+- Mago: hechizo, cuesta 40 de maná, duplica el ataque, descuenta la mitad de
+  la defensa y aplica un mínimo de 10. Sin maná suficiente pierde el turno.
+  Conserva la curación de 30 de vida por 100 de maná.
+
+En combate: 1 atacar, 2 habilidad especial, 3 poción y 4 huir.
+Mago añade 5 para curarse. Guerrero y Picaro no consumen recursos al usar
+su habilidad; este es un punto ajustable del balance del juego.
+
+El controlador obtiene las opciones con `opciones_especiales()` y ejecuta
+el método del objeto elegido. No necesita comprobar el rol para las habilidades.
+Los ataques, el estado particular y la recuperación de maná también se
+resuelven mediante métodos redefinidos. Los condicionales de tienda y de
+creación de personajes siguen existiendo porque resuelven otras decisiones.

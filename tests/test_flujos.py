@@ -27,8 +27,8 @@ class FlujosTest(unittest.TestCase):
                 self.assertEqual(heroe.oro, oro + 10)
                 self.assertEqual(heroe.exp, 5)
 
-    def test_huida_con_numeracion_original(self):
-        for clase, opcion in ((Guerrero, '3'), (Picaro, '3'), (Mago, '5')):
+    def test_huida_todas_las_clases(self):
+        for clase, opcion in ((Guerrero, '4'), (Picaro, '4'), (Mago, '4')):
             with patch('builtins.input', return_value=opcion), patch('main.random.randint', return_value=1):
                 self.assertEqual(iniciarcombate(clase('A'), self.enemigo(100))[0], 'huida')
 
@@ -39,7 +39,7 @@ class FlujosTest(unittest.TestCase):
         self.assertEqual(mago.mana, 80)  # Gasta 40 y recupera 20 al ganar.
         mago = Mago('A')
         mago.vida = 50
-        with patch('builtins.input', side_effect=['3', '5']), patch('main.random.randint', return_value=1):
+        with patch('builtins.input', side_effect=['5', '4']), patch('main.random.randint', return_value=1):
             iniciarcombate(mago, self.enemigo(100))
         self.assertEqual(mago.vida, 74)  # Cura 30 y recibe 6.
         self.assertEqual(mago.mana, 0)
@@ -59,7 +59,7 @@ class FlujosTest(unittest.TestCase):
 
     def test_cancelar_pocion_no_consume_turno(self):
         heroe = Guerrero('A')
-        with patch('builtins.input', side_effect=['2', '3']), patch('main.random.randint', return_value=1):
+        with patch('builtins.input', side_effect=['3', '4']), patch('main.random.randint', return_value=1):
             resultado = iniciarcombate(heroe, self.enemigo(100))
         self.assertEqual(resultado, ('huida', 'Prueba', 0))
         self.assertEqual(heroe.vida, 150)

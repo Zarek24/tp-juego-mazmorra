@@ -1,4 +1,5 @@
 import random
+from abc import ABC, abstractmethod
 
 vic_clase = {
     "Guerrero": {"jug": 0, "vic": 0},
@@ -7,7 +8,7 @@ vic_clase = {
 }
 
 
-class Heroe:
+class Heroe(ABC):
 
 
     def __init__(self, nombre, rol, vida, ataque, defensa, oro, nivel, exp):
@@ -138,6 +139,25 @@ class Heroe:
         self.__ultimo_resultado = valor
 
 
+    @abstractmethod
+    def habilidad_especial(self, enemigo):
+        pass
+
+    def opciones_especiales(self):
+        return {"2": ("Habilidad especial", self.habilidad_especial)}
+
+    def infligir_dano(self, enemigo, fuerza, defensa, minimo=5):
+        danio = max(minimo, fuerza - defensa)
+        enemigo["hp"] = max(0, enemigo["hp"] - danio)
+        print(f"{self.nombre} inflige {danio} de danio a {enemigo['nombre']}. (HP: {enemigo['hp']})")
+        return danio
+
+    def atacar(self, enemigo):
+        return self.infligir_dano(enemigo, self.ataque, enemigo["defensa"])
+
+    def recuperar_mana(self):
+        pass
+
     def ganar_exp(self, pts):
         print(f"{self.nombre} gano {pts} puntos de experiencia.")
         self.exp += pts
@@ -170,11 +190,6 @@ class Heroe:
         print(f"|| EXP: {self.exp}                      ")
         print("----------------------------------------------------")
 
-        if self.rol == "Picaro":
-            print(f"Probabilidad de critico: {self.critico}%")
-        if self.rol == "Mago":
-            print(f"Mana: {self.mana}/{self.mana_max}")
-
         inventario_texto = [item.nombre for item in self.inventario] if self.inventario else "Vacio"
         print(f"Inventario: {inventario_texto}")
 
@@ -184,6 +199,11 @@ class Guerrero(Heroe):
 
     def __init__(self, nombre):
         super().__init__(nombre, "Guerrero", 150, 20, 10, 10, 1, 0)
+
+    def habilidad_especial(self, enemigo):
+        print("[GOLPE FUERTE] Ataque con un 50% mas de fuerza.")
+        return self.infligir_dano(enemigo, self.ataque * 3 // 2, enemigo["defensa"])
+
 
 
 class Picaro(Heroe):
@@ -208,6 +228,21 @@ class Picaro(Heroe):
             return self.ataque * 2
         else:
             return self.ataque
+
+    def atacar(self, enemigo):
+        fuerza = self.ataque_critico()
+        if fuerza > self.ataque:
+            print("[CRITICO] Golpe critico del Picaro!")
+        return self.infligir_dano(enemigo, fuerza, enemigo["defensa"])
+
+    def habilidad_especial(self, enemigo):
+        print("[GOLPE PRECISO] Ignoras la mitad de la defensa.")
+        return self.infligir_dano(enemigo, self.ataque, enemigo["defensa"] // 2)
+
+    def ver_estado(self):
+        super().ver_estado()
+        print(f"Probabilidad de critico: {self.critico}%")
+
 
 
 class Mago(Heroe):
@@ -238,6 +273,24 @@ class Mago(Heroe):
         self.__mana = max(0, min(valor, self.mana_max))
 
 
+    def habilidad_especial(self, enemigo):
+        fuerza = self.magia()
+        if not fuerza:
+            print("No tienes suficiente mana. Pierdes turno.")
+            return 0
+        print(f"[MAGIA] Mana restante: {self.mana}/{self.mana_max}")
+        return self.infligir_dano(enemigo, fuerza, enemigo["defensa"] // 2, 10)
+
+    def opciones_especiales(self):
+        opciones = super().opciones_especiales()
+        opciones["2"] = ("Lanzar magia (40 mana)", self.habilidad_especial)
+        opciones["5"] = ("Curacion magica (100 mana)", self.curar)
+        return opciones
+
+    def ver_estado(self):
+        super().ver_estado()
+        print(f"Mana: {self.mana}/{self.mana_max}")
+
     def magia(self):
         costo = 40
         if self.mana >= costo:
@@ -246,19 +299,22 @@ class Mago(Heroe):
         else:
             return 0
 
-    def curar(self):
+    def curar(self, enemigo=None):
         costo = 100
         curacion = 30
         if self.mana >= costo:
             self.mana -= costo
             self.vida += curacion
+            print(f"[CURACION] Vida: {self.vida}/{self.vida_max}")
             return curacion
         else:
+            print("No tienes suficiente mana. Pierdes turno.")
             return 0
 
     def recuperar_mana(self):
         recuperacion = 20
         self.mana += recuperacion
+        print(f"[MANA] Mana actual: {self.mana}/{self.mana_max}")
 
 
 class Item:
@@ -528,9 +584,7 @@ class Mazmorra:
         vida_real = heroe.vida - vida_ant
         print(f"\nRecuperaste {vida_real} puntos de vida.")
         print(f"Vida actual: {heroe.vida}/{heroe.vida_max}")
-        if heroe.rol == "Mago":
-            heroe.recuperar_mana()
-            print(f"Tambien recuperaste mana al descansar: {heroe.mana}/{heroe.mana_max}")
+        heroe.recuperar_mana()
 
     def sala_trampa(self, sala, heroe):
         print("\nCaiste en una trampa.")
@@ -617,48 +671,29 @@ def iniciarcombate(heroe, monstruo):
 
     while (heroe.vida > 0 and monstruo["hp"] > 0):
         print(f"\n--- Tu turno ({heroe.vida}/{heroe.vida_max} HP) ---")
+        especiales = heroe.opciones_especiales()
         print("1. Atacar")
-        if heroe.rol == "Mago":
-            print(f"Mana: {heroe.mana}/{heroe.mana_max}")
-            print("2. Lanzar Magia (40 Mana - Doble danio)")
-            print("3. Curacion Magica (100 Mana - +30 HP)")
-            opc_pocion, opc_huir = "4", "5"
-        else:
-            opc_pocion, opc_huir = "2", "3"
-        print(f"{opc_pocion}. Usar pocion")
-        print(f"{opc_huir}. Intentar huir")
-        opcion = input(f"Elige una accion (1-{opc_huir}): ").strip()
+        print(f"2. {especiales['2'][0]}")
+        print("3. Usar pocion")
+        print("4. Intentar huir")
+        for numero, (nombre, accion) in especiales.items():
+            if numero != "2":
+                print(f"{numero}. {nombre}")
+        opcion = input("Elige una accion: ").strip()
 
         if opcion == "1":
-            danio_base = heroe.ataque
-            if heroe.rol == "Picaro":
-                danio_base = heroe.ataque_critico()
-                if danio_base > heroe.ataque:
-                    print("[CRITICO] Golpe critico del Picaro!")
-            danio = max(5, danio_base - monstruo["defensa"])
-            monstruo["hp"] -= danio
-            print(f"Atacas a {monstruo['nombre']} e infliges {danio} de danio. (HP Monstruo: {max(0, monstruo['hp'])})")
-        elif opcion == opc_pocion:
+            heroe.atacar(monstruo)
+        elif opcion in especiales:
+            nombre, accion = especiales[opcion]
+            accion(monstruo)
+        elif opcion == "3":
             if not usar_pocion(heroe):
                 continue
-        elif opcion == opc_huir:
+        elif opcion == "4":
             if random.randint(1, 100) <= 20:
                 print("Lograste huir del combate exitosamente.")
                 return "huida", monstruo["nombre"], dano_rec
             print("NO LOGRASTE HUIR DEL COMBATE!!")
-        elif heroe.rol == "Mago" and opcion == "2":
-            dano_magico = heroe.magia()
-            if dano_magico:
-                danio = max(10, dano_magico - monstruo["defensa"] // 2)
-                monstruo["hp"] -= danio
-                print(f"[MAGIA] Infliges {danio} de danio. (Mana: {heroe.mana}/{heroe.mana_max})")
-            else:
-                print("No tienes suficiente mana. Pierdes turno.")
-        elif heroe.rol == "Mago" and opcion == "3":
-            if heroe.curar():
-                print(f"[MAGIA] Te has curado. (HP: {heroe.vida}/{heroe.vida_max})")
-            else:
-                print("No tienes suficiente mana. Pierdes turno.")
         else:
             print("Dato incorrecto. Pierdes turno")
 
@@ -667,9 +702,7 @@ def iniciarcombate(heroe, monstruo):
             heroe.oro += int(monstruo["oro"])
             heroe.ganar_exp(int(monstruo["exp"]))
             print(f"Recompensas obtenidas: +{int(monstruo['oro'])} de oro, +{int(monstruo['exp'])} de experiencia.")
-            if heroe.rol == "Mago":
-                heroe.recuperar_mana()
-                print(f"[MANA] Recuperas 20 de mana tras la batalla. (Mana: {heroe.mana}/{heroe.mana_max})")
+            heroe.recuperar_mana()
             if random.randint(1, 100) <= 35:
                 botin = Item("Pocion de vida", "pocion", 50)
                 heroe.inventario.append(botin)
