@@ -32,15 +32,15 @@ Ejecutar `python -m unittest discover -s tests -v`.
 
 ## Simplificación del código
 
-- `usar_pocion(heroe)` comparte la selección y consumo dentro y fuera del combate.
+- `usar_consumible(heroe)` comparte la selección y consumo dentro y fuera del combate.
 - La tienda elige primero el producto y luego realiza una sola lógica de compra.
 - El combate comparte ataque, poción y huida, y delega las habilidades al héroe.
 - Los límites de vida y maná se controlan en sus setters, sin repetirlos en
   cada efecto. Los datos usados solo por su propia clase, como las rutas y
   los máximos del reporte, no necesitan propiedades públicas.
 
-Esta rama sigue siendo un avance: aún faltan los ítems abstractos,
-la persistencia y los gráficos del trabajo final.
+Esta rama sigue siendo un avance: aún faltan la persistencia y los gráficos
+del trabajo final.
 
 ## Como leer el programa
 
@@ -76,7 +76,7 @@ esa habilidad. Guerrero, Picaro y Mago sí son clases concretas.
   la defensa y aplica un mínimo de 10. Sin maná suficiente pierde el turno.
   Conserva la curación de 30 de vida por 100 de maná.
 
-En combate: 1 atacar, 2 habilidad especial, 3 poción y 4 huir.
+En combate: 1 atacar, 2 habilidad especial, 3 consumible y 4 huir.
 Mago añade 5 para curarse. Guerrero y Picaro no consumen recursos al usar
 su habilidad; este es un punto ajustable del balance del juego.
 
@@ -85,3 +85,26 @@ el método del objeto elegido. No necesita comprobar el rol para las habilidades
 Los ataques, el estado particular y la recuperación de maná también se
 resuelven mediante métodos redefinidos. Los condicionales de tienda y de
 creación de personajes siguen existiendo porque resuelven otras decisiones.
+
+
+## Ítems abstractos y efectos
+
+`Item(ABC)` exige implementar `aplicar_efecto(heroe)`. Sus subclases son:
+
+- `PocionVida`: recupera hasta 50 de vida.
+- `PocionMana`: recupera hasta 40 de maná. Si el héroe no utiliza maná,
+  falla sin retirar la poción del inventario ni consumir el turno.
+- `ElixirFuerza`: aumenta el ataque en 5 permanentemente, se consume una vez.
+- `Arma`: aumenta el ataque en 5 al comprar y equipar.
+- `Armadura`: aumenta la defensa en 5 al comprar y equipar.
+
+La tienda conserva 1 vida, 2 arma, 3 armadura y 4 salir; añade 5 maná (10 de
+oro) y 6 elixir (20 de oro). Los consumibles se aplican desde el inventario
+o durante el combate. El equipo no aparece en la selección de consumibles,
+para evitar aplicar varias veces su efecto. Vida y maná respetan sus máximos;
+un consumible válido se gasta incluso si su recurso ya estaba al máximo.
+
+El inventario llama a `item.aplicar_efecto(heroe)` y solo retira el objeto si
+el método devuelve `True`. Los efectos no se seleccionan con condicionales
+por tipo: cada subclase implementa el suyo. Se conserva el equipamiento
+acumulable del juego original.

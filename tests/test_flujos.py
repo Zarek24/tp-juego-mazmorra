@@ -3,7 +3,7 @@ import io
 import unittest
 from unittest.mock import patch
 
-from main import Guerrero, Picaro, Mago, Item, Partida, iniciarcombate, usar_pocion
+from main import Guerrero, Picaro, Mago, PocionVida, Partida, iniciarcombate, usar_consumible
 
 
 class FlujosTest(unittest.TestCase):
@@ -46,14 +46,14 @@ class FlujosTest(unittest.TestCase):
 
     def test_pocion_cancelacion_y_consumo(self):
         heroe = Guerrero('A')
-        pocion = Item('Pocion', 'pocion', 50)
+        pocion = PocionVida()
         heroe.inventario.append(pocion)
         heroe.vida = 50
         with patch('builtins.input', return_value='2'):
-            self.assertFalse(usar_pocion(heroe))
+            self.assertFalse(usar_consumible(heroe))
         self.assertEqual(heroe.inventario, [pocion])
         with patch('builtins.input', return_value='1'):
-            self.assertTrue(usar_pocion(heroe))
+            self.assertTrue(usar_consumible(heroe))
         self.assertEqual(heroe.vida, 100)
         self.assertEqual(heroe.inventario, [])
 
@@ -86,7 +86,7 @@ class FlujosTest(unittest.TestCase):
 
     def test_pocion_exploracion_actualiza_contador(self):
         partida = self.crear_partida()
-        partida.heroe.inventario.append(Item('Pocion', 'pocion', 50))
+        partida.heroe.inventario.append(PocionVida())
         with patch('builtins.input', return_value='2'):
             partida.usar_item()
         self.assertEqual(partida.estadisticas.items_uso, 0)

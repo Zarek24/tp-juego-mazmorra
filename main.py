@@ -155,6 +155,10 @@ class Heroe(ABC):
     def atacar(self, enemigo):
         return self.infligir_dano(enemigo, self.ataque, enemigo["defensa"])
 
+    def restaurar_mana(self, cantidad):
+        print("Este heroe no utiliza mana.")
+        return False
+
     def recuperar_mana(self):
         pass
 
@@ -311,20 +315,23 @@ class Mago(Heroe):
             print("No tienes suficiente mana. Pierdes turno.")
             return 0
 
+    def restaurar_mana(self, cantidad):
+        self.mana += cantidad
+        print(f"Mana: {self.mana}/{self.mana_max}")
+        return True
+
     def recuperar_mana(self):
         recuperacion = 20
         self.mana += recuperacion
         print(f"[MANA] Mana actual: {self.mana}/{self.mana_max}")
 
 
-class Item:
-
-
-    def __init__(self, nombre, tipo, valor):
+class Item(ABC):
+    def __init__(self, nombre, tipo, valor, consumible=True):
         self.__nombre = nombre
         self.__tipo = tipo
         self.__valor = valor
-
+        self.__consumible = consumible
 
     @property
     def nombre(self):
@@ -338,36 +345,81 @@ class Item:
     def valor(self):
         return self.__valor
 
+    @property
+    def consumible(self):
+        return self.__consumible
 
-    def aplicar(self, heroe):
-        if self.tipo == "pocion":
-            heroe.vida += self.valor
-            print(f"[{heroe.nombre} uso {self.nombre}: +{self.valor} PV]")
-        elif self.tipo == "arma":
-            heroe.ataque += self.valor
-            print(f"[{heroe.nombre} equipo {self.nombre}: +{self.valor} ATK]")
-        elif self.tipo == "armadura":
-            heroe.defensa += self.valor
-            print(f"[{heroe.nombre} equipo {self.nombre}: +{self.valor} DEF]")
+    @abstractmethod
+    def aplicar_efecto(self, heroe):
+        pass
 
 
-def usar_pocion(heroe):
-    pociones = [it for it in heroe.inventario if it.tipo == "pocion"]
-    if not pociones:
-        print("\nNo tienes pociones en tu mochila.")
+class PocionVida(Item):
+    def __init__(self):
+        super().__init__("Pocion de vida", "pocion", 50)
+
+    def aplicar_efecto(self, heroe):
+        heroe.vida += self.valor
+        print(f"Vida: {heroe.vida}/{heroe.vida_max}")
+        return True
+
+
+class PocionMana(Item):
+    def __init__(self):
+        super().__init__("Pocion de mana", "pocion", 40)
+
+    def aplicar_efecto(self, heroe):
+        return heroe.restaurar_mana(self.valor)
+
+
+class ElixirFuerza(Item):
+    def __init__(self):
+        super().__init__("Elixir de fuerza", "elixir", 5)
+
+    def aplicar_efecto(self, heroe):
+        heroe.ataque += self.valor
+        print(f"Ataque: {heroe.ataque}")
+        return True
+
+
+class Arma(Item):
+    def __init__(self, nombre):
+        super().__init__(nombre, "arma", 5, False)
+
+    def aplicar_efecto(self, heroe):
+        heroe.ataque += self.valor
+        print(f"Equipaste {self.nombre}. Ataque: {heroe.ataque}")
+        return True
+
+
+class Armadura(Item):
+    def __init__(self, nombre):
+        super().__init__(nombre, "armadura", 5, False)
+
+    def aplicar_efecto(self, heroe):
+        heroe.defensa += self.valor
+        print(f"Equipaste {self.nombre}. Defensa: {heroe.defensa}")
+        return True
+
+
+def usar_consumible(heroe):
+    consumibles = [item for item in heroe.inventario if item.consumible]
+    if not consumibles:
+        print("No tienes objetos consumibles.")
         return False
-    print(f"\n--- POCIONES EN MOCHILA ({heroe.vida}/{heroe.vida_max} HP) ---")
-    for i, it in enumerate(pociones, 1):
-        print(f" {i}. {it.nombre} (+{it.valor} HP)")
-    print(f" {len(pociones) + 1}. Cancelar")
-    opc = input(f"Seleccione una pocion (1-{len(pociones) + 1}): ").strip()
-    if opc.isdigit():
-        idx = int(opc) - 1
-        if 0 <= idx < len(pociones):
-            it = pociones[idx]
-            heroe.inventario.remove(it)
-            it.aplicar(heroe)
-            return True
+    print("\n--- OBJETOS CONSUMIBLES ---")
+    for i, item in enumerate(consumibles, 1):
+        print(f"{i}. {item.nombre} (+{item.valor})")
+    print(f"{len(consumibles) + 1}. Cancelar")
+    opcion = input("Seleccione un objeto: ").strip()
+    if opcion.isdigit():
+        indice = int(opcion) - 1
+        if 0 <= indice < len(consumibles):
+            item = consumibles[indice]
+            if item.aplicar_efecto(heroe):
+                heroe.inventario.remove(item)
+                return True
+            return False
     print("Accion cancelada.")
     return False
 
@@ -603,7 +655,7 @@ class Mazmorra:
         print(f"\nObtienes {oro_gan} monedas de oro.")
         print(f"Oro actual: {heroe.oro}")
         if random.randint(1, 100) <= 50:
-            pocion = Item("Pocion de vida", "pocion", 50)
+            pocion = PocionVida()
             heroe.inventario.append(pocion)
             print(f"[BOTIN] Ademas encontraste una '{pocion.nombre}' en el cofre!")
 
@@ -674,7 +726,7 @@ def iniciarcombate(heroe, monstruo):
         especiales = heroe.opciones_especiales()
         print("1. Atacar")
         print(f"2. {especiales['2'][0]}")
-        print("3. Usar pocion")
+        print("3. Usar consumible")
         print("4. Intentar huir")
         for numero, (nombre, accion) in especiales.items():
             if numero != "2":
@@ -687,7 +739,7 @@ def iniciarcombate(heroe, monstruo):
             nombre, accion = especiales[opcion]
             accion(monstruo)
         elif opcion == "3":
-            if not usar_pocion(heroe):
+            if not usar_consumible(heroe):
                 continue
         elif opcion == "4":
             if random.randint(1, 100) <= 20:
@@ -704,7 +756,7 @@ def iniciarcombate(heroe, monstruo):
             print(f"Recompensas obtenidas: +{int(monstruo['oro'])} de oro, +{int(monstruo['exp'])} de experiencia.")
             heroe.recuperar_mana()
             if random.randint(1, 100) <= 35:
-                botin = Item("Pocion de vida", "pocion", 50)
+                botin = PocionVida()
                 heroe.inventario.append(botin)
                 print(f"[BOTIN] {monstruo['nombre']} dejo caer una '{botin.nombre}'!")
             return "victoria", monstruo["nombre"], dano_rec
@@ -956,19 +1008,27 @@ class Partida:
             print(f"2. {nombre_arma} (+5 ATK) - 20 monedas")
             print(f"3. {nombre_armadura} (+5 DEF) - 20 monedas")
             print("4. Salir de la tienda")
-            opcion = input("Ingrese una opcion (1-4): ").strip()
+            print("5. Pocion de mana (+40 MP) - 10 monedas")
+            print("6. Elixir de fuerza (+5 ATK permanente) - 20 monedas")
+            opcion = input("Ingrese una opcion (1-6): ").strip()
 
             if opcion == "4":
                 print("Gracias por tu visita a la tienda.")
                 break
             if opcion == "1":
-                item = Item("Pocion de vida", "pocion", 50)
+                item = PocionVida()
                 precio = 10
             elif opcion == "2":
-                item = Item(nombre_arma, "arma", 5)
+                item = Arma(nombre_arma)
                 precio = 20
             elif opcion == "3":
-                item = Item(nombre_armadura, "armadura", 5)
+                item = Armadura(nombre_armadura)
+                precio = 20
+            elif opcion == "5":
+                item = PocionMana()
+                precio = 10
+            elif opcion == "6":
+                item = ElixirFuerza()
                 precio = 20
             else:
                 print("Opcion invalida, intente de nuevo.")
@@ -979,8 +1039,8 @@ class Partida:
                 continue
             self.heroe.oro -= precio
             self.heroe.inventario.append(item)
-            if item.tipo != "pocion":
-                item.aplicar(self.heroe)
+            if not item.consumible:
+                item.aplicar_efecto(self.heroe)
             print(f"Compraste {item.nombre}!")
 
     def ver_inventario(self):
@@ -992,7 +1052,7 @@ class Partida:
                 print(f" {i}. {it.nombre} ({it.tipo} - Valor: +{it.valor})")
 
     def usar_item(self):
-        if usar_pocion(self.heroe):
+        if usar_consumible(self.heroe):
             self.estadisticas.items_uso += 1
 
     def exp_mazmorra(self):
@@ -1009,7 +1069,7 @@ class Partida:
             print("1. Avanzar a la siguiente sala")
             print("2. Ver estado del heroe")
             print("3. Ver inventario")
-            print("4. Usar pocion / item")
+            print("4. Usar consumible")
             print("5. Retirarse de la mazmorra")
             opc = input("Seleccione una opcion (1-5): ").strip()
 

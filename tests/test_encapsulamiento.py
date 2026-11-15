@@ -3,7 +3,7 @@ import io
 import unittest
 from unittest.mock import patch
 
-from main import Guerrero, Picaro, Mago, Item, Mazmorra, Partida
+from main import Guerrero, Picaro, Mago, PocionVida, Mazmorra, Partida
 
 
 class EncapsulamientoTest(unittest.TestCase):
@@ -36,7 +36,7 @@ class EncapsulamientoTest(unittest.TestCase):
         heroe = Guerrero('Aurora')
         heroe.vida -= 10
         with contextlib.redirect_stdout(io.StringIO()):
-            Item('Pocion', 'pocion', 50).aplicar(heroe)
+            PocionVida().aplicar_efecto(heroe)
             self.assertEqual(heroe.vida, heroe.vida_max)
             heroe.ganar_exp(100)
         self.assertEqual((heroe.nivel, heroe.vida_max, heroe.vida), (2, 170, 170))
@@ -45,7 +45,7 @@ class EncapsulamientoTest(unittest.TestCase):
         partida = Partida()
         partida.crear_mazmorra('1')
         partida.gestor.agregar_heroe(Guerrero('Aurora'))
-        partida.gestor.heroes[0].inventario.append(Item('Pocion', 'pocion', 50))
+        partida.gestor.heroes[0].inventario.append(PocionVida())
         objetos = [partida, partida.gestor, partida.estadisticas,
                    partida.mazmorra, partida.mazmorra.salas[0],
                    partida.gestor.heroes[0], Mago('M'), Picaro('P'),
