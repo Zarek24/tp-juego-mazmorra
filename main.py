@@ -13,7 +13,7 @@ vic_clase = {
 class Heroe:
     def __init__(self, nombre, rol, vida, ataque, defensa, oro, nivel, exp):
         self.nombre = nombre
-        self.rol = rol
+        self.__rol = rol
         self.vida_max = vida
         self.vida = vida
         self.ataque = ataque
@@ -22,12 +22,12 @@ class Heroe:
         self.nivel = nivel
         self.exp = exp
         self.exp_necesaria = 100
-        self.inventario = []
+        self.__inventario = []
         self.partidas_jugadas = 0
         self.total_salas = 0
         self.total_oro = 0
         self.ultimo_resultado = "Pendiente de explorar"
-        
+
     def ganar_exp(self, pts):
         print(f"{self.nombre} gano {pts} puntos de experiencia.")
         self.exp += pts
@@ -68,6 +68,125 @@ class Heroe:
         inventario_texto = [item.nombre for item in self.inventario] if self.inventario else "Vacio"
         print(f"Inventario: {inventario_texto}")
 
+    # Propiedades publicas: acceso controlado a los atributos privados.
+    @property
+    def nombre(self):
+        return self.__nombre
+
+    @nombre.setter
+    def nombre(self, valor):
+        valor = valor.strip()
+        if not valor:
+            raise ValueError("El nombre no puede estar vacio.")
+        self.__nombre = valor
+
+    @property
+    def rol(self):
+        return self.__rol
+
+    @property
+    def vida_max(self):
+        return self.__vida_max
+
+    @vida_max.setter
+    def vida_max(self, valor):
+        self.__vida_max = max(1, valor)
+        if hasattr(self, "_Heroe__vida"):
+            self.vida = self.__vida
+
+    @property
+    def vida(self):
+        return self.__vida
+
+    @vida.setter
+    def vida(self, valor):
+        self.__vida = max(0, min(valor, self.vida_max))
+
+    @property
+    def ataque(self):
+        return self.__ataque
+
+    @ataque.setter
+    def ataque(self, valor):
+        self.__ataque = max(0, valor)
+
+    @property
+    def defensa(self):
+        return self.__defensa
+
+    @defensa.setter
+    def defensa(self, valor):
+        self.__defensa = max(0, valor)
+
+    @property
+    def oro(self):
+        return self.__oro
+
+    @oro.setter
+    def oro(self, valor):
+        self.__oro = max(0, valor)
+
+    @property
+    def nivel(self):
+        return self.__nivel
+
+    @nivel.setter
+    def nivel(self, valor):
+        self.__nivel = max(1, valor)
+
+    @property
+    def exp(self):
+        return self.__exp
+
+    @exp.setter
+    def exp(self, valor):
+        self.__exp = max(0, valor)
+
+    @property
+    def exp_necesaria(self):
+        return self.__exp_necesaria
+
+    @exp_necesaria.setter
+    def exp_necesaria(self, valor):
+        self.__exp_necesaria = max(1, valor)
+
+    @property
+    def inventario(self):
+        return self.__inventario
+
+    @property
+    def partidas_jugadas(self):
+        return self.__partidas_jugadas
+
+    @partidas_jugadas.setter
+    def partidas_jugadas(self, valor):
+        self.__partidas_jugadas = max(0, valor)
+
+    @property
+    def total_salas(self):
+        return self.__total_salas
+
+    @total_salas.setter
+    def total_salas(self, valor):
+        self.__total_salas = max(0, valor)
+
+    @property
+    def total_oro(self):
+        return self.__total_oro
+
+    @total_oro.setter
+    def total_oro(self, valor):
+        self.__total_oro = max(0, valor)
+
+    @property
+    def ultimo_resultado(self):
+        return self.__ultimo_resultado
+
+    @ultimo_resultado.setter
+    def ultimo_resultado(self, valor):
+        self.__ultimo_resultado = valor
+
+
 class Guerrero(Heroe):
     def __init__(self, nombre):
         super().__init__(nombre, "Guerrero", 150, 20, 10, 10, 1, 0)
@@ -82,6 +201,16 @@ class Picaro(Heroe):
             return self.ataque * 2
         else:
             return self.ataque
+
+    # Propiedades publicas: acceso controlado a los atributos privados.
+    @property
+    def critico(self):
+        return self.__critico
+
+    @critico.setter
+    def critico(self, valor):
+        self.__critico = max(0, min(valor, 100))
+
 
 class Mago(Heroe):
     def __init__(self, nombre):
@@ -115,9 +244,29 @@ class Mago(Heroe):
         if self.mana > self.mana_max:
             self.mana = self.mana_max
 
+    # Propiedades publicas: acceso controlado a los atributos privados.
+    @property
+    def mana_max(self):
+        return self.__mana_max
+
+    @mana_max.setter
+    def mana_max(self, valor):
+        self.__mana_max = max(0, valor)
+        if hasattr(self, "_Mago__mana"):
+            self.mana = self.__mana
+
+    @property
+    def mana(self):
+        return self.__mana
+
+    @mana.setter
+    def mana(self, valor):
+        self.__mana = max(0, min(valor, self.mana_max))
+
+
 class GestionHeroes:
     def __init__(self):
-        self.heroes = []
+        self.__heroes = []
 
     def agregar_heroe(self, heroe):
         self.heroes.append(heroe)
@@ -161,6 +310,12 @@ class GestionHeroes:
         print("No se encontro el heroe.")
         return False
 
+    # Propiedades publicas: acceso controlado a los atributos privados.
+    @property
+    def heroes(self):
+        return self.__heroes
+
+
 
 # ==============================================================================
 # MODULO 3: CLASES DE MAZMORRA Y SALAS
@@ -168,9 +323,9 @@ class GestionHeroes:
 
 class Sala:
     def __init__(self, num, tipo, dif):
-        self.num = num
+        self.__num = num
         self.tipo = tipo
-        self.dif = dif
+        self.__dif = dif
         self.visitada = False
 
     def ver_sala(self):
@@ -183,19 +338,45 @@ class Sala:
         else:
             print("Visitada: No")
 
+    # Propiedades publicas: acceso controlado a los atributos privados.
+    @property
+    def num(self):
+        return self.__num
+
+    @property
+    def tipo(self):
+        return self.__tipo
+
+    @tipo.setter
+    def tipo(self, valor):
+        self.__tipo = valor
+
+    @property
+    def dif(self):
+        return self.__dif
+
+    @property
+    def visitada(self):
+        return self.__visitada
+
+    @visitada.setter
+    def visitada(self, valor):
+        self.__visitada = valor
+
+
 class Mazmorra:
     def __init__(self, num_salas):
-        self.num_salas = num_salas
-        self.salas = []
+        self.__num_salas = num_salas
+        self.__salas = []
         self.pos_actual = 0
         self.completada = False
-        self.rutas = []
+        self.__rutas = []
 
         self.crear_rutas()
         self.gen_mazmorra()
 
     def crear_rutas(self):
-        self.rutas = [
+        self.__rutas = [
             {"der": "A la derecha aparece un campo verde...", "izq": "A la izquierda observas...", "der1": "descanso", "der2": "trampa", "izq1": "tesoro", "izq2": "monstruo"},
             {"der": "A la derecha escuchas agua...", "izq": "A la izquierda encuentras antorchas...", "der1": "descanso", "der2": "trampa", "izq1": "tesoro", "izq2": "monstruo"},
             {"der": "A la derecha encuentras una puerta...", "izq": "A la izquierda hay un sendero...", "der1": "tesoro", "der2": "monstruo", "izq1": "descanso", "izq2": "trampa"},
@@ -206,7 +387,7 @@ class Mazmorra:
              self.rutas.append({"der": "Camino oscuro.", "izq": "Camino humedo.", "der1": "descanso", "der2": "trampa", "izq1": "tesoro", "izq2": "monstruo"})
 
     def gen_mazmorra(self):
-        self.salas = []
+        self.__salas = []
         tercio = self.num_salas // 3
         for i in range(1, self.num_salas):
             if i <= tercio:
@@ -246,7 +427,7 @@ class Mazmorra:
         print(escena["der"])
         print("\n2. Camino de la izquierda")
         print(escena["izq"])
-        
+
         while True:
             opcion = input("Que camino eliges? (1-2): ").strip()
             if opcion == "1":
@@ -282,7 +463,7 @@ class Mazmorra:
         print(f"Vida actual: {heroe.vida}/{heroe.vida_max}")
         if heroe.vida == 0:
             print("\nEl heroe ha sido derrotado.")
-        return danio  
+        return danio
 
     def sala_tesoro(self, sala, heroe):
         print("\nEncontraste un tesoro.")
@@ -335,9 +516,39 @@ class Mazmorra:
         print("\nHas elegido continuar por ese camino.")
         return self.evento_sala(sala, heroe)
 
+    # Propiedades publicas: acceso controlado a los atributos privados.
+    @property
+    def num_salas(self):
+        return self.__num_salas
+
+    @property
+    def salas(self):
+        return self.__salas
+
+    @property
+    def pos_actual(self):
+        return self.__pos_actual
+
+    @pos_actual.setter
+    def pos_actual(self, valor):
+        self.__pos_actual = max(0, valor)
+
+    @property
+    def completada(self):
+        return self.__completada
+
+    @completada.setter
+    def completada(self, valor):
+        self.__completada = valor
+
+    @property
+    def rutas(self):
+        return self.__rutas
+
+
 
 # ==============================================================================
-# MODULO 4: MONSTRUOS Y COMBATE 
+# MODULO 4: MONSTRUOS Y COMBATE
 # ==============================================================================
 
 def generarMonstruo(nivel_mazmorra):
@@ -345,10 +556,10 @@ def generarMonstruo(nivel_mazmorra):
         "monstruo1" : {"nombre": "El Gato", "hp": 15, "ataque": 7, "defensa": 50, "oro": 5, "exp": 20},
         "monstruo2" : {"nombre": "Payaso", "hp": 25, "ataque": 25, "defensa": 30, "oro": 80, "exp": 10},
         "monstruo3" : {"nombre": "Zombies", "hp": 30, "ataque": 15, "defensa": 5, "oro": 20, "exp": 5},
-        "monstruo4" : {"nombre": "Leviatan", "hp": 100, "ataque": 50, "defensa": 10, "oro": 100, "exp": 50}, 
-    } 
+        "monstruo4" : {"nombre": "Leviatan", "hp": 100, "ataque": 50, "defensa": 10, "oro": 100, "exp": 50},
+    }
     monstruoBase = random.choice(list(monstruos.values()))
-    monstruo = monstruoBase.copy() 
+    monstruo = monstruoBase.copy()
     monstruo["hp"] += int(nivel_mazmorra * 10)
     monstruo["ataque"] += int(nivel_mazmorra * 3)
     monstruo["defensa"] += int(nivel_mazmorra * 1.5)
@@ -378,8 +589,8 @@ def usar_pocion_combate(heroe):
 
 def iniciarcombate(Heroe, monstruo):
     print(f"COMBATE INICIADO! {Heroe.nombre} VS {monstruo['nombre']} ({monstruo['hp']} HP)")
-    dano_rec = 0 
-    
+    dano_rec = 0
+
     while (Heroe.vida > 0 and monstruo["hp"] > 0):
         if Heroe.rol == "Mago":
             print(f"\n--- Tu turno ({Heroe.vida}/{Heroe.vida_max} HP) | Mana: {Heroe.mana}/{Heroe.mana_max} ---")
@@ -464,12 +675,12 @@ def iniciarcombate(Heroe, monstruo):
                 Heroe.inventario.append(botin)
                 print(f"[BOTIN] {monstruo['nombre']} dejo caer una '{botin.nombre}'!")
             return "victoria", monstruo["nombre"], dano_rec
-        
+
         print(f"\n--- Turno del monstruo {monstruo['nombre']} ---")
-        danio_monstruo = max(1, monstruo["ataque"] - Heroe.defensa) 
+        danio_monstruo = max(1, monstruo["ataque"] - Heroe.defensa)
         Heroe.vida -= danio_monstruo
-        dano_rec += danio_monstruo 
-        
+        dano_rec += danio_monstruo
+
         print(f"{monstruo['nombre']} te ha atacado y te infligio {danio_monstruo} de danio. (Tu HP: {max(0, Heroe.vida)})(Tu defensa: {max(0, Heroe.defensa)})")
         if Heroe.vida <= 0:
             print(f"\n{Heroe.nombre} ha caido en combate por {monstruo['nombre']}... DERROTA!")
@@ -482,31 +693,31 @@ def iniciarcombate(Heroe, monstruo):
 
 class Est_Partida():
     def __init__(self):
-        self.salas_exp = 0    
-        self.oro_total = 0    
-        self.max_dano_s = 0   
+        self.salas_exp = 0
+        self.oro_total = 0
+        self.max_dano_s = 0
         self.sala_max_dano = 0
-        self.max_tesoro = 0   
-        self.monst_dificil = ""  
-        self.max_dano_m = 0   
-        self.items_uso = 0    
-        
-    def add_dano_s(self, danio, num_sala=0):       
+        self.max_tesoro = 0
+        self.monst_dificil = ""
+        self.max_dano_m = 0
+        self.items_uso = 0
+
+    def add_dano_s(self, danio, num_sala=0):
         if danio > self.max_dano_s:
             self.max_dano_s = danio
             self.sala_max_dano = num_sala
 
-    def add_monst(self, nombre, danio):   
+    def add_monst(self, nombre, danio):
         if danio > self.max_dano_m:
             self.max_dano_m = danio
             self.monst_dificil = nombre
 
-    def add_tesoro(self, oro): 
+    def add_tesoro(self, oro):
         self.oro_total = self.oro_total + oro
         if oro > self.max_tesoro:
             self.max_tesoro = oro
 
-    def calc_report(self, heroe): 
+    def calc_report(self, heroe):
         print("\n--- REPORTE FINAL DE EXPLORACION ---")
         print(f"Heroe: {heroe.nombre} (Nivel {heroe.nivel})")
         print(f"Salas exploradas: {self.salas_exp}")
@@ -519,7 +730,7 @@ class Est_Partida():
         if self.monst_dificil:
             print(f"Monstruo mas dificil: {self.monst_dificil} ({self.max_dano_m} pts danio)")
         print(f"Items consumidos: {self.items_uso}")
-        
+
         # Metricas
         jugados = vic_clase[heroe.rol]["jug"]
         victorias = vic_clase[heroe.rol]["vic"]
@@ -527,11 +738,77 @@ class Est_Partida():
         print(f"Porcentaje de victorias ({heroe.rol}): {porcentaje:.2f}%")
         print("------------------------------------")
 
+    # Propiedades publicas: acceso controlado a los atributos privados.
+    @property
+    def salas_exp(self):
+        return self.__salas_exp
+
+    @salas_exp.setter
+    def salas_exp(self, valor):
+        self.__salas_exp = max(0, valor)
+
+    @property
+    def oro_total(self):
+        return self.__oro_total
+
+    @oro_total.setter
+    def oro_total(self, valor):
+        self.__oro_total = max(0, valor)
+
+    @property
+    def max_dano_s(self):
+        return self.__max_dano_s
+
+    @max_dano_s.setter
+    def max_dano_s(self, valor):
+        self.__max_dano_s = max(0, valor)
+
+    @property
+    def sala_max_dano(self):
+        return self.__sala_max_dano
+
+    @sala_max_dano.setter
+    def sala_max_dano(self, valor):
+        self.__sala_max_dano = max(0, valor)
+
+    @property
+    def max_tesoro(self):
+        return self.__max_tesoro
+
+    @max_tesoro.setter
+    def max_tesoro(self, valor):
+        self.__max_tesoro = max(0, valor)
+
+    @property
+    def monst_dificil(self):
+        return self.__monst_dificil
+
+    @monst_dificil.setter
+    def monst_dificil(self, valor):
+        self.__monst_dificil = valor
+
+    @property
+    def max_dano_m(self):
+        return self.__max_dano_m
+
+    @max_dano_m.setter
+    def max_dano_m(self, valor):
+        self.__max_dano_m = max(0, valor)
+
+    @property
+    def items_uso(self):
+        return self.__items_uso
+
+    @items_uso.setter
+    def items_uso(self, valor):
+        self.__items_uso = max(0, valor)
+
+
 class Item:
     def __init__(self, nombre, tipo, valor):
-        self.nombre = nombre
-        self.tipo = tipo  
-        self.valor = valor
+        self.__nombre = nombre
+        self.__tipo = tipo
+        self.__valor = valor
 
     def aplicar(self, heroe):
         if self.tipo == "pocion":
@@ -546,18 +823,32 @@ class Item:
             heroe.defensa += self.valor
             print(f"[{heroe.nombre} equipo {self.nombre}: +{self.valor} DEF]")
 
+    # Propiedades publicas: acceso controlado a los atributos privados.
+    @property
+    def nombre(self):
+        return self.__nombre
+
+    @property
+    def tipo(self):
+        return self.__tipo
+
+    @property
+    def valor(self):
+        return self.__valor
+
+
 
 # ==============================================================================
-# MODULO 1: CONTROLADOR PRINCIPAL Y MENU 
+# MODULO 1: CONTROLADOR PRINCIPAL Y MENU
 # ==============================================================================
 
 class Partida:
     def __init__(self):
-        self.heroe = None
-        self.mazmorra = None
-        self.dificultad = ""
-        self.estadisticas = Est_Partida()
-        self.gestor = GestionHeroes()
+        self.__heroe = None
+        self.__mazmorra = None
+        self.__dificultad = ""
+        self.__estadisticas = Est_Partida()
+        self.__gestor = GestionHeroes()
 
     def crear_personaje(self):
         print("\n--- CREACION DEL HEROE ---")
@@ -572,24 +863,24 @@ class Partida:
         rol = input("Ingrese una opcion (1-3): ").strip()
 
         if rol == "1":
-            self.heroe = Guerrero(nombre)
+            self.__heroe = Guerrero(nombre)
         elif rol == "2":
-            self.heroe = Picaro(nombre)
+            self.__heroe = Picaro(nombre)
         elif rol == "3":
-            self.heroe = Mago(nombre)
+            self.__heroe = Mago(nombre)
         else:
             print("Opcion invalida, se asigna Guerrero por defecto.")
-            self.heroe = Guerrero(nombre)
+            self.__heroe = Guerrero(nombre)
 
         self.gestor.agregar_heroe(self.heroe)
 
         print(f"\nHeroe '{self.heroe.nombre}' creado con exito como {self.heroe.rol}!")
         print(f"Oro disponible: {self.heroe.oro} monedas.")
         self.heroe.ver_estado()
-        
+
     def crear_mazmorra(self, dificultad):
         print("\nCreando mazmorra...")
-        self.dificultad = dificultad
+        self.__dificultad = dificultad
         if dificultad == "1":
             num_salas = 11
         elif dificultad == "2":
@@ -599,7 +890,7 @@ class Partida:
         else:
             num_salas = 11
 
-        self.mazmorra = Mazmorra(num_salas)
+        self.__mazmorra = Mazmorra(num_salas)
         print(f"Mazmorra generada con {num_salas} salas.")
 
     def tienda(self):
@@ -693,7 +984,7 @@ class Partida:
         print("||   INICIANDO EXPLORACION DE LA MAZMORRA! ||")
         print("==============================================")
 
-        self.estadisticas = Est_Partida()
+        self.__estadisticas = Est_Partida()
         oro_inicial = self.heroe.oro
         res = "retirado"
 
@@ -721,7 +1012,7 @@ class Partida:
                 danio_sala = max(0, vida_antes - self.heroe.vida)
                 if danio_sala > 0:
                     self.estadisticas.add_dano_s(danio_sala, self.mazmorra.pos_actual)
-                    
+
                 if nom_m != "":
                     self.estadisticas.add_monst(nom_m, dano_m)
 
@@ -770,7 +1061,7 @@ class Partida:
     def menu(self):
         while True:
             print("\n==============================================")
-            print("||          Las criptas de Aurora             ||")     
+            print("||          Las criptas de Aurora             ||")
             print("================================================")
             print("1. Jugar")
             print("2. Reportes de heroes (Historial)")
@@ -790,7 +1081,7 @@ class Partida:
                 while True:
                     if self.heroe not in self.gestor.heroes:
                         break
-                        
+
                     print("\n--- PREPARACION ANTES DE ENTRAR ---")
                     print("1. Ir a la Tienda (comprar items)")
                     print("2. Ver inventario")
@@ -831,7 +1122,30 @@ class Partida:
             else:
                 print("Opcion invalida, intente de nuevo.")
 
+    # Propiedades publicas: acceso controlado a los atributos privados.
+    @property
+    def heroe(self):
+        return self.__heroe
 
-juego = Partida()
-juego.menu()
+    @property
+    def mazmorra(self):
+        return self.__mazmorra
+
+    @property
+    def dificultad(self):
+        return self.__dificultad
+
+    @property
+    def estadisticas(self):
+        return self.__estadisticas
+
+    @property
+    def gestor(self):
+        return self.__gestor
+
+
+
+if __name__ == "__main__":
+    juego = Partida()
+    juego.menu()
 
