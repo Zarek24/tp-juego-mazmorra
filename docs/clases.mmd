@@ -1,0 +1,212 @@
+classDiagram
+    class Heroe {
+        <<abstract>>
+        -__ataque
+        -__defensa
+        -__exp
+        -__exp_necesaria
+        -__inventario
+        -__items_usados
+        -__nivel
+        -__nombre
+        -__oro
+        -__partidas_jugadas
+        -__rol
+        -__total_oro
+        -__total_salas
+        -__ultimo_resultado
+        -__vida
+        -__vida_max
+        +__init__(nombre, rol, vida, ataque, defensa, oro, nivel, exp)
+        +nombre property
+        +rol property
+        +vida_max property
+        +vida property
+        +ataque property
+        +defensa property
+        +oro property
+        +nivel property
+        +exp property
+        +inventario property
+        +items_usados property
+        +consumir(item)
+        +partidas_jugadas property
+        +total_salas property
+        +total_oro property
+        +ultimo_resultado property
+        +habilidad_especial(enemigo)*
+        +opciones_especiales()
+        +infligir_dano(enemigo, fuerza, defensa, minimo)
+        +atacar(enemigo)
+        +restaurar_mana(cantidad)
+        +recuperar_mana()
+        +ganar_exp(pts)
+        +subir_nivel()
+        +ver_estado()
+    }
+    class Guerrero {
+        +__init__(nombre)
+        +habilidad_especial(enemigo)
+    }
+    Heroe <|-- Guerrero
+    class Picaro {
+        -__critico
+        +__init__(nombre)
+        +critico property
+        +ataque_critico()
+        +atacar(enemigo)
+        +habilidad_especial(enemigo)
+        +ver_estado()
+    }
+    Heroe <|-- Picaro
+    class Mago {
+        -__mana
+        -__mana_max
+        +__init__(nombre)
+        +mana_max property
+        +mana property
+        +habilidad_especial(enemigo)
+        +opciones_especiales()
+        +ver_estado()
+        +magia()
+        +curar(enemigo)
+        +restaurar_mana(cantidad)
+        +recuperar_mana()
+    }
+    Heroe <|-- Mago
+    class Item {
+        <<abstract>>
+        -__consumible
+        -__nombre
+        -__tipo
+        -__valor
+        +__init__(nombre, tipo, valor, consumible)
+        +nombre property
+        +tipo property
+        +valor property
+        +consumible property
+        +aplicar_efecto(heroe)*
+    }
+    class PocionVida {
+        +__init__()
+        +aplicar_efecto(heroe)
+    }
+    Item <|-- PocionVida
+    class PocionMana {
+        +__init__()
+        +aplicar_efecto(heroe)
+    }
+    Item <|-- PocionMana
+    class ElixirFuerza {
+        +__init__()
+        +aplicar_efecto(heroe)
+    }
+    Item <|-- ElixirFuerza
+    class Arma {
+        +__init__(nombre)
+        +aplicar_efecto(heroe)
+    }
+    Item <|-- Arma
+    class Armadura {
+        +__init__(nombre)
+        +aplicar_efecto(heroe)
+    }
+    Item <|-- Armadura
+    class GestionHeroes {
+        -__heroes
+        +__init__()
+        +heroes property
+        +agregar_heroe(heroe)
+        +listar_heroes()
+        +editar_heroe(nombre)
+        +eliminar_heroe(nombre)
+    }
+    class Sala {
+        -__dif
+        -__num
+        -__tipo
+        -__visitada
+        +__init__(num, tipo, dif)
+        +num property
+        +tipo property
+        +dif property
+        +visitada property
+        +ver_sala()
+    }
+    class Mazmorra {
+        -__completada
+        -__num_salas
+        -__pos_actual
+        -__rutas
+        -__salas
+        +__init__(num_salas)
+        +num_salas property
+        +salas property
+        +pos_actual property
+        +completada property
+        +crear_rutas()
+        +gen_mazmorra()
+        +prox_sala()
+        +elegir_camino()
+        +sala_desc(sala, heroe)
+        +sala_trampa(sala, heroe)
+        +sala_tesoro(sala, heroe)
+        +sala_monst(sala, heroe)
+        +evento_sala(sala, heroe)
+        +expl_sala(heroe)
+    }
+    class Est_Partida {
+        -__historial
+        -__items_uso
+        -__max_dano_m
+        -__max_dano_s
+        -__max_tesoro
+        -__monst_dificil
+        -__oro_total
+        -__sala_max_dano
+        -__salas_exp
+        +__init__()
+        +salas_exp property
+        +oro_total property
+        +items_uso property
+        +historial property
+        +registrar_sala(sala, resultado, vida, oro, danio, monstruo)
+        +add_dano_s(danio, num_sala)
+        +add_monst(nombre, danio)
+        +add_tesoro(oro)
+        +calc_report(heroe)
+    }
+    class Partida {
+        -__dificultad
+        -__estadisticas
+        -__exploraciones
+        -__gestor
+        -__heroe
+        -__mazmorra
+        +__init__()
+        +heroe property
+        +mazmorra property
+        +estadisticas property
+        +gestor property
+        +exploraciones property
+        +ver_historial()
+        +menu()
+        +crear_personaje()
+        +crear_mazmorra(dificultad)
+        +tienda()
+        +ver_inventario()
+        +usar_item()
+        +exp_mazmorra()
+    }
+    Partida --> "0..1" Heroe : activo
+    Partida --> "0..1" Mazmorra : actual
+    Partida --> "1" GestionHeroes : gestor
+    Partida --> "1" Est_Partida : actual
+    Partida --> "0..*" Est_Partida : exploraciones
+    GestionHeroes --> "0..*" Heroe : registro
+    Heroe --> "0..*" Item : inventario
+    Mazmorra "1" *-- "10..*" Sala : crea y contiene
+    Item ..> Heroe : aplica efecto
+    Mazmorra ..> Heroe : modifica
+    Est_Partida ..> Sala : registra
+    Est_Partida ..> Heroe : consulta

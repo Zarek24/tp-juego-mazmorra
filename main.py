@@ -9,8 +9,6 @@ vic_clase = {
 
 
 class Heroe(ABC):
-
-
     def __init__(self, nombre, rol, vida, ataque, defensa, oro, nivel, exp):
         self.nombre = nombre
         self.__rol = rol
@@ -23,6 +21,7 @@ class Heroe(ABC):
         self.exp = exp
         self.__exp_necesaria = 100
         self.__inventario = []
+        self.__items_usados = 0
         self.partidas_jugadas = 0
         self.total_salas = 0
         self.total_oro = 0
@@ -105,6 +104,19 @@ class Heroe(ABC):
     @property
     def inventario(self):
         return self.__inventario
+
+    @property
+    def items_usados(self):
+        return self.__items_usados
+
+    def consumir(self, item):
+        if item not in self.inventario or not item.consumible:
+            return False
+        if not item.aplicar_efecto(self):
+            return False
+        self.inventario.remove(item)
+        self.__items_usados += 1
+        return True
 
     @property
     def partidas_jugadas(self):
@@ -199,8 +211,6 @@ class Heroe(ABC):
 
 
 class Guerrero(Heroe):
-
-
     def __init__(self, nombre):
         super().__init__(nombre, "Guerrero", 150, 20, 10, 10, 1, 0)
 
@@ -209,10 +219,7 @@ class Guerrero(Heroe):
         return self.infligir_dano(enemigo, self.ataque * 3 // 2, enemigo["defensa"])
 
 
-
 class Picaro(Heroe):
-
-
     def __init__(self, nombre):
         super().__init__(nombre, "Picaro", 100, 10, 10, 100, 1, 0)
         self.critico = 25
@@ -248,10 +255,7 @@ class Picaro(Heroe):
         print(f"Probabilidad de critico: {self.critico}%")
 
 
-
 class Mago(Heroe):
-
-
     def __init__(self, nombre):
         super().__init__(nombre, "Mago", 100, 15, 5, 35, 1, 0)
         self.mana_max = 100
@@ -416,17 +420,12 @@ def usar_consumible(heroe):
         indice = int(opcion) - 1
         if 0 <= indice < len(consumibles):
             item = consumibles[indice]
-            if item.aplicar_efecto(heroe):
-                heroe.inventario.remove(item)
-                return True
-            return False
+            return heroe.consumir(item)
     print("Accion cancelada.")
     return False
 
 
 class GestionHeroes:
-
-
     def __init__(self):
         self.__heroes = []
 
@@ -480,8 +479,6 @@ class GestionHeroes:
 
 
 class Sala:
-
-
     def __init__(self, num, tipo, dif):
         self.__num = num
         self.tipo = tipo
@@ -526,16 +523,15 @@ class Sala:
 
 
 class Mazmorra:
-
-
     def __init__(self, num_salas):
+        if num_salas < 10:
+            raise ValueError("La mazmorra debe tener al menos 10 salas.")
         self.__num_salas = num_salas
         self.__salas = []
         self.pos_actual = 0
         self.completada = False
         self.__rutas = []
 
-        self.crear_rutas()
         self.gen_mazmorra()
 
 
@@ -577,6 +573,9 @@ class Mazmorra:
 
     def gen_mazmorra(self):
         self.__salas = []
+        self.pos_actual = 0
+        self.completada = False
+        self.crear_rutas()
         tercio = self.num_salas // 3
         for i in range(1, self.num_salas):
             if i <= tercio:
@@ -680,6 +679,9 @@ class Mazmorra:
             return self.sala_monst(sala, heroe)
 
     def expl_sala(self, heroe):
+        if heroe.vida == 0:
+            print("El heroe ha sido derrotado y no puede explorar.")
+            return "fin", "", 0
         sala = self.prox_sala()
         if sala is None:
             return "fin", "", 0
@@ -773,8 +775,6 @@ def iniciarcombate(heroe, monstruo):
 
 
 class Est_Partida():
-
-
     def __init__(self):
         self.salas_exp = 0
         self.oro_total = 0
@@ -784,6 +784,7 @@ class Est_Partida():
         self.__monst_dificil = ""
         self.__max_dano_m = 0
         self.items_uso = 0
+        self.__historial = []
 
 
     @property
@@ -810,6 +811,21 @@ class Est_Partida():
     def items_uso(self, valor):
         self.__items_uso = max(0, valor)
 
+
+    @property
+    def historial(self):
+        return self.__historial
+
+    def registrar_sala(self, sala, resultado, vida, oro, danio, monstruo):
+        self.__historial.append({
+            "sala": sala.num,
+            "tipo": sala.tipo,
+            "resultado": resultado,
+            "vida_final": vida,
+            "oro_ganado": oro,
+            "danio": danio,
+            "monstruo": monstruo
+        })
 
     def add_dano_s(self, danio, num_sala=0):
         if danio > self.__max_dano_s:
@@ -849,8 +865,6 @@ class Est_Partida():
 
 
 class Partida:
-
-
     def __init__(self):
 
         self.__heroe = None
@@ -860,6 +874,7 @@ class Partida:
 
         self.__estadisticas = Est_Partida()
         self.__gestor = GestionHeroes()
+        self.__exploraciones = []
 
 
     @property
@@ -879,6 +894,10 @@ class Partida:
         return self.__gestor
 
 
+    @property
+    def exploraciones(self):
+        return self.__exploraciones
+
     def menu(self):
         while True:
             print("\n==============================================")
@@ -887,7 +906,8 @@ class Partida:
             print("1. Jugar")
             print("2. Reportes de heroes (Historial)")
             print("3. Salir")
-            opcion = input("Ingrese una opcion (1-3): ").strip()
+            print("4. Historial de exploraciones")
+            opcion = input("Ingrese una opcion (1-4): ").strip()
 
             if opcion == "1":
                 self.crear_personaje()
@@ -937,11 +957,28 @@ class Partida:
             elif opcion == "2":
                 self.gestor.listar_heroes()
 
+            elif opcion == "4":
+                self.ver_historial()
+
             elif opcion == "3":
                 print("\nSaliendo del juego...")
                 break
             else:
                 print("Opcion invalida, intente de nuevo.")
+
+    def ver_historial(self):
+        if not self.exploraciones:
+            print("No hay exploraciones registradas.")
+            return
+        for numero, exploracion in enumerate(self.exploraciones, 1):
+            estadisticas = exploracion["estadisticas"]
+            print(f"\nExploracion {numero}: {exploracion['heroe']} ({exploracion['clase']})")
+            print(f"Resultado: {exploracion['resultado']} | Nivel: {exploracion['nivel']}")
+            print(f"Oro ganado: {estadisticas.oro_total} | Consumibles: {estadisticas.items_uso}")
+            for evento in estadisticas.historial:
+                print(f"Sala {evento['sala']} ({evento['tipo']}): {evento['resultado']} | "
+                      f"Vida: {evento['vida_final']} | Danio: {evento['danio']} | "
+                      f"Oro: {evento['oro_ganado']} | Monstruo: {evento['monstruo'] or '-'}")
 
     def crear_personaje(self):
 
@@ -1056,12 +1093,19 @@ class Partida:
             self.estadisticas.items_uso += 1
 
     def exp_mazmorra(self):
+        if self.heroe is None or self.mazmorra is None:
+            print("Primero crea un heroe y una mazmorra.")
+            return
+        if self.heroe.vida == 0 or self.mazmorra.completada:
+            print("No se puede explorar con un heroe derrotado o una mazmorra completada.")
+            return
         print("\n==============================================")
         print("||   INICIANDO EXPLORACION DE LA MAZMORRA! ||")
         print("==============================================")
 
         self.__estadisticas = Est_Partida()
         oro_inicial = self.heroe.oro
+        usos_iniciales = self.heroe.items_usados
         res = "retirado"
 
         while not self.mazmorra.completada and self.heroe.vida > 0:
@@ -1078,6 +1122,8 @@ class Partida:
                 oro_antes = self.heroe.oro
 
                 res, nom_m, dano_m = self.mazmorra.expl_sala(self.heroe)
+                if res == "fin":
+                    break
                 self.estadisticas.salas_exp += 1
 
                 if res in ["victoria", "derrota", "huida"]:
@@ -1085,7 +1131,7 @@ class Partida:
                     if res == "victoria":
                         vic_clase[self.heroe.rol]["vic"] += 1
 
-                danio_sala = max(0, vida_antes - self.heroe.vida)
+                danio_sala = max(dano_m, vida_antes - self.heroe.vida, 0)
                 if danio_sala > 0:
                     self.estadisticas.add_dano_s(danio_sala, self.mazmorra.pos_actual)
 
@@ -1093,8 +1139,12 @@ class Partida:
                     self.estadisticas.add_monst(nom_m, dano_m)
 
                 oro_ganado = max(0, self.heroe.oro - oro_antes)
-                if oro_ganado > 0:
+                if res == "tesoro":
                     self.estadisticas.add_tesoro(oro_ganado)
+                sala = self.mazmorra.salas[self.mazmorra.pos_actual - 1]
+                self.estadisticas.registrar_sala(
+                    sala, res, self.heroe.vida, oro_ganado, danio_sala, nom_m
+                )
 
                 if res == "derrota" or self.heroe.vida <= 0:
                     print(f"\n[DERROTA] {self.heroe.nombre} ha caido... Fin de la exploracion.")
@@ -1121,9 +1171,19 @@ class Partida:
                 print("Opcion invalida.")
 
         self.estadisticas.oro_total = max(0, self.heroe.oro - oro_inicial)
+        self.estadisticas.items_uso = self.heroe.items_usados - usos_iniciales
         self.estadisticas.calc_report(self.heroe)
 
 
+        if self.heroe.vida == 0:
+            res = "derrota"
+        self.__exploraciones.append({
+            "heroe": self.heroe.nombre,
+            "clase": self.heroe.rol,
+            "resultado": res,
+            "nivel": self.heroe.nivel,
+            "estadisticas": self.estadisticas
+        })
         self.heroe.partidas_jugadas += 1
         self.heroe.total_salas += self.estadisticas.salas_exp
         self.heroe.total_oro += self.estadisticas.oro_total

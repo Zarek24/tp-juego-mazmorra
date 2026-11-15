@@ -55,10 +55,8 @@ al constructor de Heroe mediante `super().__init__` para inicializar los datos
 comunes. La creacion del objeto y el almacenamiento de su referencia son dos
 pasos distintos. Partida elige cuando crearlo; Heroe inicializa sus datos.
 
-Cada clase esta ordenada como: descripcion, constructor, propiedades y acciones.
-Las secciones del archivo agrupan heroes, inventario, registro, exploracion,
-combate, estadisticas y controlador. En VS Code, el panel Esquema (Outline)
-permite saltar directamente a una clase o metodo.
+Cada clase agrupa constructor, propiedades y acciones. En VS Code, el panel
+Esquema (Outline) permite saltar directamente a una clase o metodo.
 
 
 ## Héroes abstractos y habilidades
@@ -108,3 +106,16 @@ El inventario llama a `item.aplicar_efecto(heroe)` y solo retira el objeto si
 el método devuelve `True`. Los efectos no se seleccionan con condicionales
 por tipo: cada subclase implementa el suyo. Se conserva el equipamiento
 acumulable del juego original.
+
+
+## Avance para el Hito 1
+
+La [base técnica del informe](docs/hito1.md) describe el alcance implementado,
+el diseño de CSV, reportes y gráficos, y los pendientes. El [UML actual](docs/clases.mmd)
+se puede abrir en un visor Mermaid. No se requiere instalar Pandas para este
+avance; guardar/cargar y gráficos siguen pendientes para la versión final.
+
+La opción 4 del menú principal muestra el historial de exploraciones de la
+sesión. Cerrar el programa borra esos datos. El reporte cuenta consumibles
+usados en combate y exploración y distingue tesoros de recompensas de combate.
+Regenerar una mazmorra crea salas nuevas y reinicia posición, rutas y estado.
