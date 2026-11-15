@@ -767,7 +767,7 @@ class Partida:
 
 
     def __init__(self):
-        
+
         self.__heroe = None
         self.__mazmorra = None
         self.__dificultad = ""
@@ -905,7 +905,7 @@ class Partida:
         print(f"Mazmorra generada con {num_salas} salas.")
 
     def tienda(self):
-        
+
         if self.heroe.rol == "Mago":
             nombre_arma = "Baculo Magico"
             nombre_armadura = "Tunica Encantada"
