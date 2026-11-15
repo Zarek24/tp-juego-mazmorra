@@ -27,7 +27,6 @@ class Heroe(ABC):
         self.total_oro = 0
         self.ultimo_resultado = "Pendiente de explorar"
 
-
     @property
     def nombre(self):
         return self.__nombre
@@ -150,7 +149,6 @@ class Heroe(ABC):
     def ultimo_resultado(self, valor):
         self.__ultimo_resultado = valor
 
-
     @abstractmethod
     def habilidad_especial(self, enemigo):
         pass
@@ -196,14 +194,14 @@ class Heroe(ABC):
 
     def ver_estado(self):
         print("\n--------------- ESTADO DEL HEROE ----------------")
-        print(f"|| Nombre: {self.nombre}               ")
-        print(f"|| Clase: {self.rol}                   ")
-        print(f"|| Vida: {self.vida}/{self.vida_max}    ")
-        print(f"|| Ataque: {self.ataque}                    ")
-        print(f"|| Defensa: {self.defensa}              ")
-        print(f"|| Oro: {self.oro}                       ")
-        print(f"|| Nivel: {self.nivel}                  ")
-        print(f"|| EXP: {self.exp}                      ")
+        print(f"|| Nombre: {self.nombre}                ")
+        print(f"|| Clase: {self.rol}                    ")
+        print(f"|| Vida: {self.vida}/{self.vida_max}     ")
+        print(f"|| Ataque: {self.ataque}                     ")
+        print(f"|| Defensa: {self.defensa}               ")
+        print(f"|| Oro: {self.oro}                        ")
+        print(f"|| Nivel: {self.nivel}                   ")
+        print(f"|| EXP: {self.exp}                       ")
         print("----------------------------------------------------")
 
         inventario_texto = [item.nombre for item in self.inventario] if self.inventario else "Vacio"
@@ -224,7 +222,6 @@ class Picaro(Heroe):
         super().__init__(nombre, "Picaro", 100, 10, 10, 100, 1, 0)
         self.critico = 25
 
-
     @property
     def critico(self):
         return self.__critico
@@ -232,7 +229,6 @@ class Picaro(Heroe):
     @critico.setter
     def critico(self, valor):
         self.__critico = max(0, min(valor, 100))
-
 
     def ataque_critico(self):
         if random.randint(1, 100) <= self.critico:
@@ -261,7 +257,6 @@ class Mago(Heroe):
         self.mana_max = 100
         self.mana = 100
 
-
     @property
     def mana_max(self):
         return self.__mana_max
@@ -279,7 +274,6 @@ class Mago(Heroe):
     @mana.setter
     def mana(self, valor):
         self.__mana = max(0, min(valor, self.mana_max))
-
 
     def habilidad_especial(self, enemigo):
         fuerza = self.magia()
@@ -429,11 +423,9 @@ class GestionHeroes:
     def __init__(self):
         self.__heroes = []
 
-
     @property
     def heroes(self):
         return self.__heroes
-
 
     def agregar_heroe(self, heroe):
         self.heroes.append(heroe)
@@ -476,7 +468,6 @@ class GestionHeroes:
                 return True
         print("No se encontro el heroe.")
         return False
-
 
 
 class Sala:
@@ -532,6 +523,7 @@ class Sala:
         else:
             print("Visitada: No")
 
+
 class Mazmorra:
     def __init__(self, num_salas):
         if type(num_salas) != int or num_salas < 10:
@@ -577,18 +569,17 @@ class Mazmorra:
 
     def crear_rutas(self):
         self.__rutas = [
-            {"der": "A la derecha aparece un campo verde...","izq": "A la izquierda observas...","der1": "descanso", "der2": "trampa","izq1": "tesoro", "izq2": "monstruo"},
-            {"der": "A la derecha escuchas agua...","izq": "A la izquierda encuentras antorchas...","der1": "descanso", "der2": "trampa","izq1": "tesoro", "izq2": "monstruo"},
-            {"der": "A la derecha encuentras una puerta...","izq": "A la izquierda hay un sendero...","der1": "tesoro", "der2": "monstruo","izq1": "descanso", "izq2": "trampa"},
-            {"der": "A la derecha puedes ver una fogata...","izq": "A la izquierda escuchas el sonido de monedas...","der1": "descanso", "der2": "trampa","izq1": "tesoro", "izq2": "monstruo"},
-            {"der": "A la derecha ves un pequeno cofre...","izq": "A la izquierda una corriente de aire...","der1": "tesoro", "der2": "monstruo","izq1": "descanso", "izq2": "trampa"}
+            {"der": "A la derecha aparece un campo verde...", "izq": "A la izquierda observas...", "der1": "descanso", "der2": "trampa", "izq1": "tesoro", "izq2": "monstruo"},
+            {"der": "A la derecha escuchas agua...", "izq": "A la izquierda encuentras antorchas...", "der1": "descanso", "der2": "trampa", "izq1": "tesoro", "izq2": "monstruo"},
+            {"der": "A la derecha encuentras una puerta...", "izq": "A la izquierda hay un sendero...", "der1": "tesoro", "der2": "monstruo", "izq1": "descanso", "izq2": "trampa"},
+            {"der": "A la derecha puedes ver una fogata...", "izq": "A la izquierda escuchas el sonido de monedas...", "der1": "descanso", "der2": "trampa", "izq1": "tesoro", "izq2": "monstruo"},
+            {"der": "A la derecha ves un pequeno cofre...", "izq": "A la izquierda una corriente de aire...", "der1": "tesoro", "der2": "monstruo", "izq1": "descanso", "izq2": "trampa"}
         ]
 
         while len(self.__rutas) < 20:
-            self.__rutas.append({"der": "Camino oscuro.","izq": "Camino humedo.","der1": "descanso", "der2": "trampa","izq1": "tesoro", "izq2": "monstruo"})
+            self.__rutas.append({"der": "Camino oscuro.", "izq": "Camino humedo.", "der1": "descanso", "der2": "trampa", "izq1": "tesoro", "izq2": "monstruo"})
 
     def gen_mazmorra(self):
-        # Composicion: Mazmorra crea sus objetos Sala.
         self.__salas = []
         self.__pos_actual = 0
         self.__completada = False
@@ -753,10 +744,10 @@ class Mazmorra:
 
 def generarMonstruo(nivel_mazmorra):
     monstruos = {
-        "monstruo1" : {"nombre": "El Gato", "hp": 15, "ataque": 7, "defensa": 50, "oro": 5, "exp": 20},
-        "monstruo2" : {"nombre": "Payaso", "hp": 25, "ataque": 25, "defensa": 30, "oro": 80, "exp": 10},
-        "monstruo3" : {"nombre": "Zombies", "hp": 30, "ataque": 15, "defensa": 5, "oro": 20, "exp": 5},
-        "monstruo4" : {"nombre": "Leviatan", "hp": 100, "ataque": 50, "defensa": 10, "oro": 100, "exp": 50},
+        "monstruo1": {"nombre": "El Gato", "hp": 15, "ataque": 7, "defensa": 50, "oro": 5, "exp": 20},
+        "monstruo2": {"nombre": "Payaso", "hp": 25, "ataque": 25, "defensa": 30, "oro": 80, "exp": 10},
+        "monstruo3": {"nombre": "Zombies", "hp": 30, "ataque": 15, "defensa": 5, "oro": 20, "exp": 5},
+        "monstruo4": {"nombre": "Leviatan", "hp": 100, "ataque": 50, "defensa": 10, "oro": 100, "exp": 50},
     }
     monstruoBase = random.choice(list(monstruos.values()))
     monstruo = monstruoBase.copy()
@@ -835,7 +826,6 @@ class Est_Partida():
         self.items_uso = 0
         self.__historial = []
 
-
     @property
     def salas_exp(self):
         return self.__salas_exp
@@ -859,7 +849,6 @@ class Est_Partida():
     @items_uso.setter
     def items_uso(self, valor):
         self.__items_uso = max(0, valor)
-
 
     @property
     def historial(self):
@@ -905,7 +894,6 @@ class Est_Partida():
             print(f"Monstruo mas dificil: {self.__monst_dificil} ({self.__max_dano_m} pts danio)")
         print(f"Items consumidos: {self.items_uso}")
 
-
         jugados = vic_clase[heroe.rol]["jug"]
         victorias = vic_clase[heroe.rol]["vic"]
         porcentaje = (victorias / jugados * 100) if jugados > 0 else 0
@@ -915,16 +903,12 @@ class Est_Partida():
 
 class Partida:
     def __init__(self):
-
         self.__heroe = None
         self.__mazmorra = None
         self.__dificultad = ""
-
-
         self.__estadisticas = Est_Partida()
         self.__gestor = GestionHeroes()
         self.__exploraciones = []
-
 
     @property
     def heroe(self):
@@ -941,7 +925,6 @@ class Partida:
     @property
     def gestor(self):
         return self.__gestor
-
 
     @property
     def exploraciones(self):
@@ -1030,7 +1013,6 @@ class Partida:
                       f"Oro: {evento['oro_ganado']} | Monstruo: {evento['monstruo'] or '-'}")
 
     def crear_personaje(self):
-
         print("\n--- CREACION DEL HEROE ---")
         nombre = input("Ingresa el nombre de tu heroe: ").strip()
         while not nombre:
@@ -1041,7 +1023,6 @@ class Partida:
         print("2. Picaro")
         print("3. Mago")
         rol = input("Ingrese una opcion (1-3): ").strip()
-
 
         if rol == "1":
             self.__heroe = Guerrero(nombre)
@@ -1060,7 +1041,6 @@ class Partida:
         self.heroe.ver_estado()
 
     def crear_mazmorra(self, dificultad):
-
         print("\nCreando mazmorra...")
         self.__dificultad = dificultad
         if dificultad == "1":
@@ -1076,7 +1056,6 @@ class Partida:
         print(f"Mazmorra generada con {num_salas} salas.")
 
     def tienda(self):
-
         if self.heroe.rol == "Mago":
             nombre_arma = "Baculo Magico"
             nombre_armadura = "Tunica Encantada"
@@ -1141,7 +1120,7 @@ class Partida:
             print("No se puede explorar con un heroe derrotado o una mazmorra completada.")
             return
         print("\n==============================================")
-        print("||   INICIANDO EXPLORACION DE LA MAZMORRA! ||")
+        print("||    INICIANDO EXPLORACION DE LA MAZMORRA! ||")
         print("==============================================")
 
         self.__estadisticas = Est_Partida()
@@ -1214,7 +1193,6 @@ class Partida:
         self.estadisticas.oro_total = max(0, self.heroe.oro - oro_inicial)
         self.estadisticas.items_uso = self.heroe.items_usados - usos_iniciales
         self.estadisticas.calc_report(self.heroe)
-
 
         if self.heroe.vida == 0:
             res = "derrota"
