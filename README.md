@@ -121,7 +121,6 @@ sesión. Cerrar el programa borra esos datos. El reporte cuenta consumibles
 usados en combate y exploración y distingue tesoros de recompensas de combate.
 Regenerar una mazmorra crea salas nuevas y reinicia posición, rutas y estado.
 
-Ctrl+C termina el juego con un mensaje breve, sin mostrar el traceback.
 
 ## Diagramas UML
 

@@ -12,6 +12,7 @@ class Heroe(ABC):
     def __init__(self, nombre, rol, vida, ataque, defensa, oro, nivel, exp):
         self.nombre = nombre
         self.__rol = rol
+        self.__vida = 0
         self.vida_max = vida
         self.vida = vida
         self.ataque = ataque
@@ -49,8 +50,7 @@ class Heroe(ABC):
     @vida_max.setter
     def vida_max(self, valor):
         self.__vida_max = max(1, valor)
-        if hasattr(self, "_Heroe__vida"):
-            self.vida = self.__vida
+        self.vida = self.__vida
 
     @property
     def vida(self):
@@ -254,6 +254,7 @@ class Picaro(Heroe):
 class Mago(Heroe):
     def __init__(self, nombre):
         super().__init__(nombre, "Mago", 100, 15, 5, 35, 1, 0)
+        self.__mana = 0
         self.mana_max = 100
         self.mana = 100
 
@@ -264,8 +265,7 @@ class Mago(Heroe):
     @mana_max.setter
     def mana_max(self, valor):
         self.__mana_max = max(0, valor)
-        if hasattr(self, "_Mago__mana"):
-            self.mana = self.__mana
+        self.mana = self.__mana
 
     @property
     def mana(self):
@@ -1216,7 +1216,4 @@ class Partida:
 
 if __name__ == "__main__":
     juego = Partida()
-    try:
-        juego.menu()
-    except KeyboardInterrupt:
-        print("\nJuego interrumpido. Hasta luego.")
+    juego.menu()
