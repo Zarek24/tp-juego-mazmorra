@@ -153,13 +153,14 @@ especial. Se conservan las estadísticas y multiplicadores del archivo recibido;
 el balance todavía requiere revisión. Los reportes acumulan vida efectivamente
 perdida tanto en ataques normales como especiales.
 
-Las pruebas se adaptaron al uso de objetos en lugar de diccionarios. El UML y
-las secciones anteriores de diseño todavía describen el modelo del primer hito;
-se deberán actualizar para reflejar las nuevas clases implementadas.
+Las pruebas se adaptaron al uso de objetos en lugar de diccionarios. El UML
+actualizado está en docs/UML.md; los archivos del primer hito se conservan como
+antecedentes y se distinguen de las láminas actuales.
 
-Pendientes para la versión final: clase Evento con historial por turno. Las salas
-con efectos polimórficos, los consumos por nombre, las métricas agregadas, el
-ranking y los gráficos ya están implementados.
+La clase Evento con historial por turno, las salas con efectos polimórficos,
+los consumos por nombre, las métricas agregadas, el ranking y los gráficos
+ya están implementados. La documentación de entrega debe sincronizarse con
+esta versión y con las decisiones pendientes del equipo.
 
 
 ## Guardado y carga con Pandas
@@ -183,19 +184,20 @@ de batalla. Continuar no regenera la mazmorra ni duplica experiencia o equipo.
 
 Los archivos generados son `heroes.csv`, `items.csv`, `mazmorras.csv`,
 `salas.csv`, `rutas.csv`, `partidas.csv`, `eventos.csv`, `clases.csv` y
-`control.csv`, ademas de `consumos.csv` para los usos por nombre de consumible.
+`control.csv`, además de `consumos.csv` para los usos por nombre de consumible
+y `combates.csv` para los objetos Evento de cada acción de combate.
 Se almacenan dentro de la carpeta del guardado seleccionado;
 copiar esa carpeta completa para trasladar el progreso. No cambiar sus
 cabeceras o relaciones a mano. `partidas.csv` reserva el ID 0 para la fotografía
 del reporte actual; los IDs mayores que 0 son exploraciones finalizadas.
 Esa fila 0 no debe sumarse otra vez como una partida terminada al calcular
-estos reportes. Los eventos actuales siguen siendo diccionarios: escribirlos
-en `eventos.csv` no equivale a haber implementado aún la clase Evento.
+estos reportes. Los resúmenes por sala de `eventos.csv` conservan su formato de diccionario.
+Los detalles por turno sí son instancias de `Evento` y se guardan en `combates.csv`.
 
 Si una carga detecta archivos incompletos, referencias inexistentes o ciertos
 datos inválidos, no sustituye la partida en memoria. Los CSV se escriben uno
 por uno: no son una base de datos transaccional. Mantener una copia de los
-diez archivos antes de modificarlos manualmente.
+once archivos antes de modificarlos manualmente.
 
 ### Relación con los PDF del curso
 
@@ -328,7 +330,7 @@ suficientes, muestra un mensaje. Las imágenes se pueden incorporar al informe.
 
 ## UML actualizado
 
-El [diagrama de clases actual](docs/UML.md) representa las 27 clases implementadas,
+El [diagrama de clases actual](docs/UML.md) representa las 28 clases implementadas,
 con los atributos privados, las propiedades públicas y los métodos, incluidos
 el guardado, los reportes y los gráficos. Incluye seis láminas para el informe
 y la presentación: vista general, héroes, ítems, monstruos, mazmorra y control.
@@ -400,3 +402,45 @@ los registros anteriores no se recalculan.
 El [detalle del aporte](docs/APORTE_SERVET.md) identifica lo recibido, las
 adaptaciones y las verificaciones. El archivo original se conserva en la rama
 [`aportes/servet-ranking-salas`](https://github.com/Zarek24/tp-juego-mazmorra/tree/aportes/servet-ranking-salas).
+
+## Evento e historial de combate por turno
+
+La opción **11. Historial de combates por turno** permite consultar las acciones
+registradas en las exploraciones finalizadas y en la incursión activa pausada.
+Cada `Evento` almacena atributos privados: sala, turno, actor, acción, daño,
+curación, vida restante del héroe y del monstruo, maná, resultado y detalle.
+Sus datos se consultan como una copia mediante `a_fila()`; no hay setters.
+`Partida.__eventos` contiene los objetos de la incursión actual y cada reporte
+finalizado conserva su colección anterior.
+
+Se registra el inicio del combate, cada acción del héroe y del monstruo, y las
+recompensas. También quedan los consumibles cancelados, las habilidades sin
+maná, las opciones inválidas y los intentos de huida fallidos o exitosos. El turno
+avanza después de la respuesta enemiga; cancelar un consumible no consume turno.
+El contador empieza en 1 para cada encuentro. El daño y la curación representan
+cambios reales de HP, acotados por la vida disponible. El detalle identifica el
+consumible usado y las recompensas; la recuperación por subir de nivel se registra
+en el evento de recompensa. Los efectos sobre ataque o defensa se identifican
+por el nombre del objeto, sin añadir otra fuente de cálculo para los reportes.
+
+`combates.csv` añade el detalle a los otros diez CSV de cada guardado:
+
+```text
+id_partida,orden,sala,turno,actor,accion,vida_heroe,vida_monstruo,danio,curacion,mana,resultado,detalle
+```
+
+`id_partida` relaciona las filas con el reporte y `orden` conserva su secuencia.
+La fila de reporte 0 es el estado actual, igual que en los demás archivos;
+los IDs mayores representan las exploraciones finalizadas. El historial mostrado
+no repite el estado actual cuando ya corresponde a una exploración archivada.
+
+Los resúmenes por sala siguen alimentando los reportes y gráficos. Los eventos
+por turno son un detalle adicional: no se suman otra vez a las métricas existentes.
+Al cargar se validan valores, actor/acción, resultados, orden y referencias a salas
+de monstruos visitadas con resumen. Una carga inválida no reemplaza la partida.
+
+Se pueden abrir los guardados anteriores que no contienen `combates.csv`.
+Conservan sus resúmenes y las acciones nuevas empiezan a registrarse desde que
+se continúa jugando. Los turnos pasados no se inventan; el visor indica si hay
+salas con resumen pero sin detalle anterior. No se admite guardar un combate a
+mitad de turno: el guardado continúa siendo entre salas.

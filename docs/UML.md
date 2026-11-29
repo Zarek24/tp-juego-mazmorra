@@ -1,7 +1,7 @@
 # UML actual — Las Criptas de Aurora
 
-Modelo de las 27 clases implementadas en `main.py` de la rama
-`avances/trabajo-final`, actualizado con salas polimórficas y ranking. Incluye la persistencia,
+Modelo de las 28 clases implementadas en `main.py` de la rama
+`avances/trabajo-final`, actualizado con salas polimórficas, ranking y eventos de combate. Incluye la persistencia,
 los consumos por ítem, los reportes con Pandas y los gráficos con Matplotlib.
 Los diagramas no cambian el programa.
 
@@ -79,7 +79,10 @@ volver a ejecutar los efectos.
 `Partida` coordina el juego y crea su gestor y servicio de archivos. Comienza sin
 héroe ni mazmorra (`None`). Al crearlos, conserva sus referencias. Además mantiene
 las exploraciones finalizadas, cada una con su mazmorra y estadísticas.
-`Est_Partida` conserva los eventos de salas como diccionarios.
+`Est_Partida` conserva resúmenes de salas como diccionarios. `Partida` contiene
+objetos `Evento` para el detalle de acciones de combate, con atributos privados.
+Los reportes finalizados conservan sus eventos anteriores; `combates.csv` permite
+recuperarlos al cargar. Los resúmenes y los turnos no se suman dos veces.
 `PersistenciaCSV` guarda y reconstruye los datos mediante Pandas.
 
 ## Relaciones principales
@@ -91,6 +94,7 @@ las exploraciones finalizadas, cada una con su mazmorra y estadísticas.
 | Partida | GestionHeroes | Composición, 1 | `__gestor`, creado por Partida |
 | Partida | PersistenciaCSV | Composición, 1 actual | `__archivos`, sustituido al elegir guardado |
 | Partida | Est_Partida | Asociación, 1 actual y 0..* anteriores | `__estadisticas` y `__exploraciones` |
+| Partida | Evento | Composición, 0..* | `__eventos` y colecciones de reportes anteriores |
 | GestionHeroes | Heroe | Agregación, 0..* | `__heroes`; recibe héroes ya creados |
 | Heroe | Item | Agregación, 0..* | `__inventario` |
 | Mazmorra | Sala | Composición, 10..* | `__salas`, creadas dentro de la mazmorra |
@@ -109,8 +113,11 @@ Pandas y Matplotlib son bibliotecas utilizadas por métodos; no son clases propi
 Los reportes y gráficos están en `Partida`; el ranking está en `GestionHeroes`.
 No existe una clase `ReporteGrafico`.
 `vic_clase` y las funciones `pedir_opcion`, `usar_consumible`, `generarMonstruo` e
-`iniciarcombate` están fuera de las clases y por eso no aparecen como tales.
-No existe una clase `Evento`: el uso de diccionarios sí forma parte del código.
+`iniciarcombate` y `registrar_evento` están fuera de las clases y por eso no aparecen como tales.
+`Evento` representa acciones del combate; los diccionarios de los resúmenes por
+sala mantienen su función independiente para las métricas. El historial por turno
+se consulta en la opción 11. Los guardados anteriores sin ese detalle siguen
+cargando y no reciben acciones históricas inventadas.
 
 Los archivos de `docs/uml/` pertenecen al diseño anterior del Hito 1 y contienen
 propuestas. Para describir el código actual, usar estas láminas de `docs/uml-actual/`.

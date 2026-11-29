@@ -66,7 +66,7 @@
 <polygon fill="none" stroke="black" points="563.04,-71 563.04,-97 682.04,-97 682.04,-71 563.04,-71"/>
 </g>
 <!-- Heroe&#45;&gt;Item -->
-<g id="edge26" class="edge">
+<g id="edge27" class="edge">
 <title>Heroe&#45;&gt;Item</title>
 <path fill="none" stroke="#46596b" d="M531.33,-141.51C538.36,-133.82 546.84,-125.47 555.54,-119 567.16,-110.36 581.3,-102.82 593.59,-97.05"/>
 <polygon fill="none" stroke="#46596b" points="531.18,-141.67 530.24,-148.82 523.28,-150.7 524.22,-143.55 531.18,-141.67"/>
@@ -80,14 +80,14 @@
 <polygon fill="none" stroke="black" points="217.54,-311 217.54,-337 367.54,-337 367.54,-311 217.54,-311"/>
 </g>
 <!-- Heroe&#45;&gt;Monstruo -->
-<g id="edge31" class="edge">
+<g id="edge32" class="edge">
 <title>Heroe&#45;&gt;Monstruo</title>
 <path fill="none" stroke="#46596b" stroke-dasharray="5,2" d="M449.28,-164.7C338.07,-165.7 116.94,-174.89 68.54,-231 23.83,-282.82 126.56,-305.94 207.29,-315.9"/>
 <polygon fill="#46596b" stroke="#46596b" points="217.52,-317.11 207.06,-320.41 212.55,-316.52 207.59,-315.94 207.59,-315.94 207.59,-315.94 212.55,-316.52 208.11,-311.47 217.52,-317.11 217.52,-317.11"/>
 <text text-anchor="middle" x="81.04" y="-241.8" font-family="DejaVu Sans" font-size="9.00">ataca</text>
 </g>
 <!-- Item&#45;&gt;Heroe -->
-<g id="edge33" class="edge">
+<g id="edge34" class="edge">
 <title>Item&#45;&gt;Heroe</title>
 <path fill="none" stroke="#46596b" stroke-dasharray="5,2" d="M628.49,-97.01C632.29,-106.58 635.37,-119.86 628.54,-129 618.58,-142.33 603.63,-150.65 587.78,-155.79"/>
 <polygon fill="#46596b" stroke="#46596b" points="577.83,-158.59 586.23,-151.55 582.64,-157.24 587.45,-155.88 587.45,-155.88 587.45,-155.88 582.64,-157.24 588.68,-160.21 577.83,-158.59 577.83,-158.59"/>
@@ -166,7 +166,7 @@
 <polygon fill="none" stroke="black" points="623.04,-231 623.04,-257 728.04,-257 728.04,-231 623.04,-231"/>
 </g>
 <!-- GestionHeroes&#45;&gt;Heroe -->
-<g id="edge25" class="edge">
+<g id="edge26" class="edge">
 <title>GestionHeroes&#45;&gt;Heroe</title>
 <path fill="none" stroke="#46596b" d="M639.5,-225.65C608.81,-210.87 565.53,-190.03 538.52,-177.03"/>
 <polygon fill="none" stroke="#46596b" points="639.77,-225.78 646.91,-224.78 650.58,-230.98 643.44,-231.98 639.77,-225.78"/>
@@ -180,7 +180,7 @@
 <polygon fill="none" stroke="black" points="939.54,-151 939.54,-177 1057.54,-177 1057.54,-151 939.54,-151"/>
 </g>
 <!-- Sala&#45;&gt;Heroe -->
-<g id="edge30" class="edge">
+<g id="edge31" class="edge">
 <title>Sala&#45;&gt;Heroe</title>
 <path fill="none" stroke="#46596b" stroke-dasharray="5,2" d="M939.5,-164C851.13,-164 684.55,-164 587.96,-164"/>
 <polygon fill="#46596b" stroke="#46596b" points="577.69,-164 587.69,-159.5 582.69,-164 587.69,-164 587.69,-164 587.69,-164 582.69,-164 587.69,-168.5 577.69,-164 577.69,-164"/>
@@ -265,7 +265,7 @@
 <polygon fill="none" stroke="#46596b" points="1059.72,-145.33 1050.76,-150.98 1061.29,-152.15 1059.72,-145.33"/>
 </g>
 <!-- SalaMonstruo&#45;&gt;Monstruo -->
-<g id="edge29" class="edge">
+<g id="edge30" class="edge">
 <title>SalaMonstruo&#45;&gt;Monstruo</title>
 <path fill="none" stroke="#46596b" stroke-dasharray="5,2" d="M952.35,-97.05C877.04,-116.33 722.93,-154.25 590.54,-177 490.62,-194.17 204.85,-155.19 137.54,-231 105.25,-267.37 169.29,-293.49 224.6,-308.4"/>
 <polygon fill="#46596b" stroke="#46596b" points="234.45,-310.96 223.64,-312.8 229.61,-309.7 224.77,-308.44 224.77,-308.44 224.77,-308.44 229.61,-309.7 225.91,-304.09 234.45,-310.96 234.45,-310.96"/>
@@ -274,26 +274,26 @@
 <!-- Mazmorra -->
 <g id="node19" class="node">
 <title>Mazmorra</title>
-<polygon fill="#cfe2f3" stroke="transparent" points="838.54,-232 838.54,-256 913.54,-256 913.54,-232 838.54,-232"/>
-<text text-anchor="start" x="844.54" y="-242.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">Mazmorra</text>
-<polygon fill="none" stroke="black" points="837.04,-231 837.04,-257 914.04,-257 914.04,-231 837.04,-231"/>
+<polygon fill="#cfe2f3" stroke="transparent" points="845.54,-232 845.54,-256 920.54,-256 920.54,-232 845.54,-232"/>
+<text text-anchor="start" x="851.54" y="-242.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">Mazmorra</text>
+<polygon fill="none" stroke="black" points="844.04,-231 844.04,-257 921.04,-257 921.04,-231 844.04,-231"/>
 </g>
 <!-- Mazmorra&#45;&gt;Heroe -->
-<g id="edge28" class="edge">
+<g id="edge29" class="edge">
 <title>Mazmorra&#45;&gt;Heroe</title>
-<path fill="none" stroke="#46596b" stroke-dasharray="5,2" d="M836.8,-234.65C775.26,-221.39 654.48,-195.37 579.24,-179.16"/>
-<polygon fill="#46596b" stroke="#46596b" points="569.39,-177.03 580.11,-174.74 574.27,-178.09 579.16,-179.14 579.16,-179.14 579.16,-179.14 574.27,-178.09 578.21,-183.54 569.39,-177.03 569.39,-177.03"/>
-<text text-anchor="middle" x="742.04" y="-201.8" font-family="DejaVu Sans" font-size="9.00">explora con</text>
+<path fill="none" stroke="#46596b" stroke-dasharray="5,2" d="M843.74,-234.8C781.23,-221.59 657.45,-195.42 580.47,-179.15"/>
+<polygon fill="#46596b" stroke="#46596b" points="570.4,-177.02 581.11,-174.68 575.29,-178.05 580.18,-179.09 580.18,-179.09 580.18,-179.09 575.29,-178.05 579.25,-183.49 570.4,-177.02 570.4,-177.02"/>
+<text text-anchor="middle" x="746.04" y="-201.8" font-family="DejaVu Sans" font-size="9.00">explora con</text>
 </g>
 <!-- Mazmorra&#45;&gt;Sala -->
-<g id="edge27" class="edge">
+<g id="edge28" class="edge">
 <title>Mazmorra&#45;&gt;Sala</title>
-<path fill="none" stroke="#46596b" d="M879.37,-219.02C881.58,-211.79 885.06,-204.35 890.54,-199 903.76,-186.09 921.83,-178.08 939.41,-173.1"/>
-<polygon fill="#46596b" stroke="#46596b" points="879.32,-219.26 881.89,-226 876.67,-230.97 874.09,-224.23 879.32,-219.26"/>
-<text text-anchor="middle" x="917.54" y="-201.8" font-family="DejaVu Sans" font-size="9.00">10..* / salas</text>
+<path fill="none" stroke="#46596b" d="M898.08,-221.22C904.39,-213.48 912.17,-205.16 920.54,-199 932.91,-189.89 948.1,-182.57 961.78,-177.09"/>
+<polygon fill="#46596b" stroke="#46596b" points="898,-221.32 897.52,-228.52 890.7,-230.84 891.18,-223.65 898,-221.32"/>
+<text text-anchor="middle" x="947.54" y="-201.8" font-family="DejaVu Sans" font-size="9.00">10..* / salas</text>
 </g>
 <!-- Monstruo&#45;&gt;Heroe -->
-<g id="edge32" class="edge">
+<g id="edge33" class="edge">
 <title>Monstruo&#45;&gt;Heroe</title>
 <path fill="none" stroke="#46596b" stroke-dasharray="5,2" d="M217.53,-323.62C117.3,-321.62 -41.99,-306.91 10.54,-231 33.51,-197.81 56.15,-207.83 95.54,-199 213.69,-172.5 354.75,-166.08 439.08,-164.84"/>
 <polygon fill="#46596b" stroke="#46596b" points="449.33,-164.71 439.39,-169.33 444.33,-164.77 439.33,-164.84 439.33,-164.84 439.33,-164.84 444.33,-164.77 439.27,-160.34 449.33,-164.71 449.33,-164.71"/>
@@ -351,82 +351,96 @@
 <path fill="none" stroke="#46596b" d="M322.65,-305.86C348.53,-291.12 385.22,-270.23 408.18,-257.16"/>
 <polygon fill="none" stroke="#46596b" points="320.6,-302.99 313.64,-310.98 324.06,-309.08 320.6,-302.99"/>
 </g>
-<!-- Est_Partida -->
+<!-- Evento -->
 <g id="node25" class="node">
+<title>Evento</title>
+<polygon fill="#cfe2f3" stroke="transparent" points="947.54,-232 947.54,-256 1002.54,-256 1002.54,-232 947.54,-232"/>
+<text text-anchor="start" x="953.54" y="-242.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">Evento</text>
+<polygon fill="none" stroke="black" points="946.04,-231 946.04,-257 1003.04,-257 1003.04,-231 946.04,-231"/>
+</g>
+<!-- Est_Partida -->
+<g id="node26" class="node">
 <title>Est_Partida</title>
-<polygon fill="#cfe2f3" stroke="transparent" points="940.54,-232 940.54,-256 1022.54,-256 1022.54,-232 940.54,-232"/>
-<text text-anchor="start" x="946.54" y="-242.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">Est_Partida</text>
-<polygon fill="none" stroke="black" points="939.54,-231 939.54,-257 1023.54,-257 1023.54,-231 939.54,-231"/>
+<polygon fill="#cfe2f3" stroke="transparent" points="1085.54,-232 1085.54,-256 1167.54,-256 1167.54,-232 1085.54,-232"/>
+<text text-anchor="start" x="1091.54" y="-242.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">Est_Partida</text>
+<polygon fill="none" stroke="black" points="1084.54,-231 1084.54,-257 1168.54,-257 1168.54,-231 1084.54,-231"/>
 </g>
 <!-- Est_Partida&#45;&gt;Heroe -->
-<g id="edge35" class="edge">
+<g id="edge36" class="edge">
 <title>Est_Partida&#45;&gt;Heroe</title>
-<path fill="none" stroke="#46596b" stroke-dasharray="5,2" d="M975.62,-230.97C969.78,-220.55 959.81,-206.06 946.54,-199 915.76,-182.64 703.52,-172.17 588.03,-167.62"/>
-<polygon fill="#46596b" stroke="#46596b" points="577.84,-167.23 588.01,-163.12 582.84,-167.42 587.83,-167.62 587.83,-167.62 587.83,-167.62 582.84,-167.42 587.66,-172.11 577.84,-167.23 577.84,-167.23"/>
-<text text-anchor="middle" x="992.04" y="-201.8" font-family="DejaVu Sans" font-size="9.00">consulta datos</text>
+<path fill="none" stroke="#46596b" stroke-dasharray="5,2" d="M1084.36,-231.8C1061.03,-225.44 1031.57,-217.14 1005.54,-209 992.52,-204.93 989.89,-201.74 976.54,-199 841.47,-171.24 680.14,-165.4 587.98,-164.58"/>
+<polygon fill="#46596b" stroke="#46596b" points="577.91,-164.51 587.95,-160.08 582.91,-164.54 587.91,-164.58 587.91,-164.58 587.91,-164.58 582.91,-164.54 587.88,-169.08 577.91,-164.51 577.91,-164.51"/>
+<text text-anchor="middle" x="1039.04" y="-201.8" font-family="DejaVu Sans" font-size="9.00">consulta datos</text>
 </g>
 <!-- Est_Partida&#45;&gt;Sala -->
-<g id="edge34" class="edge">
+<g id="edge35" class="edge">
 <title>Est_Partida&#45;&gt;Sala</title>
-<path fill="none" stroke="#46596b" stroke-dasharray="5,2" d="M1018.19,-230.98C1028.16,-225.84 1037.78,-218.72 1043.54,-209 1049.32,-199.23 1043,-190.14 1033.44,-182.79"/>
-<polygon fill="#46596b" stroke="#46596b" points="1024.85,-177.05 1035.66,-178.87 1029,-179.83 1033.16,-182.61 1033.16,-182.61 1033.16,-182.61 1029,-179.83 1030.66,-186.35 1024.85,-177.05 1024.85,-177.05"/>
-<text text-anchor="middle" x="1077.04" y="-201.8" font-family="DejaVu Sans" font-size="9.00">registra datos</text>
+<path fill="none" stroke="#46596b" stroke-dasharray="5,2" d="M1115.63,-230.95C1106.45,-221.35 1092.61,-208.06 1078.54,-199 1067.72,-192.04 1055.24,-185.95 1043.41,-180.91"/>
+<polygon fill="#46596b" stroke="#46596b" points="1034.09,-177.11 1045.05,-176.72 1038.72,-179 1043.35,-180.89 1043.35,-180.89 1043.35,-180.89 1038.72,-179 1041.65,-185.06 1034.09,-177.11 1034.09,-177.11"/>
+<text text-anchor="middle" x="1122.04" y="-201.8" font-family="DejaVu Sans" font-size="9.00">registra datos</text>
 </g>
 <!-- PersistenciaCSV -->
-<g id="node26" class="node">
+<g id="node27" class="node">
 <title>PersistenciaCSV</title>
-<polygon fill="#cfe2f3" stroke="transparent" points="1055.54,-232 1055.54,-256 1169.54,-256 1169.54,-232 1055.54,-232"/>
-<text text-anchor="start" x="1061.54" y="-242.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">PersistenciaCSV</text>
-<polygon fill="none" stroke="black" points="1054.54,-231 1054.54,-257 1170.54,-257 1170.54,-231 1054.54,-231"/>
+<polygon fill="#cfe2f3" stroke="transparent" points="1207.54,-232 1207.54,-256 1321.54,-256 1321.54,-232 1207.54,-232"/>
+<text text-anchor="start" x="1213.54" y="-242.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">PersistenciaCSV</text>
+<polygon fill="none" stroke="black" points="1206.54,-231 1206.54,-257 1322.54,-257 1322.54,-231 1206.54,-231"/>
 </g>
 <!-- Partida -->
-<g id="node27" class="node">
+<g id="node28" class="node">
 <title>Partida</title>
-<polygon fill="#cfe2f3" stroke="transparent" points="788.54,-312 788.54,-336 845.54,-336 845.54,-312 788.54,-312"/>
-<text text-anchor="start" x="794.54" y="-322.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">Partida</text>
-<polygon fill="none" stroke="black" points="787.04,-311 787.04,-337 846.04,-337 846.04,-311 787.04,-311"/>
+<polygon fill="#cfe2f3" stroke="transparent" points="855.54,-312 855.54,-336 912.54,-336 912.54,-312 855.54,-312"/>
+<text text-anchor="start" x="861.54" y="-322.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">Partida</text>
+<polygon fill="none" stroke="black" points="854.04,-311 854.04,-337 913.04,-337 913.04,-311 854.04,-311"/>
 </g>
 <!-- Partida&#45;&gt;Heroe -->
 <g id="edge19" class="edge">
 <title>Partida&#45;&gt;Heroe</title>
-<path fill="none" stroke="#46596b" d="M787,-320.46C720.41,-314.1 561.67,-295.19 526.54,-257 509.41,-238.38 508.39,-208.05 510.17,-187.34"/>
-<polygon fill="#46596b" stroke="#46596b" points="511.32,-177.24 514.66,-187.68 510.75,-182.2 510.19,-187.17 510.19,-187.17 510.19,-187.17 510.75,-182.2 505.72,-186.66 511.32,-177.24 511.32,-177.24"/>
+<path fill="none" stroke="#46596b" d="M853.92,-321.9C776.51,-318.36 571.04,-304.59 526.54,-257 509.26,-238.52 508.27,-208.16 510.1,-187.41"/>
+<polygon fill="#46596b" stroke="#46596b" points="511.28,-177.27 514.59,-187.73 510.7,-182.24 510.12,-187.21 510.12,-187.21 510.12,-187.21 510.7,-182.24 505.65,-186.69 511.28,-177.27 511.28,-177.27"/>
 <text text-anchor="middle" x="568.54" y="-241.8" font-family="DejaVu Sans" font-size="9.00">0..1 / heroe actual</text>
 </g>
 <!-- Partida&#45;&gt;GestionHeroes -->
 <g id="edge22" class="edge">
 <title>Partida&#45;&gt;GestionHeroes</title>
-<path fill="none" stroke="#46596b" d="M774.74,-320.36C748.94,-316.73 716.68,-308.32 694.54,-289 685.13,-280.79 680.23,-267.1 677.77,-257.16"/>
-<polygon fill="#46596b" stroke="#46596b" points="774.89,-320.38 781.31,-317.11 786.8,-321.79 780.38,-325.06 774.89,-320.38"/>
-<text text-anchor="middle" x="716.54" y="-281.8" font-family="DejaVu Sans" font-size="9.00">1 / gestor</text>
+<path fill="none" stroke="#46596b" d="M841.67,-320.18C792.79,-316.09 715.77,-306.97 693.54,-289 683.91,-281.22 679.38,-267.45 677.29,-257.38"/>
+<polygon fill="#46596b" stroke="#46596b" points="841.78,-320.18 848.08,-316.67 853.74,-321.13 847.45,-324.64 841.78,-320.18"/>
+<text text-anchor="middle" x="715.54" y="-281.8" font-family="DejaVu Sans" font-size="9.00">1 / gestor</text>
 </g>
 <!-- Partida&#45;&gt;Mazmorra -->
 <g id="edge20" class="edge">
 <title>Partida&#45;&gt;Mazmorra</title>
-<path fill="none" stroke="#46596b" d="M786.94,-315.93C762.99,-308.77 735.27,-296.29 748.54,-279 758.26,-266.34 795.26,-257.36 826.84,-251.83"/>
-<polygon fill="#46596b" stroke="#46596b" points="836.86,-250.15 827.74,-256.24 831.93,-250.97 827,-251.8 827,-251.8 827,-251.8 831.93,-250.97 826.25,-247.36 836.86,-250.15 836.86,-250.15"/>
+<path fill="none" stroke="#46596b" d="M853.91,-319.76C818.19,-315.16 761.35,-305.44 748.54,-289 723.86,-257.33 785.76,-248.18 833.47,-245.69"/>
+<polygon fill="#46596b" stroke="#46596b" points="843.7,-245.25 833.9,-250.18 838.7,-245.46 833.71,-245.68 833.71,-245.68 833.71,-245.68 838.7,-245.46 833.51,-241.19 843.7,-245.25 843.7,-245.25"/>
 <text text-anchor="middle" x="800.54" y="-281.8" font-family="DejaVu Sans" font-size="9.00">0..1 / mazmorra actual</text>
 </g>
 <!-- Partida&#45;&gt;Mazmorra -->
 <g id="edge21" class="edge">
 <title>Partida&#45;&gt;Mazmorra</title>
-<path fill="none" stroke="#46596b" d="M832.68,-310.99C840,-304.97 848.38,-297.22 854.54,-289 859.62,-282.22 863.94,-274.01 867.31,-266.53"/>
-<polygon fill="#46596b" stroke="#46596b" points="871.19,-257.3 871.47,-268.26 869.26,-261.91 867.32,-266.52 867.32,-266.52 867.32,-266.52 869.26,-261.91 863.17,-264.77 871.19,-257.3 871.19,-257.3"/>
-<text text-anchor="middle" x="890.04" y="-281.8" font-family="DejaVu Sans" font-size="9.00">0..* / historial</text>
+<path fill="none" stroke="#46596b" d="M883.09,-310.73C882.87,-304.26 882.64,-296.2 882.54,-289 882.43,-281.98 882.4,-274.33 882.41,-267.41"/>
+<polygon fill="#46596b" stroke="#46596b" points="882.44,-257.33 886.91,-267.34 882.42,-262.33 882.41,-267.33 882.41,-267.33 882.41,-267.33 882.42,-262.33 877.91,-267.31 882.44,-257.33 882.44,-257.33"/>
+<text text-anchor="middle" x="913.04" y="-281.8" font-family="DejaVu Sans" font-size="9.00">0..* / historial</text>
+</g>
+<!-- Partida&#45;&gt;Evento -->
+<g id="edge23" class="edge">
+<title>Partida&#45;&gt;Evento</title>
+<path fill="none" stroke="#46596b" d="M923,-305.14C930.95,-300.53 938.9,-295.12 945.54,-289 955.36,-279.95 963.41,-266.91 968.51,-257.37"/>
+<polygon fill="#46596b" stroke="#46596b" points="922.85,-305.22 919.46,-311.58 912.28,-310.9 915.67,-304.54 922.85,-305.22"/>
+<text text-anchor="middle" x="1014.54" y="-281.8" font-family="DejaVu Sans" font-size="9.00">0..* / acciones de combate</text>
 </g>
 <!-- Partida&#45;&gt;Est_Partida -->
-<g id="edge23" class="edge">
+<g id="edge24" class="edge">
 <title>Partida&#45;&gt;Est_Partida</title>
-<path fill="none" stroke="#46596b" d="M846.2,-317.02C869.04,-311.68 900.93,-302.57 926.54,-289 939.03,-282.38 951.46,-272.76 961.33,-264.21"/>
-<polygon fill="#46596b" stroke="#46596b" points="968.97,-257.36 964.53,-267.39 965.25,-260.7 961.52,-264.04 961.52,-264.04 961.52,-264.04 965.25,-260.7 958.52,-260.69 968.97,-257.36 968.97,-257.36"/>
-<text text-anchor="middle" x="994.54" y="-281.8" font-family="DejaVu Sans" font-size="9.00">1 actual; 0..* anteriores</text>
+<path fill="none" stroke="#46596b" d="M913.1,-323.3C953.37,-322.55 1026.71,-317 1081.54,-289 1092.86,-283.22 1103.19,-273.6 1111.09,-264.83"/>
+<polygon fill="#46596b" stroke="#46596b" points="1117.61,-257.15 1114.57,-267.68 1114.38,-260.96 1111.14,-264.77 1111.14,-264.77 1111.14,-264.77 1114.38,-260.96 1107.71,-261.85 1117.61,-257.15 1117.61,-257.15"/>
+<text text-anchor="middle" x="1149.54" y="-281.8" font-family="DejaVu Sans" font-size="9.00">1 actual; 0..* anteriores</text>
 </g>
 <!-- Partida&#45;&gt;PersistenciaCSV -->
-<g id="edge24" class="edge">
+<g id="edge25" class="edge">
 <title>Partida&#45;&gt;PersistenciaCSV</title>
-<path fill="none" stroke="#46596b" d="M858.64,-323.28C907.56,-322.21 989.83,-316.01 1054.54,-289 1072.27,-281.6 1089.39,-267.48 1100.38,-257.22"/>
-<polygon fill="#46596b" stroke="#46596b" points="858.36,-323.29 852.42,-327.37 846.36,-323.46 852.31,-319.37 858.36,-323.29"/>
-<text text-anchor="middle" x="1098.04" y="-281.8" font-family="DejaVu Sans" font-size="9.00">1 / archivos</text>
+<path fill="none" stroke="#46596b" d="M925.4,-321.56C1001.45,-318.46 1159.09,-309.7 1209.54,-289 1226.73,-281.95 1242.9,-267.76 1253.19,-257.39"/>
+<polygon fill="#46596b" stroke="#46596b" points="925.05,-321.57 919.21,-325.8 913.06,-322.04 918.9,-317.81 925.05,-321.57"/>
+<text text-anchor="middle" x="1252.04" y="-281.8" font-family="DejaVu Sans" font-size="9.00">1 / archivos</text>
 </g>
 </g>
 </svg>

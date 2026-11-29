@@ -39,7 +39,7 @@ class PersistenciaTest(unittest.TestCase):
         nombres = {p.name for p in Path(self.carpeta).glob('*.csv')}
         self.assertEqual(nombres, {'heroes.csv','items.csv','mazmorras.csv','salas.csv',
                                   'rutas.csv','partidas.csv','eventos.csv','clases.csv','control.csv',
-                                  'consumos.csv'})
+                                  'consumos.csv','combates.csv'})
         for nombre in nombres:
             self.assertNotIn('Unnamed: 0', pd.read_csv(Path(self.carpeta)/nombre).columns)
         otra = Partida(self.carpeta)

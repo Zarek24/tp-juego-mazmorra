@@ -26,6 +26,7 @@ Gato [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><T
 Payaso [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD ALIGN="LEFT" BGCOLOR="#cfe2f3"><B>Payaso<BR ALIGN="LEFT"/></B></TD></TR></TABLE>>];
 Zombies [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD ALIGN="LEFT" BGCOLOR="#cfe2f3"><B>Zombies<BR ALIGN="LEFT"/></B></TD></TR></TABLE>>];
 Leviatan [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD ALIGN="LEFT" BGCOLOR="#cfe2f3"><B>Leviatan<BR ALIGN="LEFT"/></B></TD></TR></TABLE>>];
+Evento [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD ALIGN="LEFT" BGCOLOR="#cfe2f3"><B>Evento<BR ALIGN="LEFT"/></B></TD></TR></TABLE>>];
 Est_Partida [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD ALIGN="LEFT" BGCOLOR="#cfe2f3"><B>Est_Partida<BR ALIGN="LEFT"/></B></TD></TR></TABLE>>];
 PersistenciaCSV [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD ALIGN="LEFT" BGCOLOR="#cfe2f3"><B>PersistenciaCSV<BR ALIGN="LEFT"/></B></TD></TR></TABLE>>];
 Partida [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6"><TR><TD ALIGN="LEFT" BGCOLOR="#cfe2f3"><B>Partida<BR ALIGN="LEFT"/></B></TD></TR></TABLE>>];
@@ -51,6 +52,7 @@ Partida -> Heroe [arrowhead=vee, label="0..1 / heroe actual"];
 Partida -> Mazmorra [arrowhead=vee, label="0..1 / mazmorra actual"];
 Partida -> Mazmorra [arrowhead=vee, label="0..* / historial"];
 Partida -> GestionHeroes [dir=both, arrowtail=diamond, arrowhead=none, label="1 / gestor"];
+Partida -> Evento [dir=both, arrowtail=diamond, arrowhead=none, label="0..* / acciones de combate"];
 Partida -> Est_Partida [arrowhead=vee, label="1 actual; 0..* anteriores"];
 Partida -> PersistenciaCSV [dir=both, arrowtail=diamond, arrowhead=none, label="1 / archivos"];
 GestionHeroes -> Heroe [dir=both, arrowtail=odiamond, arrowhead=none, label="0..* / heroes"];

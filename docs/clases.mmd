@@ -140,31 +140,31 @@ class Sala {
   +visitada
   +__init__(num, tipo, dif)
   +ver_sala()
-  +aplicar_efecto(heroe)*
+  +aplicar_efecto(heroe, eventos)*
 }
 class SalaDescanso {
   +__init__(num, dif)
-  +aplicar_efecto(heroe)
+  +aplicar_efecto(heroe, eventos)
 }
 class SalaTrampa {
   +__init__(num, dif)
-  +aplicar_efecto(heroe)
+  +aplicar_efecto(heroe, eventos)
 }
 class SalaTesoro {
   +__init__(num, dif)
-  +aplicar_efecto(heroe)
+  +aplicar_efecto(heroe, eventos)
 }
 class SalaMonstruo {
   +__init__(num, dif)
-  +aplicar_efecto(heroe)
+  +aplicar_efecto(heroe, eventos)
 }
 class SalaSalida {
   +__init__(num, dif)
-  +aplicar_efecto(heroe)
+  +aplicar_efecto(heroe, eventos)
 }
 class SalaPendiente {
   +__init__(num, dif)
-  +aplicar_efecto(heroe)
+  +aplicar_efecto(heroe, eventos)
 }
 class Mazmorra {
   -__num_salas
@@ -183,7 +183,7 @@ class Mazmorra {
   +reiniciar()
   +prox_sala()
   +elegir_camino()
-  +expl_sala(heroe)
+  +expl_sala(heroe, eventos)
   +datos_csv(ident)
   +restaurar(fila, salas, rutas)
 }
@@ -223,6 +223,24 @@ class Leviatan {
   +__init__(nivel)
   +habilidad_especial(heroe)
 }
+class Evento {
+  -__sala
+  -__turno
+  -__actor
+  -__accion
+  -__vida_heroe
+  -__vida_monstruo
+  -__danio
+  -__curacion
+  -__mana
+  -__resultado
+  -__detalle
+  +sala
+  +turno
+  +__init__(sala, turno, actor, accion, vida_heroe, vida_monstruo, danio, curacion, mana, resultado, detalle)
+  +a_fila()
+  +mostrar()
+}
 class Est_Partida {
   -__max_dano_s
   -__sala_max_dano
@@ -261,6 +279,7 @@ class Partida {
   -__mazmorra
   -__dificultad
   -__estadisticas
+  -__eventos
   -__gestor
   -__exploraciones
   -__raiz_saves
@@ -273,6 +292,7 @@ class Partida {
   +estadisticas
   +gestor
   +exploraciones
+  +eventos
   +carpeta_guardado
   +__init__(carpeta, raiz)
   +nuevo_guardado()
@@ -290,6 +310,7 @@ class Partida {
   +ver_reportes()
   +ver_graficos()
   +graficar(opcion, numero)
+  +ver_eventos()
   +ver_historial()
   +crear_personaje()
   +crear_mazmorra(dificultad)
@@ -320,6 +341,7 @@ Partida --> Heroe : 0..1 / heroe actual
 Partida --> Mazmorra : 0..1 / mazmorra actual
 Partida --> Mazmorra : 0..* / historial
 Partida "1" *-- "1" GestionHeroes : gestor
+Partida "1" *-- "0..*" Evento : acciones de combate
 Partida --> Est_Partida : 1 actual, 0..* anteriores
 Partida "1" *-- "1" PersistenciaCSV : archivos
 GestionHeroes "1" o-- "0..*" Heroe : heroes

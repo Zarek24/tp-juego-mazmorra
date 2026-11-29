@@ -632,7 +632,7 @@ class Sala(ABC):
             print("Visitada: No")
 
     @abstractmethod
-    def aplicar_efecto(self, heroe):
+    def aplicar_efecto(self, heroe, eventos=None):
         pass
 
 
@@ -640,7 +640,7 @@ class SalaDescanso(Sala):
     def __init__(self, num, dif):
         super().__init__(num, "descanso", dif)
 
-    def aplicar_efecto(self, heroe):
+    def aplicar_efecto(self, heroe, eventos=None):
         print("\nSala de descanso. El lugar resulta ser seguro y decides descansar.")
 
         vida_rec = random.randint(10, 20)
@@ -659,7 +659,7 @@ class SalaTrampa(Sala):
     def __init__(self, num, dif):
         super().__init__(num, "trampa", dif)
 
-    def aplicar_efecto(self, heroe):
+    def aplicar_efecto(self, heroe, eventos=None):
         print("\nCaiste en una trampa.")
 
         danio = random.randint(5, 10) * self.dif
@@ -679,7 +679,7 @@ class SalaTesoro(Sala):
     def __init__(self, num, dif):
         super().__init__(num, "tesoro", dif)
 
-    def aplicar_efecto(self, heroe):
+    def aplicar_efecto(self, heroe, eventos=None):
         print("\nEncontraste un tesoro.")
 
         oro_gan = random.randint(10, 30) * self.dif
@@ -700,19 +700,19 @@ class SalaMonstruo(Sala):
     def __init__(self, num, dif):
         super().__init__(num, "monstruo", dif)
 
-    def aplicar_efecto(self, heroe):
+    def aplicar_efecto(self, heroe, eventos=None):
         print("\nAparece un monstruo de las sombras.")
         print(f"\nDificultad del enemigo: {self.dif}")
 
         monstruo = generarMonstruo(self.dif)
-        return iniciarcombate(heroe, monstruo)
+        return iniciarcombate(heroe, monstruo, eventos, self.num)
 
 
 class SalaSalida(Sala):
     def __init__(self, num, dif=0):
         super().__init__(num, "salida", dif)
 
-    def aplicar_efecto(self, heroe):
+    def aplicar_efecto(self, heroe, eventos=None):
         print("\nDespues de un largo recorrido, observas una enorme puerta iluminada.")
         print("Mazmorra completada.")
         return "salida", "", 0
@@ -722,7 +722,7 @@ class SalaPendiente(Sala):
     def __init__(self, num, dif):
         super().__init__(num, "pendiente", dif)
 
-    def aplicar_efecto(self, heroe):
+    def aplicar_efecto(self, heroe, eventos=None):
         raise ValueError("Primero elige un camino para descubrir la sala.")
 
 
@@ -857,7 +857,7 @@ class Mazmorra:
                 print("Opcion invalida. Ingrese 1 o 2.")
 
 
-    def expl_sala(self, heroe):
+    def expl_sala(self, heroe, eventos=None):
         if heroe.vida == 0:
             print("El heroe ha sido derrotado y no puede explorar.")
             return "fin", "", 0
@@ -872,7 +872,7 @@ class Mazmorra:
             self.__salas[self.pos_actual - 1] = sala
             print("\nHas elegido continuar por ese camino.")
         sala.visitada = True
-        resultado = sala.aplicar_efecto(heroe)
+        resultado = sala.aplicar_efecto(heroe, eventos)
         if resultado[0] == "salida":
             self.completada = True
         return resultado
@@ -1037,9 +1037,75 @@ def generarMonstruo(nivel_mazmorra):
     return Leviatan(nivel_mazmorra)
 
 
-def iniciarcombate(heroe, monstruo):
+class Evento:
+    def __init__(self, sala, turno, actor, accion, vida_heroe, vida_monstruo,
+                 danio=0, curacion=0, mana=0, resultado="en_curso", detalle=""):
+        if type(sala) != int or sala < 1 or type(turno) != int or turno < 1:
+            raise ValueError("Sala o turno de evento invalido.")
+        for valor in (vida_heroe, vida_monstruo, danio, curacion, mana):
+            if type(valor) != int or valor < 0:
+                raise ValueError("Estadistica de evento invalida.")
+        if actor not in ("heroe", "monstruo", "sistema"):
+            raise ValueError("Actor de evento invalido.")
+        acciones = {"sistema": ("inicio", "recompensa"),
+                    "heroe": ("ataque", "habilidad", "consumible", "huida", "invalida"),
+                    "monstruo": ("ataque", "habilidad")}
+        if accion not in acciones[actor]:
+            raise ValueError("Accion de evento invalida.")
+        if resultado not in ("en_curso", "victoria", "derrota", "huida", "fallo", "cancelado", "sin_efecto"):
+            raise ValueError("Resultado de evento invalido.")
+        if ((resultado == "derrota" and vida_heroe != 0)
+                or (resultado == "victoria" and vida_monstruo != 0)):
+            raise ValueError("El resultado no coincide con la vida restante.")
+        if not isinstance(detalle, str):
+            raise ValueError("Detalle de evento invalido.")
+        self.__sala = sala
+        self.__turno = turno
+        self.__actor = actor
+        self.__accion = accion
+        self.__vida_heroe = vida_heroe
+        self.__vida_monstruo = vida_monstruo
+        self.__danio = danio
+        self.__curacion = curacion
+        self.__mana = mana
+        self.__resultado = resultado
+        self.__detalle = detalle
+
+    @property
+    def sala(self):
+        return self.__sala
+
+    @property
+    def turno(self):
+        return self.__turno
+
+    def a_fila(self):
+        return {"sala": self.__sala, "turno": self.__turno, "actor": self.__actor,
+                "accion": self.__accion, "vida_heroe": self.__vida_heroe,
+                "vida_monstruo": self.__vida_monstruo, "danio": self.__danio,
+                "curacion": self.__curacion, "mana": self.__mana,
+                "resultado": self.__resultado, "detalle": self.__detalle}
+
+    def mostrar(self):
+        print(f"Sala {self.__sala} | Turno {self.__turno} | {self.__actor}: {self.__accion} | "
+              f"Danio: {self.__danio} | Curacion: {self.__curacion} | "
+              f"HP heroe/enemigo: {self.__vida_heroe}/{self.__vida_monstruo} | "
+              f"MP: {self.__mana} | {self.__resultado} | {self.__detalle}")
+
+
+def registrar_evento(eventos, sala, turno, actor, accion, heroe, monstruo,
+                     danio=0, curacion=0, resultado="en_curso", detalle=""):
+    if eventos is not None:
+        eventos.append(Evento(sala, turno, actor, accion, heroe.vida, monstruo.vida,
+                              danio, curacion, heroe.a_fila(0)["mana"], resultado, detalle))
+
+
+def iniciarcombate(heroe, monstruo, eventos=None, sala=0):
     print(f"COMBATE INICIADO! {heroe.nombre} VS {monstruo.nombre} ({monstruo.vida} HP)")
     dano_rec = 0
+    turno = 1
+    registrar_evento(eventos, sala, turno, "sistema", "inicio", heroe, monstruo,
+                     detalle=heroe.nombre + " vs " + monstruo.nombre)
 
     while (heroe.vida > 0 and monstruo.vida > 0):
         print(f"\n--- Tu turno ({heroe.vida}/{heroe.vida_max} HP) ---")
@@ -1052,24 +1118,50 @@ def iniciarcombate(heroe, monstruo):
             if numero != "2":
                 print(f"{numero}. {nombre}")
         opcion = input("Elige una accion: ").strip()
+        vida_antes, enemigo_antes = heroe.vida, monstruo.vida
+        inventario = list(heroe.inventario)
+        accion_reg = "invalida"
+        resultado_reg = "en_curso"
+        detalle = "Opcion " + opcion
 
         if opcion == "1":
+            accion_reg, detalle = "ataque", "Atacar"
             heroe.atacar(monstruo)
         elif opcion in especiales:
             nombre, accion = especiales[opcion]
-            accion(monstruo)
+            accion_reg, detalle = "habilidad", nombre
+            efecto = accion(monstruo)
+            if not efecto:
+                resultado_reg = "sin_efecto"
         elif opcion == "3":
+            accion_reg = "consumible"
             if not usar_consumible(heroe):
+                registrar_evento(eventos, sala, turno, "heroe", accion_reg, heroe, monstruo,
+                                 resultado="cancelado", detalle="No se consumio ningun objeto")
                 continue
+            usados = [item for item in inventario if item not in heroe.inventario]
+            detalle = usados[0].nombre
         elif opcion == "4":
+            accion_reg, detalle = "huida", "Intentar huir"
             if random.randint(1, 100) <= 20:
                 print("Lograste huir del combate exitosamente.")
+                registrar_evento(eventos, sala, turno, "heroe", accion_reg, heroe, monstruo,
+                                 resultado="huida", detalle=detalle)
                 return "huida", monstruo.nombre, dano_rec
+            resultado_reg = "fallo"
             print("NO LOGRASTE HUIR DEL COMBATE!!")
         else:
             print("Dato incorrecto. Pierdes turno")
 
         if monstruo.vida <= 0:
+            resultado_reg = "victoria"
+        registrar_evento(eventos, sala, turno, "heroe", accion_reg, heroe, monstruo,
+                         max(0, enemigo_antes - monstruo.vida), max(0, heroe.vida - vida_antes),
+                         resultado_reg, detalle)
+
+        if monstruo.vida <= 0:
+            vida_antes = heroe.vida
+            recompensa = f"Oro: {monstruo.oro}; EXP: {monstruo.exp}"
             print(f"\nHas derrotado a {monstruo.nombre}!")
             heroe.oro += int(monstruo.oro)
             heroe.ganar_exp(int(monstruo.exp))
@@ -1079,12 +1171,18 @@ def iniciarcombate(heroe, monstruo):
                 botin = PocionVida()
                 heroe.inventario.append(botin)
                 print(f"[BOTIN] {monstruo.nombre} dejo caer una '{botin.nombre}'!")
+                recompensa += "; Botin: " + botin.nombre
+            registrar_evento(eventos, sala, turno, "sistema", "recompensa", heroe, monstruo,
+                             curacion=max(0, heroe.vida - vida_antes), resultado="victoria",
+                             detalle=recompensa)
             return "victoria", monstruo.nombre, dano_rec
 
         print(f"\n--- Turno del monstruo {monstruo.nombre} ---")
 
         vida_anterior = heroe.vida
+        accion_reg = "ataque"
         if random.randint(1, 100) <= 15:
+            accion_reg = "habilidad"
             monstruo.habilidad_especial(heroe)
         else:
             danio_monstruo = max(1, monstruo.ataque - heroe.defensa)
@@ -1092,12 +1190,17 @@ def iniciarcombate(heroe, monstruo):
             print(f"{monstruo.nombre} te ha atacado y te infligio {vida_anterior - heroe.vida} de danio.")
 
         dano_rec += vida_anterior - heroe.vida
+        registrar_evento(eventos, sala, turno, "monstruo", accion_reg, heroe, monstruo,
+                         danio=vida_anterior - heroe.vida,
+                         resultado="derrota" if heroe.vida == 0 else "en_curso",
+                         detalle=monstruo.nombre)
         print(f"Tu HP actual: {heroe.vida}")
         print(f"Tu defensa: {heroe.defensa}")
 
         if heroe.vida <= 0:
             print(f"\n{heroe.nombre} ha caido en combate por {monstruo.nombre}... DERROTA!")
             return "derrota", monstruo.nombre, dano_rec
+        turno += 1
 
 
 class Est_Partida():
@@ -1243,6 +1346,8 @@ class PersistenciaCSV:
                          "max_tesoro", "monst_dificil", "max_dano_m"],
             "eventos": ["id_partida", "sala", "tipo", "resultado", "vida_final",
                         "oro_ganado", "danio", "monstruo"],
+            "combates": ["id_partida", "orden", "sala", "turno", "actor", "accion",
+                         "vida_heroe", "vida_monstruo", "danio", "curacion", "mana", "resultado", "detalle"],
             "clases": ["clase", "jug", "vic"],
             "control": ["id_heroe", "id_mazmorra", "dificultad", "en_curso",
                         "oro_inicial", "usos_iniciales"]
@@ -1287,7 +1392,7 @@ class PersistenciaCSV:
         datos = {"control": control}
         for nombre in self.__columnas:
             if nombre != "control":
-                if nombre == "consumos" and not os.path.isfile(self.carpeta + "/consumos.csv"):
+                if nombre in ("consumos", "combates") and not os.path.isfile(self.carpeta + "/" + nombre + ".csv"):
                     datos[nombre] = []
                 else:
                     datos[nombre] = self.leer(nombre)
@@ -1299,6 +1404,7 @@ class Partida:
         self.__mazmorra = None
         self.__dificultad = ""
         self.__estadisticas = Est_Partida()
+        self.__eventos = []
         self.__gestor = GestionHeroes()
         self.__exploraciones = []
         self.__raiz_saves = raiz
@@ -1326,6 +1432,10 @@ class Partida:
     @property
     def exploraciones(self):
         return self.__exploraciones
+
+    @property
+    def eventos(self):
+        return tuple(self.__eventos)
 
     @property
     def carpeta_guardado(self):
@@ -1435,14 +1545,14 @@ class Partida:
                 "clase": self.heroe.rol if self.heroe is not None else "",
                 "resultado": resultado,
                 "nivel": self.heroe.nivel if self.heroe is not None else 0,
-                "estadisticas": self.estadisticas, "mazmorra": self.mazmorra}
+                "estadisticas": self.estadisticas, "mazmorra": self.mazmorra, "eventos": self.__eventos}
 
     def guardar(self):
         if self.__en_curso:
             self.estadisticas.oro_total = max(0, self.heroe.oro - self.__oro_inicial)
             self.estadisticas.items_uso = self.heroe.items_usados - self.__usos_iniciales
         datos = {"heroes": [], "items": [], "mazmorras": [], "salas": [],
-                 "rutas": [], "partidas": [], "eventos": [], "clases": [], "consumos": []}
+                 "rutas": [], "partidas": [], "eventos": [], "clases": [], "consumos": [], "combates": []}
         id_heroe = 0
         for ident, heroe in enumerate(self.gestor.heroes, 1):
             datos["heroes"].append(heroe.a_fila(ident))
@@ -1478,6 +1588,10 @@ class Partida:
                 registro = {"id_partida": ident}
                 registro.update(evento)
                 datos["eventos"].append(registro)
+            for orden, evento in enumerate(reporte.get("eventos", []), 1):
+                registro = {"id_partida": ident, "orden": orden}
+                registro.update(evento.a_fila())
+                datos["combates"].append(registro)
         for clase in vic_clase:
             datos["clases"].append({"clase": clase, "jug": vic_clase[clase]["jug"],
                                     "vic": vic_clase[clase]["vic"]})
@@ -1571,6 +1685,7 @@ class Partida:
         estadisticas = None
         exploraciones = []
         ids_partidas = []
+        eventos_actuales = []
         for fila in datos["partidas"]:
             ident = int(fila["id_partida"])
             if ident < 0 or ident in ids_partidas:
@@ -1581,20 +1696,42 @@ class Partida:
             reporte.restaurar(fila, eventos)
             id_mazmorra = int(fila["id_mazmorra"])
             mazmorra = mazmorras[id_mazmorra] if id_mazmorra else None
+            acciones = []
+            anterior = (0, 0)
+            registros = [f for f in datos.get("combates", []) if int(f["id_partida"]) == ident]
+            salas_combate = [e["sala"] for e in reporte.historial if e["tipo"] == "monstruo"]
+            for orden, dato in enumerate(registros, 1):
+                if int(dato["orden"]) != orden:
+                    raise ValueError("Orden de eventos de combate invalido.")
+                evento = Evento(int(dato["sala"]), int(dato["turno"]), dato["actor"],
+                                dato["accion"], int(dato["vida_heroe"]), int(dato["vida_monstruo"]),
+                                int(dato["danio"]), int(dato["curacion"]), int(dato["mana"]),
+                                dato["resultado"], dato["detalle"])
+                if (mazmorra is None or evento.sala > mazmorra.pos_actual
+                        or mazmorra.salas[evento.sala - 1].tipo != "monstruo"
+                        or evento.sala not in salas_combate
+                        or (evento.sala, evento.turno) < anterior):
+                    raise ValueError("Referencia o secuencia de combate invalida.")
+                anterior = evento.sala, evento.turno
+                acciones.append(evento)
             if ident == 0:
                 estadisticas = reporte
+                eventos_actuales = acciones
             else:
                 if (fila["resultado"] not in ("salida", "derrota", "retirado") or mazmorra is None
                         or fila["clase"] not in tipos or int(fila["nivel"]) < 1):
                     raise ValueError("Resultado de exploracion invalido.")
                 exploraciones.append({"heroe": fila["heroe"], "clase": fila["clase"],
                                        "resultado": fila["resultado"], "nivel": int(fila["nivel"]),
-                                       "estadisticas": reporte, "mazmorra": mazmorra})
+                                       "estadisticas": reporte, "mazmorra": mazmorra, "eventos": acciones})
         if estadisticas is None:
             raise ValueError("Falta el reporte de la partida actual.")
         for fila in datos["eventos"]:
             if int(fila["id_partida"]) not in ids_partidas:
                 raise ValueError("Historial de partida incompleto.")
+        for fila in datos.get("combates", []):
+            if int(fila["id_partida"]) not in ids_partidas:
+                raise ValueError("Detalle de combate de partida inexistente.")
         clases = {}
         for fila in datos["clases"]:
             clase = fila["clase"]
@@ -1620,6 +1757,7 @@ class Partida:
         self.__mazmorra = mazmorra
         self.__dificultad = fila["dificultad"]
         self.__estadisticas = estadisticas
+        self.__eventos = eventos_actuales
         self.__exploraciones = exploraciones
         self.__en_curso = bool(en_curso)
         self.__oro_inicial = oro_inicial
@@ -1639,7 +1777,7 @@ class Partida:
                 'Jugar', 'Reportes de heroes (Historial)', 'Salir', 'Historial de exploraciones',
                 'Guardar partida con nombre', 'Continuar partida', 'Elegir partida guardada',
                 'Reportes estadisticos (Pandas)', 'Graficos (Matplotlib)',
-                'Ranking de heroes'
+                'Ranking de heroes', 'Historial de combates por turno'
             ])
 
             if opcion == "1":
@@ -1675,6 +1813,8 @@ class Partida:
                 self.ver_graficos()
             elif opcion == "10":
                 self.gestor.ver_ranking()
+            elif opcion == "11":
+                self.ver_eventos()
             elif opcion == "3":
                 if not self.gestor.heroes and not self.exploraciones and self.mazmorra is None:
                     print("\nSaliendo del juego...")
@@ -1731,6 +1871,7 @@ class Partida:
                     self.__heroe = None
                     self.__mazmorra = None
                     self.__estadisticas = Est_Partida()
+                    self.__eventos = []
                     break
             elif sub_opc == "6":
                 break
@@ -1884,6 +2025,26 @@ class Partida:
         finally:
             plt.close(figura)
 
+    def ver_eventos(self):
+        print("\n--- HISTORIAL DE COMBATES POR TURNO ---")
+        reportes = list(self.exploraciones)
+        if self.__en_curso:
+            reportes.append(self.reporte_actual("en curso"))
+        if not reportes:
+            print("No hay exploraciones con historial de combate.")
+        for numero, reporte in enumerate(reportes, 1):
+            print(f"\nExploracion {numero}: {reporte['heroe']} | {reporte['resultado']}")
+            acciones = reporte.get("eventos", [])
+            if not acciones:
+                print("Sin detalle por turno: no hubo combates o el guardado es anterior.")
+            detalladas = [evento.sala for evento in acciones]
+            faltantes = [e["sala"] for e in reporte["estadisticas"].historial
+                         if e["tipo"] == "monstruo" and e["sala"] not in detalladas]
+            if acciones and faltantes:
+                print("Salas con resumen, sin turnos anteriores: " + str(faltantes))
+            for evento in acciones:
+                evento.mostrar()
+
     def ver_historial(self):
         if not self.exploraciones:
             print("No hay exploraciones registradas.")
@@ -1919,6 +2080,7 @@ class Partida:
 
         self.__en_curso = False
         self.__estadisticas = Est_Partida()
+        self.__eventos = []
         self.gestor.agregar_heroe(self.heroe)
 
         print(f"\nHeroe '{self.heroe.nombre}' creado con exito como {self.heroe.rol}!")
@@ -1939,6 +2101,8 @@ class Partida:
 
         self.__mazmorra = Mazmorra(num_salas)
         self.__en_curso = False
+        self.__estadisticas = Est_Partida()
+        self.__eventos = []
         print(f"Mazmorra generada con {num_salas} salas.")
 
     def tienda(self):
@@ -2011,6 +2175,7 @@ class Partida:
 
         if not self.__en_curso:
             self.__estadisticas = Est_Partida()
+            self.__eventos = []
             self.__oro_inicial = self.heroe.oro
             self.__usos_iniciales = self.heroe.items_usados
             self.__en_curso = True
@@ -2029,7 +2194,7 @@ class Partida:
                 vida_antes = self.heroe.vida
                 oro_antes = self.heroe.oro
 
-                res, nom_m, dano_m = self.mazmorra.expl_sala(self.heroe)
+                res, nom_m, dano_m = self.mazmorra.expl_sala(self.heroe, self.__eventos)
                 if res == "fin":
                     break
                 self.estadisticas.salas_exp += 1

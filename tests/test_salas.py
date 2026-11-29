@@ -85,7 +85,7 @@ class SalasTest(unittest.TestCase):
             with patch('main.iniciarcombate', return_value=('huida', 'El Gato', 8)) as combate:
                 resultado = SalaMonstruo(4, 2).aplicar_efecto(h)
         generar.assert_called_once_with(2)
-        combate.assert_called_once_with(h, enemigo)
+        combate.assert_called_once_with(h, enemigo, None, 4)
         self.assertEqual(resultado, ('huida', 'El Gato', 8))
 
     def test_elegir_camino_reemplaza_el_objeto_pendiente(self):
