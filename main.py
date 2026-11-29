@@ -1,6 +1,7 @@
 import random
 import os
 import pandas as pd
+import matplotlib.pyplot as plt
 from abc import ABC, abstractmethod
 
 vic_clase = {
@@ -1569,7 +1570,7 @@ class Partida:
             opcion = pedir_opcion([
                 'Jugar', 'Reportes de heroes (Historial)', 'Salir', 'Historial de exploraciones',
                 'Guardar partida con nombre', 'Continuar partida', 'Elegir partida guardada',
-                'Reportes estadisticos (Pandas)'
+                'Reportes estadisticos (Pandas)', 'Graficos (Matplotlib)'
             ])
 
             if opcion == "1":
@@ -1601,6 +1602,8 @@ class Partida:
                 self.elegir_carga()
             elif opcion == "8":
                 self.ver_reportes()
+            elif opcion == "9":
+                self.ver_graficos()
             elif opcion == "3":
                 if not self.gestor.heroes and not self.exploraciones and self.mazmorra is None:
                     print("\nSaliendo del juego...")
@@ -1719,6 +1722,96 @@ class Partida:
         for titulo, tabla in self.tablas_reportes().items():
             print("\n" + titulo)
             print("Sin datos todavia." if tabla.empty else tabla.to_string(index=False, float_format="%.2f"))
+
+    def ver_graficos(self):
+        while True:
+            print("\n--- GRAFICOS DEL GUARDADO ACTUAL ---")
+            opcion = pedir_opcion([
+                'Victorias de mazmorra por clase', 'Tipos de sala visitados',
+                'Vida por sala de una exploracion', 'Top 5 monstruos por danio recibido',
+                'Distribucion del oro neto ganado', 'Volver'
+            ])
+            if opcion == "6":
+                return
+            self.graficar(opcion)
+
+    def graficar(self, opcion, numero=None):
+        if opcion not in ("1", "2", "3", "4", "5"):
+            print("Opcion invalida.")
+            return None
+        if not self.exploraciones:
+            print("No hay exploraciones finalizadas. Juega o carga un guardado con historial.")
+            return None
+        reportes = self.tablas_reportes()
+        if opcion == "3":
+            if numero is None:
+                print("Elige una exploracion para ver su vida al terminar cada sala:")
+                opciones = [f"{r['heroe']} ({r['clase']}) - {r['resultado']}"
+                            for r in self.exploraciones] + ['Cancelar']
+                respuesta = pedir_opcion(opciones)
+                if respuesta == str(len(opciones)):
+                    return None
+                if not respuesta.isdigit():
+                    print("Opcion invalida.")
+                    return None
+                numero = int(respuesta)
+            if not 1 <= numero <= len(self.exploraciones):
+                print("Opcion invalida.")
+                return None
+            eventos = self.exploraciones[numero - 1]["estadisticas"].historial
+        else:
+            eventos = [evento for r in self.exploraciones for evento in r["estadisticas"].historial]
+        salas = pd.DataFrame(eventos, columns=["sala", "tipo", "vida_final"])
+        monstruos = reportes["Danio recibido promedio por encuentro con monstruo"].head(5)
+        if (opcion in ("2", "3") and salas.empty) or (opcion == "4" and monstruos.empty):
+            print("No hay datos para este grafico todavia.")
+            return None
+        figura, eje = plt.subplots(figsize=(8, 5))
+        try:
+            if opcion == "1":
+                tabla = reportes["Victorias de mazmorra por clase"]
+                eje.bar(tabla["clase"], tabla["victorias"], color="steelblue")
+                eje.set(title="Victorias de mazmorra por clase", xlabel="Clase", ylabel="Victorias")
+                maximo = int(tabla["victorias"].max())
+                eje.set_yticks(range(0, maximo + 1, max(1, maximo // 10)))
+                nombre = "victorias_clase"
+            elif opcion == "2":
+                tipos = salas["tipo"].value_counts()
+                eje.pie(tipos, labels=tipos.index, autopct="%1.1f%%")
+                eje.set_title("Tipos de sala visitados")
+                nombre = "tipos_sala"
+            elif opcion == "3":
+                eje.plot(salas["sala"], salas["vida_final"], marker="o", color="seagreen")
+                eje.set(title=f"Vida por sala - Exploracion {numero}",
+                        xlabel="Sala visitada", ylabel="Vida al terminar la sala (HP)")
+                eje.set_xticks(salas["sala"])
+                eje.set_ylim(bottom=0)
+                nombre = "vida_exploracion_" + str(numero)
+            elif opcion == "4":
+                eje.bar(monstruos["monstruo"], monstruos["danio_promedio"], color="indianred")
+                eje.set(title="Top 5 monstruos por danio recibido promedio",
+                        xlabel="Monstruo", ylabel="Danio recibido (HP por encuentro)")
+                nombre = "monstruos_dificiles"
+            else:
+                oro = reportes["Oro neto ganado por exploracion"]["oro"]
+                eje.hist(oro, bins=min(10, len(oro)), edgecolor="black", color="goldenrod")
+                eje.set(title="Distribucion del oro neto ganado",
+                        xlabel="Monedas netas ganadas por exploracion", ylabel="Exploraciones")
+                eje.set_yticks(range(0, len(oro) + 1, max(1, len(oro) // 10)))
+                nombre = "oro_exploraciones"
+            figura.tight_layout()
+            carpeta = self.carpeta_guardado + "/graficos"
+            os.makedirs(carpeta, exist_ok=True)
+            ruta = carpeta + "/" + nombre + ".png"
+            figura.savefig(ruta, dpi=150)
+            print("Grafico guardado en " + ruta)
+            plt.show()
+            return ruta
+        except OSError:
+            print("No se pudo guardar el grafico. Revisa la carpeta y sus permisos.")
+            return None
+        finally:
+            plt.close(figura)
 
     def ver_historial(self):
         if not self.exploraciones:

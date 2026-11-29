@@ -201,8 +201,8 @@ diez archivos antes de modificarlos manualmente.
 - Semana 12, p. 31–32: DataFrame desde listas y diccionarios.
 - Semana 12, p. 35–37: `read_csv`, `to_csv`, `index=False`.
 - Semana 13, p. 9: acceso mediante `.loc`.
-- Semana 13: gráficos con `plot`, `bar`, `hist` y `pie`, previstos para el
-  siguiente bloque; todavía no se importan NumPy o Matplotlib al ejecutable.
+- Semana 13: gráficos con `plot`, `bar`, `hist` y `pie`, usados en la opción 9.
+  Matplotlib se agrega como dependencia; no se requiere importar NumPy directamente.
 - Casos complejos: integración de clases, atributos privados, propiedades y
   bibliotecas de datos. Es un conjunto de casos, no un PDF identificado como
   semana 14.
@@ -296,4 +296,31 @@ Consultar no guarda ni modifica los datos. Se pueden consultar después de carga
 que los demás CSV. Si falta en un guardado anterior, se puede cargar: los usos
 antiguos figuran como «Sin detalle (guardado anterior)». Los consumos nuevos sí
 conservan su nombre. Una fila corrupta o un héroe inexistente invalida la carga.
-Los gráficos y el ranking quedan para el siguiente avance.
+El ranking queda para el siguiente avance.
+
+## Gráficos con Matplotlib
+
+Actualizar las dependencias con `python -m pip install -r requirements.txt`.
+La opción **9. Gráficos** del menú principal permite elegir:
+
+1. Barras: victorias de mazmorra por clase.
+2. Pastel: distribución de tipos de sala visitados.
+3. Líneas: vida al terminar cada sala de la exploración que elijas.
+4. Barras: hasta cinco monstruos con mayor daño recibido promedio por encuentro.
+5. Histograma: oro neto ganado por exploración.
+6. Volver al menú principal.
+
+Se usan solo exploraciones finalizadas del guardado actual, con las mismas
+reglas de los reportes. El pastel cuenta visitas registradas; no incluye salas
+sin visitar. La línea empieza tras la primera sala registrada: no inventa una
+vida inicial. Permite comparar las salas dentro de una exploración y conserva
+los valores cero de una muerte. Solo hay cuatro tipos de monstruo actualmente,
+por lo que el top puede contener menos de cinco barras.
+
+Cada gráfico se guarda automáticamente como PNG en
+`saves/<nombre_del_guardado>/graficos/` y se abre con Matplotlib. Cierra la
+ventana para volver al menú de gráficos. En entornos sin interfaz gráfica,
+el PNG sigue disponible en esa carpeta. Repetir un gráfico actualiza su imagen;
+las líneas usan nombres como `vida_exploracion_1.png` para conservar la selección.
+No modifica los CSV ni requiere volver a guardar la partida. Si no hay datos
+suficientes, muestra un mensaje. Las imágenes se pueden incorporar al informe.
