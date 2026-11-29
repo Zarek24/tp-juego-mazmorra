@@ -66,3 +66,15 @@ class MonstruosTest(unittest.TestCase):
         self.assertEqual(resultado[0], 'victoria')
         self.assertEqual(heroe.oro, oro+enemigo.oro)
         self.assertEqual(heroe.exp, enemigo.exp)
+
+    def test_estadisticas_por_nivel(self):
+        bases = ((Gato, 15, 7, 15, 5, 50), (Payaso, 20, 25, 20, 80, 10),
+                 (Zombies, 30, 15, 5, 20, 15), (Leviatan, 100, 50, 10, 100, 50))
+        for clase, vida, ataque, defensa, oro, exp in bases:
+            for nivel in (1, 2, 3):
+                enemigo = clase(nivel)
+                self.assertEqual(enemigo.vida, vida + nivel * 10)
+                self.assertEqual(enemigo.ataque, ataque + nivel * 3)
+                self.assertEqual((enemigo.defensa, enemigo.oro, enemigo.exp),
+                                 (defensa + int(nivel * 1.5), oro + int(nivel * 1.5),
+                                  exp + int(nivel * 1.5)))

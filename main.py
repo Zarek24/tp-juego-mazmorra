@@ -10,6 +10,12 @@ vic_clase = {
 }
 
 
+def pedir_opcion(opciones):
+    for numero, texto in enumerate(opciones, 1):
+        print(f"{numero}. {texto}")
+    return input(f"Seleccione una opcion (1-{len(opciones)}): ").strip()
+
+
 class Heroe(ABC):
     def __init__(self, nombre, rol, vida, ataque, defensa, oro, nivel, exp):
         self.nombre = nombre
@@ -25,10 +31,10 @@ class Heroe(ABC):
         self.__exp_necesaria = 100
         self.__inventario = []
         self.__items_usados = 0
-        self.partidas_jugadas = 0
-        self.total_salas = 0
-        self.total_oro = 0
-        self.ultimo_resultado = "Pendiente de explorar"
+        self.__partidas_jugadas = 0
+        self.__total_salas = 0
+        self.__total_oro = 0
+        self.__ultimo_resultado = "Pendiente de explorar"
 
     @property
     def nombre(self):
@@ -123,33 +129,21 @@ class Heroe(ABC):
     def partidas_jugadas(self):
         return self.__partidas_jugadas
 
-    @partidas_jugadas.setter
-    def partidas_jugadas(self, valor):
-        self.__partidas_jugadas = max(0, valor)
 
     @property
     def total_salas(self):
         return self.__total_salas
 
-    @total_salas.setter
-    def total_salas(self, valor):
-        self.__total_salas = max(0, valor)
 
     @property
     def total_oro(self):
         return self.__total_oro
 
-    @total_oro.setter
-    def total_oro(self, valor):
-        self.__total_oro = max(0, valor)
 
     @property
     def ultimo_resultado(self):
         return self.__ultimo_resultado
 
-    @ultimo_resultado.setter
-    def ultimo_resultado(self, valor):
-        self.__ultimo_resultado = valor
 
     @abstractmethod
     def habilidad_especial(self, enemigo):
@@ -241,10 +235,18 @@ class Heroe(ABC):
         self.exp = int(fila["exp"])
         self.__exp_necesaria = int(fila["exp_necesaria"])
         self.__items_usados = int(fila["items_usados"])
-        self.partidas_jugadas = int(fila["partidas_jugadas"])
-        self.total_salas = int(fila["total_salas"])
-        self.total_oro = int(fila["total_oro"])
-        self.ultimo_resultado = fila["ultimo_resultado"]
+        self.__partidas_jugadas = int(fila["partidas_jugadas"])
+        self.__total_salas = int(fila["total_salas"])
+        self.__total_oro = int(fila["total_oro"])
+        self.__ultimo_resultado = fila["ultimo_resultado"]
+
+    def registrar_fin(self, salas, oro, resultado):
+        self.__partidas_jugadas += 1
+        self.__total_salas += max(0, salas)
+        self.__total_oro += max(0, oro)
+        resultados = {"salida": "Victoria (Mazmorra superada)",
+                      "derrota": "Derrotado en combate"}
+        self.__ultimo_resultado = resultados.get(resultado, "Retirado con vida")
 
 
 class Guerrero(Heroe):
@@ -865,14 +867,14 @@ class Mazmorra:
 
 
 class Monstruo(ABC):
-    def __init__(self, nombre, vida, ataque, defensa, oro, exp):
+    def __init__(self, nombre, vida, ataque, defensa, oro, exp, nivel=0):
         self.__nombre = nombre
-        self.__vida_max = max(1, vida)
-        self.vida = vida
-        self.__ataque = max(0, ataque)
-        self.__defensa = max(0, defensa)
-        self.__oro = max(0, oro)
-        self.__exp = max(0, exp)
+        self.__vida_max = max(1, vida + nivel * 10)
+        self.vida = vida + nivel * 10
+        self.__ataque = max(0, ataque + nivel * 3)
+        self.__defensa = max(0, defensa + int(nivel * 1.5))
+        self.__oro = max(0, oro + int(nivel * 1.5))
+        self.__exp = max(0, exp + int(nivel * 1.5))
 
     @property
     def nombre(self):
@@ -909,65 +911,46 @@ class Monstruo(ABC):
     def habilidad_especial(self, heroe):
         pass
 
+    def golpear(self, heroe, multiplicador):
+        danio = max(1, self.ataque * multiplicador - heroe.defensa)
+        heroe.vida -= danio
+        print(f"{self.nombre} infligio {danio} de dano")
+
 class Gato(Monstruo):
     def __init__(self, nivel):
-        vida = 15 + nivel * 10
-        ataque = 7 + nivel * 3
-        defensa = 15 + int(nivel * 1.5)
-        oro = 5 + int(nivel * 1.5)
-        exp = 50 + int(nivel * 1.5)
-        super().__init__("El Gato", vida, ataque, defensa, oro, exp)
+        super().__init__("El Gato", 15, 7, 15, 5, 50, nivel)
 
     def habilidad_especial(self, heroe):
         print("El Gato utiliza ARAÑAZO!")
-        danio = max(1, self.ataque * 2 - heroe.defensa)
-        heroe.vida -= danio
-        print(f"El Gato infligió {danio} de daño")
+        self.golpear(heroe, 2)
+
 
 class Payaso(Monstruo):
     def __init__(self, nivel):
-        vida = 20 + nivel * 10
-        ataque = 25 + nivel * 3
-        defensa = 20 + int(nivel * 1.5)
-        oro = 80 + int(nivel * 1.5)
-        exp = 10 + int(nivel * 1.5)
-        super().__init__("Payaso", vida, ataque, defensa, oro, exp)
+        super().__init__("Payaso", 20, 25, 20, 80, 10, nivel)
 
     def habilidad_especial(self, heroe):
         print("Payaso utiliza el GLOBO ROJO!")
-        danio = max(1, self.ataque * 4 - heroe.defensa)
-        heroe.vida -= danio
-        print(f"Payaso infligió {danio} de daño")
+        self.golpear(heroe, 4)
+
 
 class Zombies(Monstruo):
     def __init__(self, nivel):
-        vida = 30 + nivel * 10
-        ataque = 15 + nivel * 3
-        defensa = 5 + int(nivel * 1.5)
-        oro = 20 + int(nivel * 1.5)
-        exp = 15 + int(nivel * 1.5)
-        super().__init__("Zombies", vida, ataque, defensa, oro, exp)
+        super().__init__("Zombies", 30, 15, 5, 20, 15, nivel)
 
     def habilidad_especial(self, heroe):
         print("Los zombies atacaron en masa!")
-        danio = max(1, self.ataque * 3 - heroe.defensa)
-        heroe.vida -= danio
-        print(f"Los Zombies infligieron {danio} de daño")
+        self.golpear(heroe, 3)
+
 
 class Leviatan(Monstruo):
     def __init__(self, nivel):
-        vida = 100 + nivel * 10
-        ataque = 50 + nivel * 3
-        defensa = 10 + int(nivel * 1.5)
-        oro = 100 + int(nivel * 1.5)
-        exp = 50 + int(nivel * 1.5)
-        super().__init__("Leviatan", vida, ataque, defensa, oro, exp)
+        super().__init__("Leviatan", 100, 50, 10, 100, 50, nivel)
 
     def habilidad_especial(self, heroe):
         print("Leviatan te muerde y te lleva a lo profundo del mar peruano!")
-        danio = max(1, self.ataque * 2 - heroe.defensa)
-        heroe.vida -= danio
-        print(f"El Leviatan infligió {danio} de daño")
+        self.golpear(heroe, 2)
+
 
 def generarMonstruo(nivel_mazmorra):
     azar = random.randint(1, 100)
@@ -1365,6 +1348,13 @@ class Partida:
         print("Guardado anterior migrado a " + destino)
         return True
 
+    def reporte_actual(self, resultado):
+        return {"heroe": self.heroe.nombre if self.heroe is not None else "",
+                "clase": self.heroe.rol if self.heroe is not None else "",
+                "resultado": resultado,
+                "nivel": self.heroe.nivel if self.heroe is not None else 0,
+                "estadisticas": self.estadisticas, "mazmorra": self.mazmorra}
+
     def guardar(self):
         if self.__en_curso:
             self.estadisticas.oro_total = max(0, self.heroe.oro - self.__oro_inicial)
@@ -1392,11 +1382,7 @@ class Partida:
             for nombre in ("mazmorras", "salas", "rutas"):
                 datos[nombre].extend(filas[nombre])
         id_mazmorra = mazmorras.index(self.mazmorra) + 1 if self.mazmorra is not None else 0
-        reportes = [{"heroe": self.heroe.nombre if self.heroe is not None else "",
-                     "clase": self.heroe.rol if self.heroe is not None else "",
-                     "resultado": "actual", "nivel": self.heroe.nivel if self.heroe is not None else 0,
-                     "estadisticas": self.estadisticas, "mazmorra": self.mazmorra}]
-        reportes.extend(self.exploraciones)
+        reportes = [self.reporte_actual("actual")] + self.exploraciones
         for ident, reporte in enumerate(reportes):
             mazmorra = reporte["mazmorra"]
             fila = {"id_partida": ident, "heroe": reporte["heroe"],
@@ -1548,14 +1534,10 @@ class Partida:
             print("================================================")
             if self.heroe is not None:
                 print("Guardado actual: " + os.path.basename(self.carpeta_guardado))
-            print("1. Jugar")
-            print("2. Reportes de heroes (Historial)")
-            print("3. Salir")
-            print("4. Historial de exploraciones")
-            print("5. Guardar partida con nombre")
-            print("6. Continuar partida")
-            print("7. Elegir partida guardada")
-            opcion = input("Ingrese una opcion (1-7): ").strip()
+            opcion = pedir_opcion([
+                'Jugar', 'Reportes de heroes (Historial)', 'Salir', 'Historial de exploraciones',
+                'Guardar partida con nombre', 'Continuar partida', 'Elegir partida guardada'
+            ])
 
             if opcion == "1":
                 if self.__en_curso:
@@ -1565,10 +1547,9 @@ class Partida:
                 self.crear_personaje()
 
                 print("\nElija su dificultad:")
-                print("1. Facil (11 salas)")
-                print("2. Normal (15 salas)")
-                print("3. Dificil (20 salas)")
-                dif = input("Ingrese la dificultad (1-3): ").strip()
+                dif = pedir_opcion([
+                    'Facil (11 salas)', 'Normal (15 salas)', 'Dificil (20 salas)'
+                ])
                 self.crear_mazmorra(dif)
 
                 self.preparar()
@@ -1613,14 +1594,12 @@ class Partida:
                 break
 
             print("\n--- PREPARACION ANTES DE ENTRAR ---")
-            print("1. Ir a la Tienda (comprar items)")
-            print("2. Ver inventario")
-            print("3. Entrar a la mazmorra (Comenzar exploracion)")
-            print("4. Editar nombre del heroe")
-            print("5. Eliminar heroe y volver")
-            print("6. Volver al menu principal")
-            print("7. Guardar y volver al menu principal")
-            sub_opc = input("Seleccione una opcion (1-7): ").strip()
+            sub_opc = pedir_opcion([
+                'Ir a la Tienda (comprar items)', 'Ver inventario',
+                'Entrar a la mazmorra (Comenzar exploracion)', 'Editar nombre del heroe',
+                'Eliminar heroe y volver', 'Volver al menu principal',
+                'Guardar y volver al menu principal'
+            ])
 
             if sub_opc == "1":
                 self.tienda()
@@ -1674,10 +1653,7 @@ class Partida:
             nombre = input("El nombre no puede estar vacio: ").strip()
 
         print("\nElige tu clase:")
-        print("1. Guerrero")
-        print("2. Picaro")
-        print("3. Mago")
-        rol = input("Ingrese una opcion (1-3): ").strip()
+        rol = pedir_opcion(['Guerrero', 'Picaro', 'Mago'])
 
         if rol == "1":
             self.__heroe = Guerrero(nombre)
@@ -1792,13 +1768,10 @@ class Partida:
 
         while not self.mazmorra.completada and self.heroe.vida > 0:
             print(f"\n--- ESTADO: {self.heroe.nombre} ({self.heroe.vida}/{self.heroe.vida_max} HP) | Oro: {self.heroe.oro} ---")
-            print("1. Avanzar a la siguiente sala")
-            print("2. Ver estado del heroe")
-            print("3. Ver inventario")
-            print("4. Usar consumible")
-            print("5. Retirarse de la mazmorra")
-            print("6. Guardar y volver al menu principal")
-            opc = input("Seleccione una opcion (1-6): ").strip()
+            opc = pedir_opcion([
+                'Avanzar a la siguiente sala', 'Ver estado del heroe', 'Ver inventario',
+                'Usar consumible', 'Retirarse de la mazmorra', 'Guardar y volver al menu principal'
+            ])
 
             if opc == "1":
                 vida_antes = self.heroe.vida
@@ -1863,23 +1836,8 @@ class Partida:
 
         if self.heroe.vida == 0:
             res = "derrota"
-        self.__exploraciones.append({
-            "heroe": self.heroe.nombre,
-            "clase": self.heroe.rol,
-            "resultado": res,
-            "nivel": self.heroe.nivel,
-            "estadisticas": self.estadisticas,
-            "mazmorra": self.mazmorra
-        })
-        self.heroe.partidas_jugadas += 1
-        self.heroe.total_salas += self.estadisticas.salas_exp
-        self.heroe.total_oro += self.estadisticas.oro_total
-        if res == "salida":
-            self.heroe.ultimo_resultado = "Victoria (Mazmorra superada)"
-        elif res == "derrota" or self.heroe.vida <= 0:
-            self.heroe.ultimo_resultado = "Derrotado en combate"
-        else:
-            self.heroe.ultimo_resultado = "Retirado con vida"
+        self.__exploraciones.append(self.reporte_actual(res))
+        self.heroe.registrar_fin(self.estadisticas.salas_exp, self.estadisticas.oro_total, res)
 
 
 if __name__ == "__main__":

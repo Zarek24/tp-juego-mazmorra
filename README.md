@@ -259,3 +259,11 @@ Para crear, listar y mover carpetas se añadió `os`, de la biblioteca estándar
 Estas operaciones de carpetas no están ejemplificadas en los PDF recibidos.
 No requieren instalar otra dependencia, pero debe verificarse su uso frente
 al criterio del docente sobre contenidos del curso.
+
+## Organización del código
+
+`pedir_opcion` muestra y numera los menús. Las subclases de `Monstruo`
+conservan sus habilidades y comparten el cálculo de estadísticas y daño.
+`Heroe.registrar_fin` actualiza sus contadores privados al terminar una
+exploración. `Partida.reporte_actual` reúne los datos que usan el guardado
+y el historial. La lectura y validación de los CSV sigue siendo explícita.
