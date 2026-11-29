@@ -31,6 +31,7 @@ class Heroe(ABC):
         self.__exp_necesaria = 100
         self.__inventario = []
         self.__items_usados = 0
+        self.__consumos = {}
         self.__partidas_jugadas = 0
         self.__total_salas = 0
         self.__total_oro = 0
@@ -123,7 +124,24 @@ class Heroe(ABC):
             return False
         self.inventario.remove(item)
         self.__items_usados += 1
+        self.__consumos[item.nombre] = self.__consumos.get(item.nombre, 0) + 1
         return True
+
+    def consumos_csv(self, ident):
+        return [{"id_heroe": ident, "nombre": nombre, "cantidad": cantidad}
+                for nombre, cantidad in self.__consumos.items()]
+
+    def restaurar_consumos(self, filas):
+        consumos = {}
+        for fila in filas:
+            nombre, cantidad = fila["nombre"], int(fila["cantidad"])
+            if (nombre not in ("Pocion de vida", "Pocion de mana", "Elixir de fuerza")
+                    or nombre in consumos or cantidad < 1):
+                raise ValueError("Consumo guardado invalido.")
+            consumos[nombre] = cantidad
+        if sum(consumos.values()) > self.items_usados:
+            raise ValueError("Los consumos superan el total de items usados.")
+        self.__consumos = consumos
 
     @property
     def partidas_jugadas(self):
@@ -235,6 +253,7 @@ class Heroe(ABC):
         self.exp = int(fila["exp"])
         self.__exp_necesaria = int(fila["exp_necesaria"])
         self.__items_usados = int(fila["items_usados"])
+        self.__consumos = {}
         self.__partidas_jugadas = int(fila["partidas_jugadas"])
         self.__total_salas = int(fila["total_salas"])
         self.__total_oro = int(fila["total_oro"])
@@ -1159,6 +1178,7 @@ class PersistenciaCSV:
                        "defensa", "oro", "nivel", "exp", "exp_necesaria", "items_usados",
                        "partidas_jugadas", "total_salas", "total_oro", "ultimo_resultado",
                        "mana", "mana_max", "critico"],
+            "consumos": ["id_heroe", "nombre", "cantidad"],
             "items": ["id_heroe", "nombre", "tipo", "valor", "consumible"],
             "mazmorras": ["id_mazmorra", "num_salas", "pos_actual", "completada"],
             "salas": ["id_mazmorra", "num", "tipo", "dif", "visitada"],
@@ -1210,7 +1230,10 @@ class PersistenciaCSV:
         datos = {"control": control}
         for nombre in self.__columnas:
             if nombre != "control":
-                datos[nombre] = self.leer(nombre)
+                if nombre == "consumos" and not os.path.isfile(self.carpeta + "/consumos.csv"):
+                    datos[nombre] = []
+                else:
+                    datos[nombre] = self.leer(nombre)
         return datos
 
 class Partida:
@@ -1342,6 +1365,8 @@ class Partida:
         try:
             os.makedirs(respaldo)
             for nombre in antiguo.archivos:
+                if not os.path.isfile(carpeta + "/" + nombre + ".csv"):
+                    continue
                 os.rename(carpeta + "/" + nombre + ".csv", respaldo + "/" + nombre + ".csv")
         except OSError:
             print("La partida se copio, pero no se pudieron mover todos los CSV originales al respaldo.")
@@ -1360,10 +1385,11 @@ class Partida:
             self.estadisticas.oro_total = max(0, self.heroe.oro - self.__oro_inicial)
             self.estadisticas.items_uso = self.heroe.items_usados - self.__usos_iniciales
         datos = {"heroes": [], "items": [], "mazmorras": [], "salas": [],
-                 "rutas": [], "partidas": [], "eventos": [], "clases": []}
+                 "rutas": [], "partidas": [], "eventos": [], "clases": [], "consumos": []}
         id_heroe = 0
         for ident, heroe in enumerate(self.gestor.heroes, 1):
             datos["heroes"].append(heroe.a_fila(ident))
+            datos["consumos"].extend(heroe.consumos_csv(ident))
             if heroe is self.heroe:
                 id_heroe = ident
             for item in heroe.inventario:
@@ -1436,6 +1462,12 @@ class Partida:
             heroe.restaurar(fila)
             heroes[ident] = heroe
             gestor.agregar_heroe(heroe)
+        for fila in datos.get("consumos", []):
+            if int(fila["id_heroe"]) not in heroes:
+                raise ValueError("Consumo de heroe inexistente.")
+        for ident, heroe in heroes.items():
+            heroe.restaurar_consumos([f for f in datos.get("consumos", [])
+                                     if int(f["id_heroe"]) == ident])
         for fila in datos["items"]:
             if fila["tipo"] == "arma":
                 item = Arma(fila["nombre"])
@@ -1536,7 +1568,8 @@ class Partida:
                 print("Guardado actual: " + os.path.basename(self.carpeta_guardado))
             opcion = pedir_opcion([
                 'Jugar', 'Reportes de heroes (Historial)', 'Salir', 'Historial de exploraciones',
-                'Guardar partida con nombre', 'Continuar partida', 'Elegir partida guardada'
+                'Guardar partida con nombre', 'Continuar partida', 'Elegir partida guardada',
+                'Reportes estadisticos (Pandas)'
             ])
 
             if opcion == "1":
@@ -1566,6 +1599,8 @@ class Partida:
                 self.continuar()
             elif opcion == "7":
                 self.elegir_carga()
+            elif opcion == "8":
+                self.ver_reportes()
             elif opcion == "3":
                 if not self.gestor.heroes and not self.exploraciones and self.mazmorra is None:
                     print("\nSaliendo del juego...")
@@ -1631,6 +1666,59 @@ class Partida:
             else:
                 print("Opcion invalida.")
 
+
+    def tablas_reportes(self):
+        partidas, eventos, consumos = [], [], []
+        for ident, reporte in enumerate(self.exploraciones, 1):
+            partidas.append({"partida": ident, "heroe": reporte["heroe"],
+                             "clase": reporte["clase"], "nivel": reporte["nivel"],
+                             "victoria": int(reporte["resultado"] == "salida"),
+                             "oro": reporte["estadisticas"].oro_total})
+            eventos.extend(reporte["estadisticas"].historial)
+        for ident, heroe in enumerate(self.gestor.heroes, 1):
+            filas = heroe.consumos_csv(ident)
+            consumos.extend(filas)
+            sin_detalle = heroe.items_usados - sum(f["cantidad"] for f in filas)
+            if sin_detalle:
+                consumos.append({"nombre": "Sin detalle (guardado anterior)", "cantidad": sin_detalle})
+        tabla = pd.DataFrame(partidas, columns=["partida", "heroe", "clase", "nivel", "victoria", "oro"])
+        salas = pd.DataFrame(eventos, columns=["sala", "tipo", "resultado", "vida_final", "danio", "monstruo"])
+        items = pd.DataFrame(consumos, columns=["nombre", "cantidad"])
+        victorias = pd.DataFrame({"clase": ["Guerrero", "Picaro", "Mago"], "victorias": [0, 0, 0]})
+        monstruos = pd.DataFrame(columns=["monstruo", "danio_promedio"])
+        letales = pd.DataFrame(columns=["sala", "tipo", "muertes", "visitas", "mortalidad_pct"])
+        usados = pd.DataFrame(columns=["nombre", "cantidad"])
+        niveles = pd.DataFrame(columns=["clase", "nivel_promedio"])
+        if not tabla.empty:
+            victorias = tabla.groupby("clase")["victoria"].sum().reindex(
+                ["Guerrero", "Picaro", "Mago"], fill_value=0).reset_index(name="victorias")
+            niveles = tabla.groupby("clase")["nivel"].mean().reset_index(name="nivel_promedio")
+        if not salas.empty:
+            combates = salas[salas["monstruo"] != ""]
+            monstruos = combates.groupby("monstruo")["danio"].mean().reset_index(name="danio_promedio")
+            monstruos = monstruos.sort_values("danio_promedio", ascending=False)
+            salas["muertes"] = (salas["vida_final"] == 0).astype(int)
+            letales = salas.groupby(["sala", "tipo"])["muertes"].agg(["sum", "count"]).reset_index()
+            letales = letales.rename(columns={"sum": "muertes", "count": "visitas"})
+            letales["mortalidad_pct"] = 100 * letales["muertes"] / letales["visitas"]
+            letales = letales.sort_values(["muertes", "mortalidad_pct"], ascending=False)
+        if not items.empty:
+            usados = items.groupby("nombre")["cantidad"].sum().reset_index()
+            usados = usados.sort_values("cantidad", ascending=False)
+        return {"Victorias de mazmorra por clase": victorias,
+                "Danio recibido promedio por encuentro con monstruo": monstruos,
+                "Salas mas letales (numero y tipo)": letales,
+                "Consumibles mas usados (todo el guardado)": usados,
+                "Oro neto ganado por exploracion": tabla[["partida", "heroe", "oro"]],
+                "Nivel promedio al finalizar por clase": niveles}
+
+    def ver_reportes(self):
+        print("\n--- REPORTES DEL GUARDADO ACTUAL ---")
+        print("Exploraciones finalizadas; la exploracion en curso se excluye.")
+        print("Los consumibles incluyen todos los usos registrados, tambien fuera de exploracion.")
+        for titulo, tabla in self.tablas_reportes().items():
+            print("\n" + titulo)
+            print("Sin datos todavia." if tabla.empty else tabla.to_string(index=False, float_format="%.2f"))
 
     def ver_historial(self):
         if not self.exploraciones:

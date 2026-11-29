@@ -33,7 +33,7 @@ class CarpetasTest(unittest.TestCase):
         partida = self.crear()
         self.assertTrue(partida.guardar())
         self.assertEqual(Path(partida.carpeta_guardado), self.raiz/'partida1')
-        self.assertEqual(len(list((self.raiz/'partida1').glob('*.csv'))),9)
+        self.assertEqual(len(list((self.raiz/'partida1').glob('*.csv'))),10)
         self.assertEqual(list(self.base.glob('*.csv')),[])
 
     def test_nueva_partida_no_pisa_la_anterior(self):
@@ -104,6 +104,7 @@ class CarpetasTest(unittest.TestCase):
         vieja = self.base/'vieja'
         anterior = self.crear('Antigua',str(vieja))
         self.assertTrue(anterior.guardar())
+        (vieja/"consumos.csv").unlink()
         bytes_originales = self.contenido(vieja)
         nueva = Partida(raiz=str(self.raiz))
         self.assertTrue(nueva.migrar_antiguo(str(vieja)))

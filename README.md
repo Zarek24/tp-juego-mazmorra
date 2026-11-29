@@ -182,18 +182,19 @@ de batalla. Continuar no regenera la mazmorra ni duplica experiencia o equipo.
 
 Los archivos generados son `heroes.csv`, `items.csv`, `mazmorras.csv`,
 `salas.csv`, `rutas.csv`, `partidas.csv`, `eventos.csv`, `clases.csv` y
-`control.csv`. Se almacenan dentro de la carpeta del guardado seleccionado;
+`control.csv`, ademas de `consumos.csv` para los usos por nombre de consumible.
+Se almacenan dentro de la carpeta del guardado seleccionado;
 copiar esa carpeta completa para trasladar el progreso. No cambiar sus
 cabeceras o relaciones a mano. `partidas.csv` reserva el ID 0 para la fotografía
 del reporte actual; los IDs mayores que 0 son exploraciones finalizadas.
 Esa fila 0 no debe sumarse otra vez como una partida terminada al calcular
-métricas futuras. Los eventos actuales siguen siendo diccionarios: escribirlos
+estos reportes. Los eventos actuales siguen siendo diccionarios: escribirlos
 en `eventos.csv` no equivale a haber implementado aún la clase Evento.
 
 Si una carga detecta archivos incompletos, referencias inexistentes o ciertos
 datos inválidos, no sustituye la partida en memoria. Los CSV se escriben uno
 por uno: no son una base de datos transaccional. Mantener una copia de los
-nueve archivos antes de modificarlos manualmente.
+diez archivos antes de modificarlos manualmente.
 
 ### Relación con los PDF del curso
 
@@ -267,3 +268,32 @@ conservan sus habilidades y comparten el cálculo de estadísticas y daño.
 `Heroe.registrar_fin` actualiza sus contadores privados al terminar una
 exploración. `Partida.reporte_actual` reúne los datos que usan el guardado
 y el historial. La lectura y validación de los CSV sigue siendo explícita.
+
+## Reportes con Pandas
+
+La opción **8. Reportes estadísticos** del menú principal muestra seis tablas
+calculadas con DataFrame, `groupby`, `sum`, `mean` y `sort_values`:
+
+- Victorias de mazmorra por clase: solo cuenta llegar a la salida, no combates ganados.
+- Daño recibido promedio por encuentro con cada monstruo: incluye huidas,
+  derrotas y encuentros con cero daño; no es el daño por golpe ni el daño infligido.
+- Salas más letales: agrupa por número de sala y tipo, con muertes, visitas y
+  porcentaje de mortalidad. Incluye trampas y ordena primero por muertes.
+- Consumibles más usados: cuenta usos exitosos por nombre en todo el guardado,
+  incluso fuera de exploración y durante la incursión activa. No cuenta compras,
+  equipo ni intentos fallidos. Los usos anteriores sin detalle se muestran aparte.
+- Oro neto ganado por exploración: conserva la diferencia entre oro final e
+  inicial, limitada a cero, que ya registraba el juego; las compras reducen ese valor.
+- Nivel promedio al terminar por clase: cada exploración finalizada aporta su nivel.
+
+Salvo el reporte de consumibles, las métricas usan solo exploraciones finalizadas
+(victoria, derrota o retirada). La partida en curso se excluye para evitar duplicar
+el reporte actual. Los resultados pertenecen a la sesión/guardado cargado: no se
+mezclan carpetas `partida1`, `partida2`, etc., que podrían ser copias del mismo historial.
+Consultar no guarda ni modifica los datos. Se pueden consultar después de cargar.
+
+`consumos.csv` contiene `id_heroe,nombre,cantidad` y queda en la misma carpeta
+que los demás CSV. Si falta en un guardado anterior, se puede cargar: los usos
+antiguos figuran como «Sin detalle (guardado anterior)». Los consumos nuevos sí
+conservan su nombre. Una fila corrupta o un héroe inexistente invalida la carga.
+Los gráficos y el ranking quedan para el siguiente avance.
