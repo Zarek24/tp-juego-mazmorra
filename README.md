@@ -157,8 +157,9 @@ Las pruebas se adaptaron al uso de objetos en lugar de diccionarios. El UML y
 las secciones anteriores de diseño todavía describen el modelo del primer hito;
 se deberán actualizar para reflejar las nuevas clases implementadas.
 
-Pendientes para la versión final: clase Evento e historial por turno y por
-consumible, métricas agregadas, ranking, gráficos y salas con efectos polimórficos.
+Pendientes para la versión final: clase Evento con historial por turno y salas
+con efectos polimórficos. Los consumos por nombre, las métricas agregadas, el
+ranking y los gráficos ya están implementados.
 
 
 ## Guardado y carga con Pandas
