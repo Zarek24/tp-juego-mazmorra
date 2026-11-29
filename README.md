@@ -1,6 +1,18 @@
 # Las Criptas de Aurora
 
-Juego RPG de consola. Ejecutar con `python main.py`.
+Juego RPG de consola. Esta versión requiere Pandas.
+
+Desde la carpeta del proyecto:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python main.py
+```
+
+En Windows, la activación del entorno es `.venv\Scripts\activate`.
+Ejecutar desde la misma carpeta para encontrar los CSV guardados.
 
 ## Encapsulamiento
 
@@ -39,8 +51,8 @@ Ejecutar `python -m unittest discover -s tests -v`.
   cada efecto. Los datos usados solo por su propia clase, como las rutas y
   los máximos del reporte, no necesitan propiedades públicas.
 
-Esta rama sigue siendo un avance: aún faltan la persistencia y los gráficos
-del trabajo final.
+Esta rama sigue siendo un avance. El guardado y la carga con Pandas ya están
+implementados; los gráficos y otros pendientes del final todavía no.
 
 ## Como leer el programa
 
@@ -113,11 +125,11 @@ acumulable del juego original.
 
 La [base técnica del informe](docs/hito1.md) describe el alcance implementado,
 el diseño de CSV, reportes y gráficos, y los pendientes. El [UML actual](docs/clases.mmd)
-se puede abrir en un visor Mermaid. No se requiere instalar Pandas para este
-avance; guardar/cargar y gráficos siguen pendientes para la versión final.
+se puede abrir en un visor Mermaid. Esa documentación corresponde al primer hito. Ahora se requiere Pandas;
+los gráficos siguen pendientes para la versión final.
 
 La opción 4 del menú principal muestra el historial de exploraciones de la
-sesión. Cerrar el programa borra esos datos. El reporte cuenta consumibles
+sesión. Ahora el historial se guarda en CSV al salir por el menú. El reporte cuenta consumibles
 usados en combate y exploración y distingue tesoros de recompensas de combate.
 Regenerar una mazmorra crea salas nuevas y reinicia posición, rutas y estado.
 
@@ -145,8 +157,57 @@ Las pruebas se adaptaron al uso de objetos en lugar de diccionarios. El UML y
 las secciones anteriores de diseño todavía describen el modelo del primer hito;
 se deberán actualizar para reflejar las nuevas clases implementadas.
 
-Pendientes para la versión final: persistencia con Pandas, reanudación completa,
-clase Evento e historial por turno y por consumible, métricas agregadas, ranking,
-gráficos y salas con efectos polimórficos. Guardar únicamente Est_Partida no
-permite reanudar el juego: también hacen falta héroe, inventario, mazmorra,
-posición actual, salas y rutas restantes.
+Pendientes para la versión final: clase Evento e historial por turno y por
+consumible, métricas agregadas, ranking, gráficos y salas con efectos polimórficos.
+
+
+## Guardado y carga con Pandas
+
+- Al iniciar se cargan los datos guardados, si existen.
+- Menú principal: **5 Guardar**, **6 Continuar**, **7 Cargar**.
+- Preparación: **7 Guardar y volver**.
+- Exploración: **6 Guardar y volver** conserva una incursión sin finalizarla.
+- Salir por la opción 3 guarda antes de cerrar. Cerrar la terminal a la fuerza
+  no garantiza conservar lo que se hizo desde el último guardado.
+- Solo hay una partida activa por carpeta. Para otra partida independiente,
+  usar otra carpeta con sus propios CSV.
+
+Se guardan los héroes, atributos de cada subclase, inventarios, mejoras ya
+aplicadas, mazmorras de exploraciones anteriores y la actual, salas visitadas,
+rutas restantes, reportes y porcentajes de combate por clase. El guardado se
+hace entre salas: no pausa un turno de combate ni conserva un enemigo a mitad
+de batalla. Continuar no regenera la mazmorra ni duplica experiencia o equipo.
+
+Los archivos generados son `heroes.csv`, `items.csv`, `mazmorras.csv`,
+`salas.csv`, `rutas.csv`, `partidas.csv`, `eventos.csv`, `clases.csv` y
+`control.csv`. Copiar todos juntos para trasladar el progreso. No cambiar sus
+cabeceras o relaciones a mano. `partidas.csv` reserva el ID 0 para la fotografía
+del reporte actual; los IDs mayores que 0 son exploraciones finalizadas.
+Esa fila 0 no debe sumarse otra vez como una partida terminada al calcular
+métricas futuras. Los eventos actuales siguen siendo diccionarios: escribirlos
+en `eventos.csv` no equivale a haber implementado aún la clase Evento.
+
+Si una carga detecta archivos incompletos, referencias inexistentes o ciertos
+datos inválidos, no sustituye la partida en memoria. Los CSV se escriben uno
+por uno: no son una base de datos transaccional. Mantener una copia de los
+nueve archivos antes de modificarlos manualmente.
+
+### Relación con los PDF del curso
+
+- Semana 12, p. 31–32: DataFrame desde listas y diccionarios.
+- Semana 12, p. 35–37: `read_csv`, `to_csv`, `index=False`.
+- Semana 13, p. 9: acceso mediante `.loc`.
+- Semana 13: gráficos con `plot`, `bar`, `hist` y `pie`, previstos para el
+  siguiente bloque; todavía no se importan NumPy o Matplotlib al ejecutable.
+- Casos complejos: integración de clases, atributos privados, propiedades y
+  bibliotecas de datos. Es un conjunto de casos, no un PDF identificado como
+  semana 14.
+
+Los parámetros `dtype=str` y `keep_default_na=False` evitan convertir nombres
+como "NA" y campos vacíos en valores desconocidos al cargar. El manejo de
+archivos ausentes, errores de lectura/escritura y validaciones es código de
+integración del proyecto: los PDF no muestran todos esos controles ni permiten
+asegurar por sí solos qué otros temas se vieron en clase. No se utiliza JSON,
+SQLite, reflexión con `hasattr` ni manejo de `KeyboardInterrupt`.
+
+Pruebas: `python -m unittest discover -s tests -v`.

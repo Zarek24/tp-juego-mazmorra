@@ -1,4 +1,5 @@
 import random
+import pandas as pd
 from abc import ABC, abstractmethod
 
 vic_clase = {
@@ -207,6 +208,43 @@ class Heroe(ABC):
         inventario_texto = [item.nombre for item in self.inventario] if self.inventario else "Vacio"
         print(f"Inventario: {inventario_texto}")
 
+    def a_fila(self, ident):
+        return {
+            "id_heroe": ident, "nombre": self.nombre, "clase": self.rol,
+            "vida": self.vida, "vida_max": self.vida_max,
+            "ataque": self.ataque, "defensa": self.defensa, "oro": self.oro,
+            "nivel": self.nivel, "exp": self.exp,
+            "exp_necesaria": self.__exp_necesaria,
+            "items_usados": self.__items_usados,
+            "partidas_jugadas": self.partidas_jugadas,
+            "total_salas": self.total_salas, "total_oro": self.total_oro,
+            "ultimo_resultado": self.ultimo_resultado,
+            "mana": 0, "mana_max": 0, "critico": 0
+        }
+
+    def restaurar(self, fila):
+        for campo in ("vida", "ataque", "defensa", "oro", "exp", "items_usados",
+                      "partidas_jugadas", "total_salas", "total_oro"):
+            if int(fila[campo]) < 0:
+                raise ValueError("Estadisticas negativas en el heroe.")
+        if int(fila["nivel"]) < 1 or int(fila["exp_necesaria"]) < 1:
+            raise ValueError("Nivel o experiencia requerida invalidos.")
+        if int(fila["vida_max"]) < 1 or not 0 <= int(fila["vida"]) <= int(fila["vida_max"]):
+            raise ValueError("Vida guardada fuera de sus limites.")
+        self.vida_max = int(fila["vida_max"])
+        self.vida = int(fila["vida"])
+        self.ataque = int(fila["ataque"])
+        self.defensa = int(fila["defensa"])
+        self.oro = int(fila["oro"])
+        self.nivel = int(fila["nivel"])
+        self.exp = int(fila["exp"])
+        self.__exp_necesaria = int(fila["exp_necesaria"])
+        self.__items_usados = int(fila["items_usados"])
+        self.partidas_jugadas = int(fila["partidas_jugadas"])
+        self.total_salas = int(fila["total_salas"])
+        self.total_oro = int(fila["total_oro"])
+        self.ultimo_resultado = fila["ultimo_resultado"]
+
 
 class Guerrero(Heroe):
     def __init__(self, nombre):
@@ -249,6 +287,17 @@ class Picaro(Heroe):
     def ver_estado(self):
         super().ver_estado()
         print(f"Probabilidad de critico: {self.critico}%")
+
+    def a_fila(self, ident):
+        fila = super().a_fila(ident)
+        fila["critico"] = self.critico
+        return fila
+
+    def restaurar(self, fila):
+        super().restaurar(fila)
+        if not 0 <= int(fila["critico"]) <= 100:
+            raise ValueError("Probabilidad de critico invalida.")
+        self.critico = int(fila["critico"])
 
 
 class Mago(Heroe):
@@ -322,6 +371,19 @@ class Mago(Heroe):
         recuperacion = 20
         self.mana += recuperacion
         print(f"[MANA] Mana actual: {self.mana}/{self.mana_max}")
+
+    def a_fila(self, ident):
+        fila = super().a_fila(ident)
+        fila["mana"] = self.mana
+        fila["mana_max"] = self.mana_max
+        return fila
+
+    def restaurar(self, fila):
+        super().restaurar(fila)
+        if not 0 <= int(fila["mana"]) <= int(fila["mana_max"]):
+            raise ValueError("Mana guardado fuera de sus limites.")
+        self.mana_max = int(fila["mana_max"])
+        self.mana = int(fila["mana"])
 
 
 class Item(ABC):
@@ -740,6 +802,66 @@ class Mazmorra:
         sala.tipo = tipo
         print("\nHas elegido continuar por ese camino.")
         return self.evento_sala(sala, heroe)
+    def datos_csv(self, ident):
+        salas = []
+        for sala in self.__salas:
+            salas.append({"id_mazmorra": ident, "num": sala.num,
+                          "tipo": sala.tipo, "dif": sala.dif,
+                          "visitada": int(sala.visitada)})
+        rutas = []
+        for orden, ruta in enumerate(self.__rutas):
+            fila = {"id_mazmorra": ident, "orden": orden}
+            for campo in ("der", "izq", "der1", "der2", "izq1", "izq2"):
+                fila[campo] = ruta[campo]
+            rutas.append(fila)
+        return {
+            "mazmorras": [{"id_mazmorra": ident, "num_salas": self.num_salas,
+                           "pos_actual": self.pos_actual,
+                           "completada": int(self.completada)}],
+            "salas": salas, "rutas": rutas
+        }
+
+    def restaurar(self, fila, salas, rutas):
+        if len(salas) != self.num_salas:
+            raise ValueError("Cantidad de salas guardadas incorrecta.")
+        nuevas = []
+        for numero, dato in enumerate(salas, 1):
+            if int(dato["num"]) != numero or int(dato["visitada"]) not in (0, 1):
+                raise ValueError("Numero o visita de sala invalido.")
+            if int(dato["dif"]) not in (0, 1, 2, 3):
+                raise ValueError("Dificultad de sala invalida.")
+            if numero == self.num_salas and dato["tipo"] != "salida":
+                raise ValueError("Falta la salida de la mazmorra.")
+            if numero != self.num_salas and dato["tipo"] == "salida":
+                raise ValueError("La salida debe ser la ultima sala.")
+            sala = Sala(numero, dato["tipo"], int(dato["dif"]))
+            sala.visitada = bool(int(dato["visitada"]))
+            nuevas.append(sala)
+        nuevas_rutas = []
+        for orden, dato in enumerate(rutas):
+            if int(dato["orden"]) != orden:
+                raise ValueError("Orden de rutas invalido.")
+            ruta = {}
+            for campo in ("der", "izq", "der1", "der2", "izq1", "izq2"):
+                ruta[campo] = dato[campo]
+            for campo in ("der1", "der2", "izq1", "izq2"):
+                if ruta[campo] not in ("descanso", "trampa", "tesoro", "monstruo"):
+                    raise ValueError("Evento de ruta invalido.")
+            nuevas_rutas.append(ruta)
+        pos = int(fila["pos_actual"])
+        completa = int(fila["completada"])
+        if not 0 <= pos <= self.num_salas or completa not in (0, 1):
+            raise ValueError("Progreso de mazmorra invalido.")
+        if completa and pos != self.num_salas:
+            raise ValueError("La mazmorra completada debe estar en la salida.")
+        for sala in nuevas:
+            if sala.visitada != (sala.num <= pos):
+                raise ValueError("Las visitas no coinciden con el progreso.")
+        self.__salas = nuevas
+        self.__rutas = nuevas_rutas
+        self.pos_actual = pos
+        self.completada = bool(completa)
+
 
 class Monstruo(ABC):
     def __init__(self, nombre, vida, ataque, defensa, oro, exp):
@@ -1006,15 +1128,110 @@ class Est_Partida():
         print(f"Porcentaje de victorias ({heroe.rol}): {porcentaje:.2f}%")
         print("------------------------------------")
 
+    def a_fila(self):
+        return {"salas_exp": self.salas_exp, "oro_total": self.oro_total,
+                "items_uso": self.items_uso, "max_dano_s": self.__max_dano_s,
+                "sala_max_dano": self.__sala_max_dano,
+                "max_tesoro": self.__max_tesoro,
+                "monst_dificil": self.__monst_dificil,
+                "max_dano_m": self.__max_dano_m}
+
+    def restaurar(self, fila, eventos):
+        for campo in ("salas_exp", "oro_total", "items_uso", "max_dano_s",
+                      "sala_max_dano", "max_tesoro", "max_dano_m"):
+            if int(fila[campo]) < 0:
+                raise ValueError("Estadisticas guardadas invalidas.")
+        if int(fila["salas_exp"]) != len(eventos):
+            raise ValueError("El historial no coincide con las salas exploradas.")
+        historial = []
+        for dato in eventos:
+            if int(dato["sala"]) < 1 or dato["tipo"] not in ("descanso", "trampa", "tesoro", "monstruo", "salida"):
+                raise ValueError("Evento guardado invalido.")
+            for campo in ("vida_final", "oro_ganado", "danio"):
+                if int(dato[campo]) < 0:
+                    raise ValueError("Valores negativos en el historial.")
+            historial.append({"sala": int(dato["sala"]), "tipo": dato["tipo"],
+                              "resultado": dato["resultado"],
+                              "vida_final": int(dato["vida_final"]),
+                              "oro_ganado": int(dato["oro_ganado"]),
+                              "danio": int(dato["danio"]),
+                              "monstruo": dato["monstruo"]})
+        self.salas_exp = int(fila["salas_exp"])
+        self.oro_total = int(fila["oro_total"])
+        self.items_uso = int(fila["items_uso"])
+        self.__max_dano_s = int(fila["max_dano_s"])
+        self.__sala_max_dano = int(fila["sala_max_dano"])
+        self.__max_tesoro = int(fila["max_tesoro"])
+        self.__monst_dificil = fila["monst_dificil"]
+        self.__max_dano_m = int(fila["max_dano_m"])
+        self.__historial = historial
+
+
+class PersistenciaCSV:
+    def __init__(self, carpeta="."):
+        self.__carpeta = carpeta
+        self.__columnas = {
+            "heroes": ["id_heroe", "nombre", "clase", "vida", "vida_max", "ataque",
+                       "defensa", "oro", "nivel", "exp", "exp_necesaria", "items_usados",
+                       "partidas_jugadas", "total_salas", "total_oro", "ultimo_resultado",
+                       "mana", "mana_max", "critico"],
+            "items": ["id_heroe", "nombre", "tipo", "valor", "consumible"],
+            "mazmorras": ["id_mazmorra", "num_salas", "pos_actual", "completada"],
+            "salas": ["id_mazmorra", "num", "tipo", "dif", "visitada"],
+            "rutas": ["id_mazmorra", "orden", "der", "izq", "der1", "der2", "izq1", "izq2"],
+            "partidas": ["id_partida", "heroe", "clase", "resultado", "nivel", "id_mazmorra",
+                         "salas_exp", "oro_total", "items_uso", "max_dano_s", "sala_max_dano",
+                         "max_tesoro", "monst_dificil", "max_dano_m"],
+            "eventos": ["id_partida", "sala", "tipo", "resultado", "vida_final",
+                        "oro_ganado", "danio", "monstruo"],
+            "clases": ["clase", "jug", "vic"],
+            "control": ["id_heroe", "id_mazmorra", "dificultad", "en_curso",
+                        "oro_inicial", "usos_iniciales"]
+        }
+
+    def guardar(self, datos):
+        for nombre in self.__columnas:
+            tabla = pd.DataFrame(datos[nombre], columns=self.__columnas[nombre])
+            tabla.to_csv(self.__carpeta + "/" + nombre + ".csv", index=False)
+
+    def leer(self, nombre):
+        tabla = pd.read_csv(self.__carpeta + "/" + nombre + ".csv",
+                            dtype=str, keep_default_na=False)
+        if list(tabla.columns) != self.__columnas[nombre]:
+            raise ValueError("Columnas incorrectas en " + nombre + ".csv")
+        filas = []
+        for indice in tabla.index:
+            fila = {}
+            for columna in tabla.columns:
+                fila[columna] = tabla.loc[indice, columna]
+            filas.append(fila)
+        return filas
+
+    def cargar(self):
+        try:
+            control = self.leer("control")
+        except FileNotFoundError:
+            return None
+        if len(control) != 1:
+            raise ValueError("El archivo control.csv debe tener una fila.")
+        datos = {"control": control}
+        for nombre in self.__columnas:
+            if nombre != "control":
+                datos[nombre] = self.leer(nombre)
+        return datos
 
 class Partida:
-    def __init__(self):
+    def __init__(self, carpeta="."):
         self.__heroe = None
         self.__mazmorra = None
         self.__dificultad = ""
         self.__estadisticas = Est_Partida()
         self.__gestor = GestionHeroes()
         self.__exploraciones = []
+        self.__archivos = PersistenciaCSV(carpeta)
+        self.__en_curso = False
+        self.__oro_inicial = 0
+        self.__usos_iniciales = 0
 
     @property
     def heroe(self):
@@ -1036,6 +1253,182 @@ class Partida:
     def exploraciones(self):
         return self.__exploraciones
 
+    def guardar(self):
+        if self.__en_curso:
+            self.estadisticas.oro_total = max(0, self.heroe.oro - self.__oro_inicial)
+            self.estadisticas.items_uso = self.heroe.items_usados - self.__usos_iniciales
+        datos = {"heroes": [], "items": [], "mazmorras": [], "salas": [],
+                 "rutas": [], "partidas": [], "eventos": [], "clases": []}
+        id_heroe = 0
+        for ident, heroe in enumerate(self.gestor.heroes, 1):
+            datos["heroes"].append(heroe.a_fila(ident))
+            if heroe is self.heroe:
+                id_heroe = ident
+            for item in heroe.inventario:
+                datos["items"].append({"id_heroe": ident, "nombre": item.nombre,
+                                       "tipo": item.tipo, "valor": item.valor,
+                                       "consumible": int(item.consumible)})
+        mazmorras = []
+        for exploracion in self.exploraciones:
+            mazmorra = exploracion["mazmorra"]
+            if mazmorra not in mazmorras:
+                mazmorras.append(mazmorra)
+        if self.mazmorra is not None and self.mazmorra not in mazmorras:
+            mazmorras.append(self.mazmorra)
+        for ident, mazmorra in enumerate(mazmorras, 1):
+            filas = mazmorra.datos_csv(ident)
+            for nombre in ("mazmorras", "salas", "rutas"):
+                datos[nombre].extend(filas[nombre])
+        id_mazmorra = mazmorras.index(self.mazmorra) + 1 if self.mazmorra is not None else 0
+        reportes = [{"heroe": self.heroe.nombre if self.heroe is not None else "",
+                     "clase": self.heroe.rol if self.heroe is not None else "",
+                     "resultado": "actual", "nivel": self.heroe.nivel if self.heroe is not None else 0,
+                     "estadisticas": self.estadisticas, "mazmorra": self.mazmorra}]
+        reportes.extend(self.exploraciones)
+        for ident, reporte in enumerate(reportes):
+            mazmorra = reporte["mazmorra"]
+            fila = {"id_partida": ident, "heroe": reporte["heroe"],
+                    "clase": reporte["clase"], "resultado": reporte["resultado"],
+                    "nivel": reporte["nivel"],
+                    "id_mazmorra": mazmorras.index(mazmorra) + 1 if mazmorra is not None else 0}
+            fila.update(reporte["estadisticas"].a_fila())
+            datos["partidas"].append(fila)
+            for evento in reporte["estadisticas"].historial:
+                registro = {"id_partida": ident}
+                registro.update(evento)
+                datos["eventos"].append(registro)
+        for clase in vic_clase:
+            datos["clases"].append({"clase": clase, "jug": vic_clase[clase]["jug"],
+                                    "vic": vic_clase[clase]["vic"]})
+        datos["control"] = [{"id_heroe": id_heroe, "id_mazmorra": id_mazmorra,
+                             "dificultad": self.__dificultad,
+                             "en_curso": int(self.__en_curso),
+                             "oro_inicial": self.__oro_inicial,
+                             "usos_iniciales": self.__usos_iniciales}]
+        try:
+            self.__archivos.guardar(datos)
+        except OSError:
+            print("No se pudieron guardar los CSV. Revisa la carpeta y sus permisos.")
+            return False
+        print("Partida e historial guardados en CSV.")
+        return True
+
+    def cargar(self):
+        try:
+            datos = self.__archivos.cargar()
+            if datos is None:
+                print("No hay una partida guardada todavia.")
+                return False
+            self.restaurar(datos)
+        except (OSError, ValueError, KeyError):
+            print("No se cargo la partida: faltan archivos o contienen datos invalidos.")
+            return False
+        print("Partida e historial cargados desde CSV.")
+        return True
+
+    def restaurar(self, datos):
+        heroes = {}
+        tipos = {"Guerrero": Guerrero, "Picaro": Picaro, "Mago": Mago}
+        gestor = GestionHeroes()
+        for fila in datos["heroes"]:
+            ident = int(fila["id_heroe"])
+            if ident < 1 or ident in heroes:
+                raise ValueError("Identificador de heroe invalido.")
+            heroe = tipos[fila["clase"]](fila["nombre"])
+            heroe.restaurar(fila)
+            heroes[ident] = heroe
+            gestor.agregar_heroe(heroe)
+        for fila in datos["items"]:
+            if fila["tipo"] == "arma":
+                item = Arma(fila["nombre"])
+            elif fila["tipo"] == "armadura":
+                item = Armadura(fila["nombre"])
+            elif fila["nombre"] == "Pocion de vida":
+                item = PocionVida()
+            elif fila["nombre"] == "Pocion de mana":
+                item = PocionMana()
+            elif fila["nombre"] == "Elixir de fuerza":
+                item = ElixirFuerza()
+            else:
+                raise ValueError("Objeto guardado desconocido.")
+            if (item.tipo != fila["tipo"] or item.valor != int(fila["valor"])
+                    or int(item.consumible) != int(fila["consumible"])):
+                raise ValueError("Datos de objeto invalidos.")
+            heroes[int(fila["id_heroe"])].inventario.append(item)
+        mazmorras = {}
+        for fila in datos["mazmorras"]:
+            ident = int(fila["id_mazmorra"])
+            if ident < 1 or ident in mazmorras:
+                raise ValueError("Identificador de mazmorra invalido.")
+            mazmorra = Mazmorra(int(fila["num_salas"]))
+            salas = [f for f in datos["salas"] if int(f["id_mazmorra"]) == ident]
+            rutas = [f for f in datos["rutas"] if int(f["id_mazmorra"]) == ident]
+            mazmorra.restaurar(fila, salas, rutas)
+            mazmorras[ident] = mazmorra
+        for nombre in ("salas", "rutas"):
+            for fila in datos[nombre]:
+                if int(fila["id_mazmorra"]) not in mazmorras:
+                    raise ValueError("Referencia a mazmorra inexistente.")
+        estadisticas = None
+        exploraciones = []
+        ids_partidas = []
+        for fila in datos["partidas"]:
+            ident = int(fila["id_partida"])
+            if ident < 0 or ident in ids_partidas:
+                raise ValueError("Identificador de partida invalido.")
+            ids_partidas.append(ident)
+            eventos = [f for f in datos["eventos"] if int(f["id_partida"]) == ident]
+            reporte = Est_Partida()
+            reporte.restaurar(fila, eventos)
+            id_mazmorra = int(fila["id_mazmorra"])
+            mazmorra = mazmorras[id_mazmorra] if id_mazmorra else None
+            if ident == 0:
+                estadisticas = reporte
+            else:
+                if (fila["resultado"] not in ("salida", "derrota", "retirado") or mazmorra is None
+                        or fila["clase"] not in tipos or int(fila["nivel"]) < 1):
+                    raise ValueError("Resultado de exploracion invalido.")
+                exploraciones.append({"heroe": fila["heroe"], "clase": fila["clase"],
+                                       "resultado": fila["resultado"], "nivel": int(fila["nivel"]),
+                                       "estadisticas": reporte, "mazmorra": mazmorra})
+        if estadisticas is None:
+            raise ValueError("Falta el reporte de la partida actual.")
+        for fila in datos["eventos"]:
+            if int(fila["id_partida"]) not in ids_partidas:
+                raise ValueError("Historial de partida incompleto.")
+        clases = {}
+        for fila in datos["clases"]:
+            clase = fila["clase"]
+            jugados, victorias = int(fila["jug"]), int(fila["vic"])
+            if clase not in tipos or clase in clases or not 0 <= victorias <= jugados:
+                raise ValueError("Estadisticas por clase invalidas.")
+            clases[clase] = {"jug": jugados, "vic": victorias}
+        if len(clases) != 3:
+            raise ValueError("Faltan clases de heroe.")
+        fila = datos["control"][0]
+        id_heroe, id_mazmorra = int(fila["id_heroe"]), int(fila["id_mazmorra"])
+        heroe = heroes[id_heroe] if id_heroe else None
+        mazmorra = mazmorras[id_mazmorra] if id_mazmorra else None
+        en_curso = int(fila["en_curso"])
+        oro_inicial, usos_iniciales = int(fila["oro_inicial"]), int(fila["usos_iniciales"])
+        if en_curso not in (0, 1) or oro_inicial < 0 or usos_iniciales < 0:
+            raise ValueError("Control de partida invalido.")
+        if en_curso and (heroe is None or mazmorra is None or heroe.vida == 0
+                         or mazmorra.completada or usos_iniciales > heroe.items_usados):
+            raise ValueError("Partida en curso invalida.")
+        self.__gestor = gestor
+        self.__heroe = heroe
+        self.__mazmorra = mazmorra
+        self.__dificultad = fila["dificultad"]
+        self.__estadisticas = estadisticas
+        self.__exploraciones = exploraciones
+        self.__en_curso = bool(en_curso)
+        self.__oro_inicial = oro_inicial
+        self.__usos_iniciales = usos_iniciales
+        for clase in clases:
+            vic_clase[clase]["jug"] = clases[clase]["jug"]
+            vic_clase[clase]["vic"] = clases[clase]["vic"]
+
     def menu(self):
         while True:
             print("\n==============================================")
@@ -1045,9 +1438,15 @@ class Partida:
             print("2. Reportes de heroes (Historial)")
             print("3. Salir")
             print("4. Historial de exploraciones")
-            opcion = input("Ingrese una opcion (1-4): ").strip()
+            print("5. Guardar partida")
+            print("6. Continuar partida")
+            print("7. Cargar ultima partida guardada")
+            opcion = input("Ingrese una opcion (1-7): ").strip()
 
             if opcion == "1":
+                if self.__en_curso:
+                    print("Primero continua o finaliza la exploracion pendiente.")
+                    continue
                 self.crear_personaje()
 
                 print("\nElija su dificultad:")
@@ -1057,40 +1456,7 @@ class Partida:
                 dif = input("Ingrese la dificultad (1-3): ").strip()
                 self.crear_mazmorra(dif)
 
-                while True:
-                    if self.heroe not in self.gestor.heroes:
-                        break
-
-                    print("\n--- PREPARACION ANTES DE ENTRAR ---")
-                    print("1. Ir a la Tienda (comprar items)")
-                    print("2. Ver inventario")
-                    print("3. Entrar a la mazmorra (Comenzar exploracion)")
-                    print("4. Editar nombre del heroe")
-                    print("5. Eliminar heroe y volver")
-                    print("6. Volver al menu principal")
-                    sub_opc = input("Seleccione una opcion (1-6): ").strip()
-
-                    if sub_opc == "1":
-                        self.tienda()
-                    elif sub_opc == "2":
-                        self.ver_inventario()
-                    elif sub_opc == "3":
-                        print("\n[!] Entrando a las profundidades de la mazmorra!")
-                        self.exp_mazmorra()
-                        if self.heroe.vida <= 0 or self.mazmorra.completada:
-                            break
-                        print(f"\nRegresas a salvo a la villa con {self.heroe.oro} monedas de oro.")
-                        self.crear_mazmorra(self.__dificultad)
-                    elif sub_opc == "4":
-                        self.gestor.editar_heroe(self.heroe.nombre)
-                    elif sub_opc == "5":
-                        exito = self.gestor.eliminar_heroe(self.heroe.nombre)
-                        if exito:
-                            break
-                    elif sub_opc == "6":
-                        break
-                    else:
-                        print("Opcion invalida.")
+                self.preparar()
 
             elif opcion == "2":
                 self.gestor.listar_heroes()
@@ -1098,11 +1464,76 @@ class Partida:
             elif opcion == "4":
                 self.ver_historial()
 
+            elif opcion == "5":
+                self.guardar()
+            elif opcion == "6":
+                self.continuar()
+            elif opcion == "7":
+                self.cargar()
             elif opcion == "3":
-                print("\nSaliendo del juego...")
-                break
+                if self.guardar():
+                    print("\nSaliendo del juego...")
+                    break
             else:
                 print("Opcion invalida, intente de nuevo.")
+
+    def continuar(self):
+        if self.heroe is None or self.mazmorra is None:
+            print("No hay una partida preparada. Elige Jugar.")
+            return
+        if self.heroe.vida == 0 or self.mazmorra.completada:
+            print("La exploracion termino. Puedes iniciar una nueva.")
+            return
+        if self.__en_curso:
+            self.exp_mazmorra()
+        else:
+            self.preparar()
+
+    def preparar(self):
+        while True:
+            if self.heroe not in self.gestor.heroes:
+                break
+
+            print("\n--- PREPARACION ANTES DE ENTRAR ---")
+            print("1. Ir a la Tienda (comprar items)")
+            print("2. Ver inventario")
+            print("3. Entrar a la mazmorra (Comenzar exploracion)")
+            print("4. Editar nombre del heroe")
+            print("5. Eliminar heroe y volver")
+            print("6. Volver al menu principal")
+            print("7. Guardar y volver al menu principal")
+            sub_opc = input("Seleccione una opcion (1-7): ").strip()
+
+            if sub_opc == "1":
+                self.tienda()
+            elif sub_opc == "2":
+                self.ver_inventario()
+            elif sub_opc == "3":
+                print("\n[!] Entrando a las profundidades de la mazmorra!")
+                self.exp_mazmorra()
+                if self.__en_curso:
+                    break
+                if self.heroe.vida <= 0 or self.mazmorra.completada:
+                    break
+                print(f"\nRegresas a salvo a la villa con {self.heroe.oro} monedas de oro.")
+                self.crear_mazmorra(self.__dificultad)
+            elif sub_opc == "4":
+                self.gestor.editar_heroe(self.heroe.nombre)
+            elif sub_opc == "5":
+                exito = self.gestor.eliminar_heroe(self.heroe.nombre)
+                if exito:
+                    self.__heroe = None
+                    self.__mazmorra = None
+                    self.__estadisticas = Est_Partida()
+                    break
+            elif sub_opc == "6":
+                break
+            elif sub_opc == "7":
+                if self.guardar():
+                    break
+            else:
+                print("Opcion invalida.")
+
 
     def ver_historial(self):
         if not self.exploraciones:
@@ -1140,6 +1571,8 @@ class Partida:
             print("Opcion invalida, se asigna Guerrero por defecto.")
             self.__heroe = Guerrero(nombre)
 
+        self.__en_curso = False
+        self.__estadisticas = Est_Partida()
         self.gestor.agregar_heroe(self.heroe)
 
         print(f"\nHeroe '{self.heroe.nombre}' creado con exito como {self.heroe.rol}!")
@@ -1159,6 +1592,7 @@ class Partida:
             num_salas = 11
 
         self.__mazmorra = Mazmorra(num_salas)
+        self.__en_curso = False
         print(f"Mazmorra generada con {num_salas} salas.")
 
     def tienda(self):
@@ -1229,9 +1663,13 @@ class Partida:
         print("||    INICIANDO EXPLORACION DE LA MAZMORRA! ||")
         print("==============================================")
 
-        self.__estadisticas = Est_Partida()
-        oro_inicial = self.heroe.oro
-        usos_iniciales = self.heroe.items_usados
+        if not self.__en_curso:
+            self.__estadisticas = Est_Partida()
+            self.__oro_inicial = self.heroe.oro
+            self.__usos_iniciales = self.heroe.items_usados
+            self.__en_curso = True
+        oro_inicial = self.__oro_inicial
+        usos_iniciales = self.__usos_iniciales
         res = "retirado"
 
         while not self.mazmorra.completada and self.heroe.vida > 0:
@@ -1241,7 +1679,8 @@ class Partida:
             print("3. Ver inventario")
             print("4. Usar consumible")
             print("5. Retirarse de la mazmorra")
-            opc = input("Seleccione una opcion (1-5): ").strip()
+            print("6. Guardar y volver al menu principal")
+            opc = input("Seleccione una opcion (1-6): ").strip()
 
             if opc == "1":
                 vida_antes = self.heroe.vida
@@ -1293,9 +1732,13 @@ class Partida:
                     print("\nDecides retirarte de la mazmorra con vida.")
                     res = "retirado"
                     break
+            elif opc == "6":
+                if self.guardar():
+                    return
             else:
                 print("Opcion invalida.")
 
+        self.__en_curso = False
         self.estadisticas.oro_total = max(0, self.heroe.oro - oro_inicial)
         self.estadisticas.items_uso = self.heroe.items_usados - usos_iniciales
         self.estadisticas.calc_report(self.heroe)
@@ -1307,7 +1750,8 @@ class Partida:
             "clase": self.heroe.rol,
             "resultado": res,
             "nivel": self.heroe.nivel,
-            "estadisticas": self.estadisticas
+            "estadisticas": self.estadisticas,
+            "mazmorra": self.mazmorra
         })
         self.heroe.partidas_jugadas += 1
         self.heroe.total_salas += self.estadisticas.salas_exp
@@ -1322,4 +1766,5 @@ class Partida:
 
 if __name__ == "__main__":
     juego = Partida()
+    juego.cargar()
     juego.menu()

@@ -1,2 +1,13 @@
 __pycache__/
 *.py[cod]
+
+.venv/
+/heroes.csv
+/items.csv
+/mazmorras.csv
+/salas.csv
+/rutas.csv
+/partidas.csv
+/eventos.csv
+/clases.csv
+/control.csv
