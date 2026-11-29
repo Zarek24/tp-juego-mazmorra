@@ -9,6 +9,7 @@ class Heroe {
   -__items_usados
   -__consumos
   -__partidas_jugadas
+  -__victorias
   -__total_salas
   -__total_oro
   -__ultimo_resultado
@@ -31,6 +32,7 @@ class Heroe {
   +inventario
   +items_usados
   +partidas_jugadas
+  +victorias
   +total_salas
   +total_oro
   +ultimo_resultado
@@ -125,6 +127,7 @@ class GestionHeroes {
   +eliminar_heroe(nombre)
 }
 class Sala {
+  <<abstract>>
   -__num
   -__tipo
   -__dif
@@ -135,6 +138,31 @@ class Sala {
   +visitada
   +__init__(num, tipo, dif)
   +ver_sala()
+  +aplicar_efecto(heroe)*
+}
+class SalaDescanso {
+  +__init__(num, dif)
+  +aplicar_efecto(heroe)
+}
+class SalaTrampa {
+  +__init__(num, dif)
+  +aplicar_efecto(heroe)
+}
+class SalaTesoro {
+  +__init__(num, dif)
+  +aplicar_efecto(heroe)
+}
+class SalaMonstruo {
+  +__init__(num, dif)
+  +aplicar_efecto(heroe)
+}
+class SalaSalida {
+  +__init__(num, dif)
+  +aplicar_efecto(heroe)
+}
+class SalaPendiente {
+  +__init__(num, dif)
+  +aplicar_efecto(heroe)
 }
 class Mazmorra {
   -__num_salas
@@ -152,11 +180,6 @@ class Mazmorra {
   +reiniciar()
   +prox_sala()
   +elegir_camino()
-  +sala_desc(sala, heroe)
-  +sala_trampa(sala, heroe)
-  +sala_tesoro(sala, heroe)
-  +sala_monst(sala, heroe)
-  +evento_sala(sala, heroe)
   +expl_sala(heroe)
   +datos_csv(ident)
   +restaurar(fila, salas, rutas)
@@ -260,6 +283,8 @@ class Partida {
   +menu()
   +continuar()
   +preparar()
+  +tabla_ranking()
+  +ver_ranking()
   +tablas_reportes()
   +ver_reportes()
   +ver_graficos()
@@ -280,6 +305,12 @@ Item <|-- PocionMana
 Item <|-- ElixirFuerza
 Item <|-- Arma
 Item <|-- Armadura
+Sala <|-- SalaDescanso
+Sala <|-- SalaTrampa
+Sala <|-- SalaTesoro
+Sala <|-- SalaMonstruo
+Sala <|-- SalaSalida
+Sala <|-- SalaPendiente
 Monstruo <|-- Gato
 Monstruo <|-- Payaso
 Monstruo <|-- Zombies
@@ -294,7 +325,8 @@ GestionHeroes "1" o-- "0..*" Heroe : heroes
 Heroe "1" o-- "0..*" Item : inventario
 Mazmorra "1" *-- "10..*" Sala : salas
 Mazmorra ..> Heroe : explora con
-Mazmorra ..> Monstruo : genera encuentros
+SalaMonstruo ..> Monstruo : genera encuentro
+Sala ..> Heroe : aplica efecto
 Heroe ..> Monstruo : ataca
 Monstruo ..> Heroe : habilidad
 Item ..> Heroe : aplica efecto

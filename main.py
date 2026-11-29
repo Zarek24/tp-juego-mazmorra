@@ -565,13 +565,19 @@ class GestionHeroes:
         return False
 
 
-class Sala:
+class Sala(ABC):
     def __init__(self, num, tipo, dif):
+        if type(num) != int or num < 1:
+            raise ValueError("Numero de sala invalido.")
+        if tipo not in ("pendiente", "descanso", "trampa", "tesoro", "monstruo", "salida"):
+            raise ValueError("Tipo de sala invalido.")
+        dificultades = (0,) if tipo == "salida" else (1, 2, 3)
+        if type(dif) != int or dif not in dificultades:
+            raise ValueError("Dificultad de sala invalida.")
         self.__num = num
-        self.__tipo = "pendiente"
+        self.__tipo = tipo
         self.__dif = dif
         self.__visitada = False
-        self.tipo = tipo
 
     @property
     def num(self):
@@ -580,17 +586,6 @@ class Sala:
     @property
     def tipo(self):
         return self.__tipo
-
-    @tipo.setter
-    def tipo(self, valor):
-        tipos = [
-            "pendiente", "descanso", "trampa",
-            "tesoro", "monstruo", "salida"
-        ]
-        if valor in tipos:
-            self.__tipo = valor
-        else:
-            raise ValueError("Tipo de sala invalido.")
 
     @property
     def dif(self):
@@ -617,6 +612,107 @@ class Sala:
             print("Visitada: Si")
         else:
             print("Visitada: No")
+
+    @abstractmethod
+    def aplicar_efecto(self, heroe):
+        pass
+
+
+class SalaDescanso(Sala):
+    def __init__(self, num, dif):
+        super().__init__(num, "descanso", dif)
+
+    def aplicar_efecto(self, heroe):
+        print("\nSala de descanso. El lugar resulta ser seguro y decides descansar.")
+
+        vida_rec = random.randint(10, 20)
+        vida_ant = heroe.vida
+        heroe.vida += vida_rec
+        vida_real = heroe.vida - vida_ant
+
+        print(f"\nRecuperaste {vida_real} puntos de vida.")
+        print(f"Vida actual: {heroe.vida}/{heroe.vida_max}")
+
+        heroe.recuperar_mana()
+        return "descanso", "", 0
+
+
+class SalaTrampa(Sala):
+    def __init__(self, num, dif):
+        super().__init__(num, "trampa", dif)
+
+    def aplicar_efecto(self, heroe):
+        print("\nCaiste en una trampa.")
+
+        danio = random.randint(5, 10) * self.dif
+        heroe.vida -= danio
+
+        print(f"\nPierdes {danio} puntos de vida.")
+        print(f"Vida actual: {heroe.vida}/{heroe.vida_max}")
+
+        if heroe.vida == 0:
+            print("\nEl heroe ha sido derrotado.")
+        return "trampa", "", danio
+
+
+class SalaTesoro(Sala):
+    def __init__(self, num, dif):
+        super().__init__(num, "tesoro", dif)
+
+    def aplicar_efecto(self, heroe):
+        print("\nEncontraste un tesoro.")
+
+        oro_gan = random.randint(10, 30) * self.dif
+        heroe.oro += oro_gan
+
+        print(f"\nObtienes {oro_gan} monedas de oro.")
+        print(f"Oro actual: {heroe.oro}")
+
+        if random.randint(1, 100) <= 50:
+            pocion = PocionVida()
+            heroe.inventario.append(pocion)
+
+            print(f"[BOTIN] Ademas encontraste una '{pocion.nombre}' en el cofre!")
+        return "tesoro", "", 0
+
+
+class SalaMonstruo(Sala):
+    def __init__(self, num, dif):
+        super().__init__(num, "monstruo", dif)
+
+    def aplicar_efecto(self, heroe):
+        print("\nAparece un monstruo de las sombras.")
+        print(f"\nDificultad del enemigo: {self.dif}")
+
+        monstruo = generarMonstruo(self.dif)
+        return iniciarcombate(heroe, monstruo)
+
+
+class SalaSalida(Sala):
+    def __init__(self, num, dif=0):
+        super().__init__(num, "salida", dif)
+
+    def aplicar_efecto(self, heroe):
+        print("\nDespues de un largo recorrido, observas una enorme puerta iluminada.")
+        print("Mazmorra completada.")
+        return "salida", "", 0
+
+
+class SalaPendiente(Sala):
+    def __init__(self, num, dif):
+        super().__init__(num, "pendiente", dif)
+
+    def aplicar_efecto(self, heroe):
+        raise ValueError("Primero elige un camino para descubrir la sala.")
+
+
+def crear_sala(num, tipo, dif):
+    clases = {"pendiente": SalaPendiente, "descanso": SalaDescanso,
+              "trampa": SalaTrampa, "tesoro": SalaTesoro,
+              "monstruo": SalaMonstruo, "salida": SalaSalida}
+    if tipo not in clases:
+        raise ValueError("Tipo de sala invalido.")
+    return clases[tipo](num, dif)
 
 
 class Mazmorra:
@@ -690,10 +786,10 @@ class Mazmorra:
             else:
                 dif = 3
 
-            nueva_sala = Sala(i, "pendiente", dif)
+            nueva_sala = SalaPendiente(i, dif)
             self.__salas.append(nueva_sala)
 
-        salida = Sala(self.__num_salas, "salida", 0)
+        salida = SalaSalida(self.__num_salas)
         self.__salas.append(salida)
 
     def reiniciar(self):
@@ -741,100 +837,27 @@ class Mazmorra:
             else:
                 print("Opcion invalida. Ingrese 1 o 2.")
 
-    def sala_desc(self, sala, heroe):
-        print("\nSala de descanso. El lugar resulta ser seguro y decides descansar.")
-
-        vida_rec = random.randint(10, 20)
-        vida_ant = heroe.vida
-        heroe.vida += vida_rec
-        vida_real = heroe.vida - vida_ant
-
-        print(f"\nRecuperaste {vida_real} puntos de vida.")
-        print(f"Vida actual: {heroe.vida}/{heroe.vida_max}")
-
-        heroe.recuperar_mana()
-
-    def sala_trampa(self, sala, heroe):
-        print("\nCaiste en una trampa.")
-
-        danio = random.randint(5, 10) * sala.dif
-        heroe.vida -= danio
-
-        print(f"\nPierdes {danio} puntos de vida.")
-        print(f"Vida actual: {heroe.vida}/{heroe.vida_max}")
-
-        if heroe.vida == 0:
-            print("\nEl heroe ha sido derrotado.")
-
-        return danio
-
-    def sala_tesoro(self, sala, heroe):
-        print("\nEncontraste un tesoro.")
-
-        oro_gan = random.randint(10, 30) * sala.dif
-        heroe.oro += oro_gan
-
-        print(f"\nObtienes {oro_gan} monedas de oro.")
-        print(f"Oro actual: {heroe.oro}")
-
-        if random.randint(1, 100) <= 50:
-            pocion = PocionVida()
-            heroe.inventario.append(pocion)
-
-            print(f"[BOTIN] Ademas encontraste una '{pocion.nombre}' en el cofre!")
-
-    def sala_monst(self, sala, heroe):
-        print("\nAparece un monstruo de las sombras.")
-        print(f"\nDificultad del enemigo: {sala.dif}")
-
-        monstruo = generarMonstruo(sala.dif)
-        res, nom_m, dano_m = iniciarcombate(heroe, monstruo)
-
-        return res, nom_m, dano_m
-
-    def evento_sala(self, sala, heroe):
-        if sala.tipo == "descanso":
-            self.sala_desc(sala, heroe)
-            return "descanso", "", 0
-
-        elif sala.tipo == "trampa":
-            dano_t = self.sala_trampa(sala, heroe)
-            return "trampa", "", dano_t
-
-        elif sala.tipo == "tesoro":
-            self.sala_tesoro(sala, heroe)
-            return "tesoro", "", 0
-
-        elif sala.tipo == "monstruo":
-            return self.sala_monst(sala, heroe)
-
-        return "sin_evento", "", 0
 
     def expl_sala(self, heroe):
         if heroe.vida == 0:
             print("El heroe ha sido derrotado y no puede explorar.")
             return "fin", "", 0
-
         sala = self.prox_sala()
-
         if sala is None:
             return "fin", "", 0
-
-        sala.visitada = True
         print(f"\nSala {sala.num} de {self.num_salas}")
-
-        if sala.tipo == "salida":
-            print("\nDespues de un largo recorrido, observas una enorme puerta iluminada.")
-            print("Mazmorra completada.")
+        if isinstance(sala, SalaPendiente):
+            print(f"\nDificultad de la zona: {sala.dif}")
+            tipo = self.elegir_camino()
+            sala = crear_sala(sala.num, tipo, sala.dif)
+            self.__salas[self.pos_actual - 1] = sala
+            print("\nHas elegido continuar por ese camino.")
+        sala.visitada = True
+        resultado = sala.aplicar_efecto(heroe)
+        if resultado[0] == "salida":
             self.completada = True
-            return "salida", "", 0
+        return resultado
 
-        print(f"\nDificultad de la zona: {sala.dif}")
-
-        tipo = self.elegir_camino()
-        sala.tipo = tipo
-        print("\nHas elegido continuar por ese camino.")
-        return self.evento_sala(sala, heroe)
     def datos_csv(self, ident):
         salas = []
         for sala in self.__salas:
@@ -867,8 +890,10 @@ class Mazmorra:
                 raise ValueError("Falta la salida de la mazmorra.")
             if numero != self.num_salas and dato["tipo"] == "salida":
                 raise ValueError("La salida debe ser la ultima sala.")
-            sala = Sala(numero, dato["tipo"], int(dato["dif"]))
+            sala = crear_sala(numero, dato["tipo"], int(dato["dif"]))
             sala.visitada = bool(int(dato["visitada"]))
+            if sala.visitada and isinstance(sala, SalaPendiente):
+                raise ValueError("Una sala visitada no puede estar pendiente.")
             nuevas.append(sala)
         nuevas_rutas = []
         for orden, dato in enumerate(rutas):

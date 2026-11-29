@@ -1,7 +1,7 @@
 # UML actual — Las Criptas de Aurora
 
-Modelo de las 21 clases implementadas en `main.py` de la rama
-`avances/trabajo-final` (código de referencia: `09e29b9`). Incluye la persistencia,
+Modelo de las 27 clases implementadas en `main.py` de la rama
+`avances/trabajo-final`, actualizado con salas polimórficas y ranking. Incluye la persistencia,
 los consumos por ítem, los reportes con Pandas y los gráficos con Matplotlib.
 Los diagramas no cambian el programa.
 
@@ -30,7 +30,7 @@ Los constructores `__init__` son operaciones públicas especiales, aunque su
 nombre tenga doble guion bajo. Los diagramas incluyen sus parámetros, omitiendo
 los valores predeterminados y `self`. No se inventan anotaciones de tipo que el
 código no declara. Los atributos heredados se muestran en la clase base.
-Una raya sola indica que esa clase no añade miembros propios en ese apartado.
+Los compartimentos vacíos se omiten; las subclases heredan los miembros de la clase base.
 
 ## 1. Vista general
 
@@ -63,9 +63,14 @@ El nombre exacto de la clase del programa es `Zombies`.
 
 ![Mazmorra y salas](uml-actual/04-mazmorra.svg)
 
-La mazmorra crea y reemplaza sus salas: composición. `Sala` es una clase concreta;
-no existen clases `SalaTrampa`, `SalaTesoro` o `SalaMonstruo` en el programa actual.
+La mazmorra crea y reemplaza sus salas: composición. `Sala` es abstracta y exige
+`aplicar_efecto(heroe)`. `SalaDescanso`, `SalaTrampa`, `SalaTesoro`, `SalaMonstruo`
+y `SalaSalida` implementan su propio efecto. `SalaPendiente` representa una sala
+sin descubrir: al elegir el camino, la fábrica `crear_sala` crea la subclase y
+Mazmorra la incorpora a su colección. Una pendiente no aplica un efecto.
 El constructor permite un mínimo de diez salas; el menú ofrece 11, 15 y 20.
+El tipo es de solo lectura y los CSV reconstruyen las mismas subclases sin
+volver a ejecutar los efectos.
 
 ## 6. Control, estadísticas y persistencia
 
@@ -89,7 +94,8 @@ las exploraciones finalizadas, cada una con su mazmorra y estadísticas.
 | GestionHeroes | Heroe | Agregación, 0..* | `__heroes`; recibe héroes ya creados |
 | Heroe | Item | Agregación, 0..* | `__inventario` |
 | Mazmorra | Sala | Composición, 10..* | `__salas`, creadas dentro de la mazmorra |
-| Mazmorra | Monstruo | Dependencia | Encuentros temporales; no almacena un enemigo permanente |
+| SalaMonstruo | Monstruo | Dependencia | Genera un encuentro temporal; no almacena un enemigo permanente |
+| Sala | Heroe | Dependencia | Contrato aplicar_efecto(heroe) |
 | Heroe y Monstruo | Entre sí | Dependencias | Ataques y habilidades reciben al oponente |
 | Item | Heroe | Dependencia | Parámetro de `aplicar_efecto` |
 | Est_Partida | Sala y Heroe | Dependencias | Recibe parámetros para registrar y presentar resultados |
@@ -100,9 +106,9 @@ expresa quién las crea y reinicia; no afirma que Python borre objetos mientras
 existan otras referencias.
 
 Pandas y Matplotlib son bibliotecas utilizadas por métodos; no son clases propias.
-Los reportes y gráficos están en `Partida`, no existe una clase `ReporteGrafico`.
+Los reportes, gráficos y ranking están en `Partida`, no existe una clase `ReporteGrafico`.
 `vic_clase` y las funciones `pedir_opcion`, `usar_consumible`, `generarMonstruo` e
-`iniciarcombate` están fuera de las clases y por eso no aparecen como tales.
+`iniciarcombate` y `crear_sala` están fuera de las clases y por eso no aparecen como tales.
 No existe una clase `Evento`: el uso de diccionarios sí forma parte del código.
 
 Los archivos de `docs/uml/` pertenecen al diseño anterior del Hito 1 y contienen

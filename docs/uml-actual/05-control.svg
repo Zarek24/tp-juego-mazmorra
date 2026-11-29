@@ -15,58 +15,60 @@
 <!-- Partida -->
 <g id="node1" class="node">
 <title>Partida</title>
-<polygon fill="#cfe2f3" stroke="transparent" points="1,-736 1,-760 201,-760 201,-736 1,-736"/>
-<text text-anchor="start" x="7" y="-746.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">Partida</text>
-<polygon fill="#edf3f8" stroke="transparent" points="1,-712 1,-736 201,-736 201,-712 1,-712"/>
-<text text-anchor="start" x="7" y="-722.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">ATRIBUTOS PRIVADOS</text>
-<polygon fill="#ffffff" stroke="transparent" points="1,-568 1,-712 201,-712 201,-568 1,-568"/>
-<text text-anchor="start" x="7" y="-697.2" font-family="DejaVu Sans" font-size="11.00">&#45; __heroe</text>
-<text text-anchor="start" x="7" y="-685.2" font-family="DejaVu Sans" font-size="11.00">&#45; __mazmorra</text>
-<text text-anchor="start" x="7" y="-673.2" font-family="DejaVu Sans" font-size="11.00">&#45; __dificultad</text>
-<text text-anchor="start" x="7" y="-661.2" font-family="DejaVu Sans" font-size="11.00">&#45; __estadisticas</text>
-<text text-anchor="start" x="7" y="-649.2" font-family="DejaVu Sans" font-size="11.00">&#45; __gestor</text>
-<text text-anchor="start" x="7" y="-637.2" font-family="DejaVu Sans" font-size="11.00">&#45; __exploraciones</text>
-<text text-anchor="start" x="7" y="-625.2" font-family="DejaVu Sans" font-size="11.00">&#45; __raiz_saves</text>
-<text text-anchor="start" x="7" y="-613.2" font-family="DejaVu Sans" font-size="11.00">&#45; __archivos</text>
-<text text-anchor="start" x="7" y="-601.2" font-family="DejaVu Sans" font-size="11.00">&#45; __en_curso</text>
-<text text-anchor="start" x="7" y="-589.2" font-family="DejaVu Sans" font-size="11.00">&#45; __oro_inicial</text>
-<text text-anchor="start" x="7" y="-577.2" font-family="DejaVu Sans" font-size="11.00">&#45; __usos_iniciales</text>
-<polygon fill="#edf3f8" stroke="transparent" points="1,-544 1,-568 201,-568 201,-544 1,-544"/>
-<text text-anchor="start" x="7" y="-554.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">PROPIEDADES PÚBLICAS</text>
-<polygon fill="#ffffff" stroke="transparent" points="1,-460 1,-544 201,-544 201,-460 1,-460"/>
-<text text-anchor="start" x="7" y="-529.2" font-family="DejaVu Sans" font-size="11.00">+ heroe {property R}</text>
-<text text-anchor="start" x="7" y="-517.2" font-family="DejaVu Sans" font-size="11.00">+ mazmorra {property R}</text>
-<text text-anchor="start" x="7" y="-505.2" font-family="DejaVu Sans" font-size="11.00">+ estadisticas {property R}</text>
-<text text-anchor="start" x="7" y="-493.2" font-family="DejaVu Sans" font-size="11.00">+ gestor {property R}</text>
-<text text-anchor="start" x="7" y="-481.2" font-family="DejaVu Sans" font-size="11.00">+ exploraciones {property R}</text>
-<text text-anchor="start" x="7" y="-469.2" font-family="DejaVu Sans" font-size="11.00">+ carpeta_guardado {property R}</text>
-<polygon fill="#edf3f8" stroke="transparent" points="1,-436 1,-460 201,-460 201,-436 1,-436"/>
-<text text-anchor="start" x="7" y="-446.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">OPERACIONES PÚBLICAS</text>
-<polygon fill="#ffffff" stroke="transparent" points="1,-148 1,-436 201,-436 201,-148 1,-148"/>
-<text text-anchor="start" x="7" y="-421.2" font-family="DejaVu Sans" font-size="11.00">+ __init__(carpeta, raiz)</text>
-<text text-anchor="start" x="7" y="-409.2" font-family="DejaVu Sans" font-size="11.00">+ nuevo_guardado()</text>
-<text text-anchor="start" x="7" y="-397.2" font-family="DejaVu Sans" font-size="11.00">+ guardar_como()</text>
-<text text-anchor="start" x="7" y="-385.2" font-family="DejaVu Sans" font-size="11.00">+ elegir_carga()</text>
-<text text-anchor="start" x="7" y="-373.2" font-family="DejaVu Sans" font-size="11.00">+ migrar_antiguo(carpeta)</text>
-<text text-anchor="start" x="7" y="-361.2" font-family="DejaVu Sans" font-size="11.00">+ reporte_actual(resultado)</text>
-<text text-anchor="start" x="7" y="-349.2" font-family="DejaVu Sans" font-size="11.00">+ guardar()</text>
-<text text-anchor="start" x="7" y="-337.2" font-family="DejaVu Sans" font-size="11.00">+ cargar()</text>
-<text text-anchor="start" x="7" y="-325.2" font-family="DejaVu Sans" font-size="11.00">+ restaurar(datos)</text>
-<text text-anchor="start" x="7" y="-313.2" font-family="DejaVu Sans" font-size="11.00">+ menu()</text>
-<text text-anchor="start" x="7" y="-301.2" font-family="DejaVu Sans" font-size="11.00">+ continuar()</text>
-<text text-anchor="start" x="7" y="-289.2" font-family="DejaVu Sans" font-size="11.00">+ preparar()</text>
-<text text-anchor="start" x="7" y="-277.2" font-family="DejaVu Sans" font-size="11.00">+ tablas_reportes()</text>
-<text text-anchor="start" x="7" y="-265.2" font-family="DejaVu Sans" font-size="11.00">+ ver_reportes()</text>
-<text text-anchor="start" x="7" y="-253.2" font-family="DejaVu Sans" font-size="11.00">+ ver_graficos()</text>
-<text text-anchor="start" x="7" y="-241.2" font-family="DejaVu Sans" font-size="11.00">+ graficar(opcion, numero)</text>
-<text text-anchor="start" x="7" y="-229.2" font-family="DejaVu Sans" font-size="11.00">+ ver_historial()</text>
-<text text-anchor="start" x="7" y="-217.2" font-family="DejaVu Sans" font-size="11.00">+ crear_personaje()</text>
-<text text-anchor="start" x="7" y="-205.2" font-family="DejaVu Sans" font-size="11.00">+ crear_mazmorra(dificultad)</text>
-<text text-anchor="start" x="7" y="-193.2" font-family="DejaVu Sans" font-size="11.00">+ tienda()</text>
-<text text-anchor="start" x="7" y="-181.2" font-family="DejaVu Sans" font-size="11.00">+ ver_inventario()</text>
-<text text-anchor="start" x="7" y="-169.2" font-family="DejaVu Sans" font-size="11.00">+ usar_item()</text>
-<text text-anchor="start" x="7" y="-157.2" font-family="DejaVu Sans" font-size="11.00">+ exp_mazmorra()</text>
-<polygon fill="none" stroke="black" points="0,-147 0,-761 202,-761 202,-147 0,-147"/>
+<polygon fill="#cfe2f3" stroke="transparent" points="1,-748 1,-772 201,-772 201,-748 1,-748"/>
+<text text-anchor="start" x="7" y="-758.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">Partida</text>
+<polygon fill="#edf3f8" stroke="transparent" points="1,-724 1,-748 201,-748 201,-724 1,-724"/>
+<text text-anchor="start" x="7" y="-734.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">ATRIBUTOS PRIVADOS</text>
+<polygon fill="#ffffff" stroke="transparent" points="1,-580 1,-724 201,-724 201,-580 1,-580"/>
+<text text-anchor="start" x="7" y="-709.2" font-family="DejaVu Sans" font-size="11.00">&#45; __heroe</text>
+<text text-anchor="start" x="7" y="-697.2" font-family="DejaVu Sans" font-size="11.00">&#45; __mazmorra</text>
+<text text-anchor="start" x="7" y="-685.2" font-family="DejaVu Sans" font-size="11.00">&#45; __dificultad</text>
+<text text-anchor="start" x="7" y="-673.2" font-family="DejaVu Sans" font-size="11.00">&#45; __estadisticas</text>
+<text text-anchor="start" x="7" y="-661.2" font-family="DejaVu Sans" font-size="11.00">&#45; __gestor</text>
+<text text-anchor="start" x="7" y="-649.2" font-family="DejaVu Sans" font-size="11.00">&#45; __exploraciones</text>
+<text text-anchor="start" x="7" y="-637.2" font-family="DejaVu Sans" font-size="11.00">&#45; __raiz_saves</text>
+<text text-anchor="start" x="7" y="-625.2" font-family="DejaVu Sans" font-size="11.00">&#45; __archivos</text>
+<text text-anchor="start" x="7" y="-613.2" font-family="DejaVu Sans" font-size="11.00">&#45; __en_curso</text>
+<text text-anchor="start" x="7" y="-601.2" font-family="DejaVu Sans" font-size="11.00">&#45; __oro_inicial</text>
+<text text-anchor="start" x="7" y="-589.2" font-family="DejaVu Sans" font-size="11.00">&#45; __usos_iniciales</text>
+<polygon fill="#edf3f8" stroke="transparent" points="1,-556 1,-580 201,-580 201,-556 1,-556"/>
+<text text-anchor="start" x="7" y="-566.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">PROPIEDADES PÚBLICAS</text>
+<polygon fill="#ffffff" stroke="transparent" points="1,-472 1,-556 201,-556 201,-472 1,-472"/>
+<text text-anchor="start" x="7" y="-541.2" font-family="DejaVu Sans" font-size="11.00">+ heroe {property R}</text>
+<text text-anchor="start" x="7" y="-529.2" font-family="DejaVu Sans" font-size="11.00">+ mazmorra {property R}</text>
+<text text-anchor="start" x="7" y="-517.2" font-family="DejaVu Sans" font-size="11.00">+ estadisticas {property R}</text>
+<text text-anchor="start" x="7" y="-505.2" font-family="DejaVu Sans" font-size="11.00">+ gestor {property R}</text>
+<text text-anchor="start" x="7" y="-493.2" font-family="DejaVu Sans" font-size="11.00">+ exploraciones {property R}</text>
+<text text-anchor="start" x="7" y="-481.2" font-family="DejaVu Sans" font-size="11.00">+ carpeta_guardado {property R}</text>
+<polygon fill="#edf3f8" stroke="transparent" points="1,-448 1,-472 201,-472 201,-448 1,-448"/>
+<text text-anchor="start" x="7" y="-458.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">OPERACIONES PÚBLICAS</text>
+<polygon fill="#ffffff" stroke="transparent" points="1,-136 1,-448 201,-448 201,-136 1,-136"/>
+<text text-anchor="start" x="7" y="-433.2" font-family="DejaVu Sans" font-size="11.00">+ __init__(carpeta, raiz)</text>
+<text text-anchor="start" x="7" y="-421.2" font-family="DejaVu Sans" font-size="11.00">+ nuevo_guardado()</text>
+<text text-anchor="start" x="7" y="-409.2" font-family="DejaVu Sans" font-size="11.00">+ guardar_como()</text>
+<text text-anchor="start" x="7" y="-397.2" font-family="DejaVu Sans" font-size="11.00">+ elegir_carga()</text>
+<text text-anchor="start" x="7" y="-385.2" font-family="DejaVu Sans" font-size="11.00">+ migrar_antiguo(carpeta)</text>
+<text text-anchor="start" x="7" y="-373.2" font-family="DejaVu Sans" font-size="11.00">+ reporte_actual(resultado)</text>
+<text text-anchor="start" x="7" y="-361.2" font-family="DejaVu Sans" font-size="11.00">+ guardar()</text>
+<text text-anchor="start" x="7" y="-349.2" font-family="DejaVu Sans" font-size="11.00">+ cargar()</text>
+<text text-anchor="start" x="7" y="-337.2" font-family="DejaVu Sans" font-size="11.00">+ restaurar(datos)</text>
+<text text-anchor="start" x="7" y="-325.2" font-family="DejaVu Sans" font-size="11.00">+ menu()</text>
+<text text-anchor="start" x="7" y="-313.2" font-family="DejaVu Sans" font-size="11.00">+ continuar()</text>
+<text text-anchor="start" x="7" y="-301.2" font-family="DejaVu Sans" font-size="11.00">+ preparar()</text>
+<text text-anchor="start" x="7" y="-289.2" font-family="DejaVu Sans" font-size="11.00">+ tabla_ranking()</text>
+<text text-anchor="start" x="7" y="-277.2" font-family="DejaVu Sans" font-size="11.00">+ ver_ranking()</text>
+<text text-anchor="start" x="7" y="-265.2" font-family="DejaVu Sans" font-size="11.00">+ tablas_reportes()</text>
+<text text-anchor="start" x="7" y="-253.2" font-family="DejaVu Sans" font-size="11.00">+ ver_reportes()</text>
+<text text-anchor="start" x="7" y="-241.2" font-family="DejaVu Sans" font-size="11.00">+ ver_graficos()</text>
+<text text-anchor="start" x="7" y="-229.2" font-family="DejaVu Sans" font-size="11.00">+ graficar(opcion, numero)</text>
+<text text-anchor="start" x="7" y="-217.2" font-family="DejaVu Sans" font-size="11.00">+ ver_historial()</text>
+<text text-anchor="start" x="7" y="-205.2" font-family="DejaVu Sans" font-size="11.00">+ crear_personaje()</text>
+<text text-anchor="start" x="7" y="-193.2" font-family="DejaVu Sans" font-size="11.00">+ crear_mazmorra(dificultad)</text>
+<text text-anchor="start" x="7" y="-181.2" font-family="DejaVu Sans" font-size="11.00">+ tienda()</text>
+<text text-anchor="start" x="7" y="-169.2" font-family="DejaVu Sans" font-size="11.00">+ ver_inventario()</text>
+<text text-anchor="start" x="7" y="-157.2" font-family="DejaVu Sans" font-size="11.00">+ usar_item()</text>
+<text text-anchor="start" x="7" y="-145.2" font-family="DejaVu Sans" font-size="11.00">+ exp_mazmorra()</text>
+<polygon fill="none" stroke="black" points="0,-135 0,-773 202,-773 202,-135 0,-135"/>
 </g>
 <!-- GestionHeroes -->
 <g id="node2" class="node">

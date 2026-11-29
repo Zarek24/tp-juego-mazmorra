@@ -157,8 +157,8 @@ Las pruebas se adaptaron al uso de objetos en lugar de diccionarios. El UML y
 las secciones anteriores de diseño todavía describen el modelo del primer hito;
 se deberán actualizar para reflejar las nuevas clases implementadas.
 
-Pendientes para la versión final: clase Evento con historial por turno y salas
-con efectos polimórficos. Los consumos por nombre, las métricas agregadas, el
+Pendientes para la versión final: clase Evento con historial por turno. Las salas
+con efectos polimórficos, los consumos por nombre, las métricas agregadas, el
 ranking y los gráficos ya están implementados.
 
 
@@ -328,7 +328,7 @@ suficientes, muestra un mensaje. Las imágenes se pueden incorporar al informe.
 
 ## UML actualizado
 
-El [diagrama de clases actual](docs/UML.md) representa las 21 clases implementadas,
+El [diagrama de clases actual](docs/UML.md) representa las 27 clases implementadas,
 con los atributos privados, las propiedades públicas y los métodos, incluidos
 el guardado, los reportes y los gráficos. Incluye seis láminas para el informe
 y la presentación: vista general, héroes, ítems, monstruos, mazmorra y control.
@@ -363,3 +363,27 @@ un héroe único y su historial coincide con la cantidad de exploraciones jugada
 Si hay ambigüedad (por ejemplo, nombres duplicados o cambiados), se informa al
 cargar y el contador empieza en cero para registrar las nuevas victorias, sin
 atribuir resultados históricos al personaje equivocado.
+
+## Salas abstractas y efectos polimórficos
+
+`Sala(ABC)` define `aplicar_efecto(heroe)`. Las clases `SalaDescanso`,
+`SalaTrampa`, `SalaTesoro`, `SalaMonstruo` y `SalaSalida` implementan sus propios
+efectos. Mazmorra llama a ese método sin seleccionar el efecto mediante if/elif.
+Las fórmulas, probabilidades y opciones del jugador se mantienen.
+
+`SalaPendiente` representa las habitaciones cuyo evento todavía no se descubre.
+Al elegir un camino, `crear_sala` construye la subclase correspondiente y Mazmorra
+la coloca en su colección, conservando número y dificultad. La sala descubierta
+se marca visitada. La salida existe como `SalaSalida` desde la generación inicial;
+su resultado indica a Mazmorra que la exploración terminó.
+
+Todos los atributos de sala siguen siendo privados. `tipo` es una propiedad de
+solo lectura para evitar que el nombre del tipo contradiga el comportamiento
+del objeto. La fábrica valida el tipo y las dificultades: 0 para salida y 1–3
+para el resto. Una `SalaPendiente` no ejecuta un efecto accidentalmente.
+
+La estructura de `salas.csv` se conserva: `id_mazmorra,num,tipo,dif,visitada`.
+Al cargar, el valor de tipo reconstruye la subclase correcta, incluidas las
+pendientes y la salida; no se ejecutan efectos durante la reconstrucción.
+Un guardado no puede declarar una sala visitada que todavía esté pendiente.
+La composición se mantiene: Mazmorra crea, contiene, descubre y reinicia salas.
