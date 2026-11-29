@@ -32,7 +32,7 @@ class RankingTest(unittest.TestCase):
         self.assertTrue(self.partida.guardar())
 
     def test_sin_heroes_y_opcion_del_menu(self):
-        self.assertTrue(self.partida.tabla_ranking().empty)
+        self.assertTrue(self.partida.gestor.tabla_ranking().empty)
         with patch('builtins.input', side_effect=['10', '3']):
             self.partida.menu()
         self.assertIn('No hay heroes registrados.', self.salida.getvalue())
@@ -48,7 +48,7 @@ class RankingTest(unittest.TestCase):
                 h.registrar_fin(1, oro if i == 0 else 0, 'salida')
             h.nivel = nivel
             self.partida.gestor.agregar_heroe(h)
-        tabla = self.partida.tabla_ranking()
+        tabla = self.partida.gestor.tabla_ranking()
         self.assertEqual(tabla.heroe.tolist(), ['Primero', 'Oro', 'Nivel', 'Ultimo'])
         self.assertEqual(tabla.puesto.tolist(), [1, 2, 3, 4])
         self.assertEqual([h.nombre for h in self.partida.gestor.heroes],
@@ -66,21 +66,21 @@ class RankingTest(unittest.TestCase):
     def test_empates_estables_y_homonimos_no_se_agrupan(self):
         for clase in (Guerrero, Guerrero, Mago):
             self.partida.gestor.agregar_heroe(clase('Igual'))
-        tabla = self.partida.tabla_ranking()
+        tabla = self.partida.gestor.tabla_ranking()
         self.assertEqual(tabla.id_heroe.tolist(), [1, 2, 3])
         self.assertEqual(len(tabla), 3)
-        assert_frame_equal(tabla, self.partida.tabla_ranking())
+        assert_frame_equal(tabla, self.partida.gestor.tabla_ranking())
 
     def test_victoria_persiste_incluso_despues_de_renombrar(self):
         self.victoria_real()
         self.partida.heroe.nombre = 'Nuevo nombre'
         self.partida.guardar()
-        antes = self.partida.tabla_ranking()
+        antes = self.partida.gestor.tabla_ranking()
         otra = Partida(self.carpeta)
         self.assertTrue(otra.cargar())
         self.assertTrue(otra.guardar())
         self.assertTrue(otra.cargar())
-        assert_frame_equal(antes, otra.tabla_ranking())
+        assert_frame_equal(antes, otra.gestor.tabla_ranking())
         self.assertEqual(otra.heroe.victorias, 1)
 
     def test_formato_anterior_recupera_victorias_sin_ambiguedad(self):

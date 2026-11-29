@@ -66,7 +66,7 @@ El nombre exacto de la clase del programa es `Zombies`.
 La mazmorra crea y reemplaza sus salas: composición. `Sala` es abstracta y exige
 `aplicar_efecto(heroe)`. `SalaDescanso`, `SalaTrampa`, `SalaTesoro`, `SalaMonstruo`
 y `SalaSalida` implementan su propio efecto. `SalaPendiente` representa una sala
-sin descubrir: al elegir el camino, la fábrica `crear_sala` crea la subclase y
+sin descubrir: al elegir el camino, la fábrica `Mazmorra.crear_sala` crea la subclase y
 Mazmorra la incorpora a su colección. Una pendiente no aplica un efecto.
 El constructor permite un mínimo de diez salas; el menú ofrece 11, 15 y 20.
 El tipo es de solo lectura y los CSV reconstruyen las mismas subclases sin
@@ -106,9 +106,10 @@ expresa quién las crea y reinicia; no afirma que Python borre objetos mientras
 existan otras referencias.
 
 Pandas y Matplotlib son bibliotecas utilizadas por métodos; no son clases propias.
-Los reportes, gráficos y ranking están en `Partida`, no existe una clase `ReporteGrafico`.
+Los reportes y gráficos están en `Partida`; el ranking está en `GestionHeroes`.
+No existe una clase `ReporteGrafico`.
 `vic_clase` y las funciones `pedir_opcion`, `usar_consumible`, `generarMonstruo` e
-`iniciarcombate` y `crear_sala` están fuera de las clases y por eso no aparecen como tales.
+`iniciarcombate` están fuera de las clases y por eso no aparecen como tales.
 No existe una clase `Evento`: el uso de diccionarios sí forma parte del código.
 
 Los archivos de `docs/uml/` pertenecen al diseño anterior del Hito 1 y contienen

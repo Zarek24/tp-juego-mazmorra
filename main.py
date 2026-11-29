@@ -545,6 +545,24 @@ class GestionHeroes:
                 print("Estado: Registrado (sin incursiones en mazmorra)")
         print("---------------------------------------------------------")
 
+    def tabla_ranking(self):
+        filas = [{"id_heroe": ident, "heroe": h.nombre, "clase": h.rol,
+                  "victorias": h.victorias, "nivel": h.nivel, "oro_acumulado": h.total_oro}
+                 for ident, h in enumerate(self.heroes, 1)]
+        tabla = pd.DataFrame(filas, columns=["id_heroe", "heroe", "clase", "victorias",
+                                            "nivel", "oro_acumulado"])
+        tabla = tabla.sort_values(["victorias", "nivel", "oro_acumulado"],
+                                  ascending=False, kind="stable").reset_index(drop=True)
+        tabla.insert(0, "puesto", range(1, len(tabla) + 1))
+        return tabla
+
+    def ver_ranking(self):
+        print("\n--- RANKING DE HEROES DEL GUARDADO ACTUAL ---")
+        print("Orden: victorias de mazmorra, nivel y oro acumulado (de mayor a menor).")
+        print("Los empates conservan el orden de registro. La columna ID distingue homonimos.")
+        tabla = self.tabla_ranking()
+        print("No hay heroes registrados." if tabla.empty else tabla.to_string(index=False))
+
     def editar_heroe(self, nombre):
         for heroe in self.heroes:
             if heroe.nombre == nombre:
@@ -645,7 +663,9 @@ class SalaTrampa(Sala):
         print("\nCaiste en una trampa.")
 
         danio = random.randint(5, 10) * self.dif
+        vida_ant = heroe.vida
         heroe.vida -= danio
+        danio = vida_ant - heroe.vida
 
         print(f"\nPierdes {danio} puntos de vida.")
         print(f"Vida actual: {heroe.vida}/{heroe.vida_max}")
@@ -706,15 +726,6 @@ class SalaPendiente(Sala):
         raise ValueError("Primero elige un camino para descubrir la sala.")
 
 
-def crear_sala(num, tipo, dif):
-    clases = {"pendiente": SalaPendiente, "descanso": SalaDescanso,
-              "trampa": SalaTrampa, "tesoro": SalaTesoro,
-              "monstruo": SalaMonstruo, "salida": SalaSalida}
-    if tipo not in clases:
-        raise ValueError("Tipo de sala invalido.")
-    return clases[tipo](num, dif)
-
-
 class Mazmorra:
     def __init__(self, num_salas):
         if type(num_salas) != int or num_salas < 10:
@@ -770,6 +781,14 @@ class Mazmorra:
         while len(self.__rutas) < 20:
             self.__rutas.append({"der": "Camino oscuro.", "izq": "Camino humedo.", "der1": "descanso", "der2": "trampa", "izq1": "tesoro", "izq2": "monstruo"})
 
+    def crear_sala(self, num, tipo, dif):
+        clases = {"pendiente": SalaPendiente, "descanso": SalaDescanso,
+                  "trampa": SalaTrampa, "tesoro": SalaTesoro,
+                  "monstruo": SalaMonstruo, "salida": SalaSalida}
+        if tipo not in clases:
+            raise ValueError("Tipo de sala invalido.")
+        return clases[tipo](num, dif)
+
     def gen_mazmorra(self):
         self.__salas = []
         self.__pos_actual = 0
@@ -786,10 +805,10 @@ class Mazmorra:
             else:
                 dif = 3
 
-            nueva_sala = SalaPendiente(i, dif)
+            nueva_sala = self.crear_sala(i, "pendiente", dif)
             self.__salas.append(nueva_sala)
 
-        salida = SalaSalida(self.__num_salas)
+        salida = self.crear_sala(self.__num_salas, "salida", 0)
         self.__salas.append(salida)
 
     def reiniciar(self):
@@ -849,7 +868,7 @@ class Mazmorra:
         if isinstance(sala, SalaPendiente):
             print(f"\nDificultad de la zona: {sala.dif}")
             tipo = self.elegir_camino()
-            sala = crear_sala(sala.num, tipo, sala.dif)
+            sala = self.crear_sala(sala.num, tipo, sala.dif)
             self.__salas[self.pos_actual - 1] = sala
             print("\nHas elegido continuar por ese camino.")
         sala.visitada = True
@@ -890,7 +909,7 @@ class Mazmorra:
                 raise ValueError("Falta la salida de la mazmorra.")
             if numero != self.num_salas and dato["tipo"] == "salida":
                 raise ValueError("La salida debe ser la ultima sala.")
-            sala = crear_sala(numero, dato["tipo"], int(dato["dif"]))
+            sala = self.crear_sala(numero, dato["tipo"], int(dato["dif"]))
             sala.visitada = bool(int(dato["visitada"]))
             if sala.visitada and isinstance(sala, SalaPendiente):
                 raise ValueError("Una sala visitada no puede estar pendiente.")
@@ -1655,7 +1674,7 @@ class Partida:
             elif opcion == "9":
                 self.ver_graficos()
             elif opcion == "10":
-                self.ver_ranking()
+                self.gestor.ver_ranking()
             elif opcion == "3":
                 if not self.gestor.heroes and not self.exploraciones and self.mazmorra is None:
                     print("\nSaliendo del juego...")
@@ -1721,24 +1740,6 @@ class Partida:
             else:
                 print("Opcion invalida.")
 
-
-    def tabla_ranking(self):
-        filas = [{"id_heroe": ident, "heroe": h.nombre, "clase": h.rol,
-                  "victorias": h.victorias, "nivel": h.nivel, "oro_acumulado": h.total_oro}
-                 for ident, h in enumerate(self.gestor.heroes, 1)]
-        tabla = pd.DataFrame(filas, columns=["id_heroe", "heroe", "clase", "victorias",
-                                            "nivel", "oro_acumulado"])
-        tabla = tabla.sort_values(["victorias", "nivel", "oro_acumulado"],
-                                  ascending=False, kind="stable").reset_index(drop=True)
-        tabla.insert(0, "puesto", range(1, len(tabla) + 1))
-        return tabla
-
-    def ver_ranking(self):
-        print("\n--- RANKING DE HEROES DEL GUARDADO ACTUAL ---")
-        print("Orden: victorias de mazmorra, nivel y oro acumulado (de mayor a menor).")
-        print("Los empates conservan el orden de registro. La columna ID distingue homonimos.")
-        tabla = self.tabla_ranking()
-        print("No hay heroes registrados." if tabla.empty else tabla.to_string(index=False))
 
     def tablas_reportes(self):
         partidas, eventos, consumos = [], [], []

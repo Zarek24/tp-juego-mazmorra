@@ -342,7 +342,8 @@ imágenes de `docs/uml-actual/` para describir el programa actual.
 
 ## Ranking de héroes
 
-La opción **10. Ranking de héroes** muestra una tabla ordenada con Pandas:
+La opción **10. Ranking de héroes** delega en `GestionHeroes`, que genera y
+muestra una tabla ordenada con Pandas:
 primero victorias de mazmorra, después nivel actual y finalmente oro acumulado
 por exploraciones finalizadas (`total_oro`), de mayor a menor. Una victoria
 significa llegar a la salida; ganar un combate no suma una victoria de mazmorra.
@@ -372,7 +373,7 @@ efectos. Mazmorra llama a ese método sin seleccionar el efecto mediante if/elif
 Las fórmulas, probabilidades y opciones del jugador se mantienen.
 
 `SalaPendiente` representa las habitaciones cuyo evento todavía no se descubre.
-Al elegir un camino, `crear_sala` construye la subclase correspondiente y Mazmorra
+Al elegir un camino, `Mazmorra.crear_sala` construye la subclase correspondiente y Mazmorra
 la coloca en su colección, conservando número y dificultad. La sala descubierta
 se marca visitada. La salida existe como `SalaSalida` desde la generación inicial;
 su resultado indica a Mazmorra que la exploración terminó.
@@ -387,3 +388,15 @@ Al cargar, el valor de tipo reconstruye la subclase correcta, incluidas las
 pendientes y la salida; no se ejecutan efectos durante la reconstrucción.
 Un guardado no puede declarar una sala visitada que todavía esté pendiente.
 La composición se mantiene: Mazmorra crea, contiene, descubre y reinicia salas.
+
+## Integración del aporte de Servet
+
+Se integraron la ubicación del ranking en `GestionHeroes`, la fábrica de salas
+como método de `Mazmorra` y el registro del daño efectivo de las trampas. Si una
+trampa calcula 30 puntos pero el héroe solo tiene 3 HP, registra y muestra 3 HP
+perdidos. Esto corrige los máximos e historiales de las nuevas exploraciones;
+los registros anteriores no se recalculan.
+
+El [detalle del aporte](docs/APORTE_SERVET.md) identifica lo recibido, las
+adaptaciones y las verificaciones. El archivo original se conserva en la rama
+[`aportes/servet-ranking-salas`](https://github.com/Zarek24/tp-juego-mazmorra/tree/aportes/servet-ranking-salas).

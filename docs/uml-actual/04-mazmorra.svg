@@ -15,36 +15,37 @@
 <!-- Mazmorra -->
 <g id="node1" class="node">
 <title>Mazmorra</title>
-<polygon fill="#cfe2f3" stroke="transparent" points="1.5,-470 1.5,-494 182.5,-494 182.5,-470 1.5,-470"/>
-<text text-anchor="start" x="7.5" y="-480.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">Mazmorra</text>
-<polygon fill="#edf3f8" stroke="transparent" points="1.5,-446 1.5,-470 182.5,-470 182.5,-446 1.5,-446"/>
-<text text-anchor="start" x="7.5" y="-456.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">ATRIBUTOS PRIVADOS</text>
-<polygon fill="#ffffff" stroke="transparent" points="1.5,-374 1.5,-446 182.5,-446 182.5,-374 1.5,-374"/>
-<text text-anchor="start" x="7.5" y="-431.2" font-family="DejaVu Sans" font-size="11.00">&#45; __num_salas</text>
-<text text-anchor="start" x="7.5" y="-419.2" font-family="DejaVu Sans" font-size="11.00">&#45; __salas</text>
-<text text-anchor="start" x="7.5" y="-407.2" font-family="DejaVu Sans" font-size="11.00">&#45; __pos_actual</text>
-<text text-anchor="start" x="7.5" y="-395.2" font-family="DejaVu Sans" font-size="11.00">&#45; __completada</text>
-<text text-anchor="start" x="7.5" y="-383.2" font-family="DejaVu Sans" font-size="11.00">&#45; __rutas</text>
-<polygon fill="#edf3f8" stroke="transparent" points="1.5,-350 1.5,-374 182.5,-374 182.5,-350 1.5,-350"/>
-<text text-anchor="start" x="7.5" y="-360.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">PROPIEDADES PÚBLICAS</text>
-<polygon fill="#ffffff" stroke="transparent" points="1.5,-290 1.5,-350 182.5,-350 182.5,-290 1.5,-290"/>
-<text text-anchor="start" x="7.5" y="-335.2" font-family="DejaVu Sans" font-size="11.00">+ num_salas {property R}</text>
-<text text-anchor="start" x="7.5" y="-323.2" font-family="DejaVu Sans" font-size="11.00">+ salas {property R}</text>
-<text text-anchor="start" x="7.5" y="-311.2" font-family="DejaVu Sans" font-size="11.00">+ pos_actual {property R/W}</text>
-<text text-anchor="start" x="7.5" y="-299.2" font-family="DejaVu Sans" font-size="11.00">+ completada {property R/W}</text>
-<polygon fill="#edf3f8" stroke="transparent" points="1.5,-266 1.5,-290 182.5,-290 182.5,-266 1.5,-266"/>
-<text text-anchor="start" x="7.5" y="-276.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">OPERACIONES PÚBLICAS</text>
-<polygon fill="#ffffff" stroke="transparent" points="1.5,-146 1.5,-266 182.5,-266 182.5,-146 1.5,-146"/>
-<text text-anchor="start" x="7.5" y="-251.2" font-family="DejaVu Sans" font-size="11.00">+ __init__(num_salas)</text>
-<text text-anchor="start" x="7.5" y="-239.2" font-family="DejaVu Sans" font-size="11.00">+ crear_rutas()</text>
-<text text-anchor="start" x="7.5" y="-227.2" font-family="DejaVu Sans" font-size="11.00">+ gen_mazmorra()</text>
-<text text-anchor="start" x="7.5" y="-215.2" font-family="DejaVu Sans" font-size="11.00">+ reiniciar()</text>
-<text text-anchor="start" x="7.5" y="-203.2" font-family="DejaVu Sans" font-size="11.00">+ prox_sala()</text>
-<text text-anchor="start" x="7.5" y="-191.2" font-family="DejaVu Sans" font-size="11.00">+ elegir_camino()</text>
-<text text-anchor="start" x="7.5" y="-179.2" font-family="DejaVu Sans" font-size="11.00">+ expl_sala(heroe)</text>
-<text text-anchor="start" x="7.5" y="-167.2" font-family="DejaVu Sans" font-size="11.00">+ datos_csv(ident)</text>
-<text text-anchor="start" x="7.5" y="-155.2" font-family="DejaVu Sans" font-size="11.00">+ restaurar(fila, salas, rutas)</text>
-<polygon fill="none" stroke="black" points="0,-145 0,-495 183,-495 183,-145 0,-145"/>
+<polygon fill="#cfe2f3" stroke="transparent" points="1.5,-476 1.5,-500 182.5,-500 182.5,-476 1.5,-476"/>
+<text text-anchor="start" x="7.5" y="-486.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">Mazmorra</text>
+<polygon fill="#edf3f8" stroke="transparent" points="1.5,-452 1.5,-476 182.5,-476 182.5,-452 1.5,-452"/>
+<text text-anchor="start" x="7.5" y="-462.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">ATRIBUTOS PRIVADOS</text>
+<polygon fill="#ffffff" stroke="transparent" points="1.5,-380 1.5,-452 182.5,-452 182.5,-380 1.5,-380"/>
+<text text-anchor="start" x="7.5" y="-437.2" font-family="DejaVu Sans" font-size="11.00">&#45; __num_salas</text>
+<text text-anchor="start" x="7.5" y="-425.2" font-family="DejaVu Sans" font-size="11.00">&#45; __salas</text>
+<text text-anchor="start" x="7.5" y="-413.2" font-family="DejaVu Sans" font-size="11.00">&#45; __pos_actual</text>
+<text text-anchor="start" x="7.5" y="-401.2" font-family="DejaVu Sans" font-size="11.00">&#45; __completada</text>
+<text text-anchor="start" x="7.5" y="-389.2" font-family="DejaVu Sans" font-size="11.00">&#45; __rutas</text>
+<polygon fill="#edf3f8" stroke="transparent" points="1.5,-356 1.5,-380 182.5,-380 182.5,-356 1.5,-356"/>
+<text text-anchor="start" x="7.5" y="-366.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">PROPIEDADES PÚBLICAS</text>
+<polygon fill="#ffffff" stroke="transparent" points="1.5,-296 1.5,-356 182.5,-356 182.5,-296 1.5,-296"/>
+<text text-anchor="start" x="7.5" y="-341.2" font-family="DejaVu Sans" font-size="11.00">+ num_salas {property R}</text>
+<text text-anchor="start" x="7.5" y="-329.2" font-family="DejaVu Sans" font-size="11.00">+ salas {property R}</text>
+<text text-anchor="start" x="7.5" y="-317.2" font-family="DejaVu Sans" font-size="11.00">+ pos_actual {property R/W}</text>
+<text text-anchor="start" x="7.5" y="-305.2" font-family="DejaVu Sans" font-size="11.00">+ completada {property R/W}</text>
+<polygon fill="#edf3f8" stroke="transparent" points="1.5,-272 1.5,-296 182.5,-296 182.5,-272 1.5,-272"/>
+<text text-anchor="start" x="7.5" y="-282.2" font-family="DejaVu Sans" font-weight="bold" font-size="11.00">OPERACIONES PÚBLICAS</text>
+<polygon fill="#ffffff" stroke="transparent" points="1.5,-140 1.5,-272 182.5,-272 182.5,-140 1.5,-140"/>
+<text text-anchor="start" x="7.5" y="-257.2" font-family="DejaVu Sans" font-size="11.00">+ __init__(num_salas)</text>
+<text text-anchor="start" x="7.5" y="-245.2" font-family="DejaVu Sans" font-size="11.00">+ crear_rutas()</text>
+<text text-anchor="start" x="7.5" y="-233.2" font-family="DejaVu Sans" font-size="11.00">+ crear_sala(num, tipo, dif)</text>
+<text text-anchor="start" x="7.5" y="-221.2" font-family="DejaVu Sans" font-size="11.00">+ gen_mazmorra()</text>
+<text text-anchor="start" x="7.5" y="-209.2" font-family="DejaVu Sans" font-size="11.00">+ reiniciar()</text>
+<text text-anchor="start" x="7.5" y="-197.2" font-family="DejaVu Sans" font-size="11.00">+ prox_sala()</text>
+<text text-anchor="start" x="7.5" y="-185.2" font-family="DejaVu Sans" font-size="11.00">+ elegir_camino()</text>
+<text text-anchor="start" x="7.5" y="-173.2" font-family="DejaVu Sans" font-size="11.00">+ expl_sala(heroe)</text>
+<text text-anchor="start" x="7.5" y="-161.2" font-family="DejaVu Sans" font-size="11.00">+ datos_csv(ident)</text>
+<text text-anchor="start" x="7.5" y="-149.2" font-family="DejaVu Sans" font-size="11.00">+ restaurar(fila, salas, rutas)</text>
+<polygon fill="none" stroke="black" points="0,-139 0,-501 183,-501 183,-139 0,-139"/>
 </g>
 <!-- Sala -->
 <g id="node2" class="node">

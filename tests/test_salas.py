@@ -8,7 +8,7 @@ from unittest.mock import patch
 import pandas as pd
 from main import (Sala, SalaPendiente, SalaDescanso, SalaTrampa, SalaTesoro,
                   SalaMonstruo, SalaSalida, Mazmorra, Guerrero, Mago, Partida,
-                  crear_sala, Gato, PocionVida)
+                  Gato, PocionVida)
 
 
 class SalasTest(unittest.TestCase):
@@ -37,16 +37,17 @@ class SalasTest(unittest.TestCase):
             self.assertTrue(sala.visitada)
 
     def test_creacion_por_tipo_y_validaciones(self):
+        mazmorra = Mazmorra(11)
         clases = {'pendiente': SalaPendiente, 'descanso': SalaDescanso,
                   'trampa': SalaTrampa, 'tesoro': SalaTesoro,
                   'monstruo': SalaMonstruo, 'salida': SalaSalida}
         for tipo, clase in clases.items():
-            self.assertIsInstance(crear_sala(1, tipo, 0 if tipo == 'salida' else 1), clase)
+            self.assertIsInstance(mazmorra.crear_sala(1, tipo, 0 if tipo == 'salida' else 1), clase)
         for num, tipo, dif in ((0, 'trampa', 1), (1, 'inventada', 1),
                                (1, 'trampa', 0), (1, 'salida', 2),
                                (True, 'trampa', 1), (1, 'trampa', True)):
             with self.assertRaises(ValueError):
-                crear_sala(num, tipo, dif)
+                mazmorra.crear_sala(num, tipo, dif)
 
     def test_pendiente_no_aplica_un_evento_por_accidente(self):
         h = Guerrero('A')
@@ -66,7 +67,7 @@ class SalasTest(unittest.TestCase):
         h.vida = 7
         with patch('main.random.randint', return_value=10):
             resultado = SalaTrampa(2, 3).aplicar_efecto(h)
-        self.assertEqual(resultado, ('trampa', '', 30))
+        self.assertEqual(resultado, ('trampa', '', 7))
         self.assertEqual(h.vida, 0)
 
     def test_tesoro_entrega_oro_y_botin(self):
@@ -161,3 +162,28 @@ class SalasTest(unittest.TestCase):
         self.assertTrue(all(isinstance(s, SalaPendiente) for s in m.salas[:-1]))
         self.assertIsInstance(m.salas[-1], SalaSalida)
         self.assertEqual(m.pos_actual, 0)
+
+    def test_trampa_mortal_registra_solo_la_vida_perdida(self):
+        p = Partida(self.carpeta)
+        with patch('builtins.input', side_effect=['Aurora', '1']):
+            p.crear_personaje()
+        p.crear_mazmorra('1')
+        p.heroe.vida = 3
+        with patch.object(Mazmorra, 'elegir_camino', return_value='trampa'):
+            with patch('main.random.randint', return_value=10):
+                with patch('builtins.input', return_value='1'):
+                    p.exp_mazmorra()
+        self.assertEqual(p.estadisticas.historial[0]['danio'], 3)
+        self.assertEqual(p.estadisticas.a_fila()['max_dano_s'], 3)
+        self.assertTrue(p.guardar())
+        otra = Partida(self.carpeta)
+        self.assertTrue(otra.cargar())
+        self.assertEqual(otra.estadisticas.historial[0]['danio'], 3)
+
+    def test_fabrica_de_mazmorra_se_utiliza_al_descubrir(self):
+        m = Mazmorra(11)
+        with patch.object(m, 'crear_sala', wraps=m.crear_sala) as crear:
+            with patch.object(Mazmorra, 'elegir_camino', return_value='descanso'):
+                m.expl_sala(Guerrero('A'))
+        crear.assert_called_once_with(1, 'descanso', 1)
+        self.assertIsInstance(m.salas[0], SalaDescanso)
