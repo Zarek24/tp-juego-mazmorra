@@ -1,122 +1,109 @@
-# UML — Las Criptas de Aurora — Hito 1
+# UML actual — Las Criptas de Aurora
 
-[Descargar o abrir el PDF de las seis láminas](uml/UML-Hito1.pdf).
+Modelo de las 21 clases implementadas en `main.py` de la rama
+`avances/trabajo-final` (código de referencia: `09e29b9`). Incluye la persistencia,
+los consumos por ítem, los reportes con Pandas y los gráficos con Matplotlib.
+Los diagramas no cambian el programa.
 
-Las láminas 1 a 3 representan el código actual de la rama `avances/trabajo-final`.
-Las láminas 4 a 6 son el diseño previsto para la entrega final y **todavía no
-están implementadas**. Insertar ambas partes en el informe con esos títulos.
+[Descargar las seis láminas en PDF](uml-actual/UML-actual.pdf).
+[Fuente Mermaid completa](clases.mmd).
 
 ## Cómo leerlo
 
-- **Azul:** clase implementada. **Ámbar:** clase prevista o existente a modificar.
-- `-` indica atributo privado; `+` indica operación pública.
-- `«abstracta»` indica una clase que no se instancia directamente.
-- Triángulo vacío: herencia; apunta hacia la clase base.
-- Rombo lleno: composición; se sitúa en el objeto que contiene las partes.
-- Flecha: asociación navegable; línea discontinua: dependencia de uso.
-- `0..1`: opcional; `1`: exactamente uno; `0..*`: ninguno o varios;
-  `10..*`: al menos diez salas, incluida la salida.
+- `-`: atributo privado, con el nombre exacto `__atributo` del código.
+- `+`: operación o propiedad pública.
+- `property R`: propiedad consultable sin setter. `R/W`: tiene getter y setter.
+- `«abstracta»`: no se instancia directamente. La operación marcada abstracta
+  debe implementarse en las subclases.
+- Triángulo vacío: herencia, apunta a la clase base.
+- Rombo lleno: composición, colocado en el contenedor. Rombo vacío: agregación.
+- Flecha continua: referencia o asociación. Discontinua: dependencia temporal.
+- `0..1`: ninguno o uno; `1`: uno; `0..*`: ninguno o varios; `10..*`: diez o más.
 
-Los tipos se deducen del código, que no usa anotaciones de tipos. Se muestran
-los atributos privados definidos por cada clase y sus métodos de comportamiento.
-Los constructores y el detalle de getters/setters se omiten en las imágenes
-para no saturarlas; las propiedades públicas se enumeran en un compartimento
-separado. El [Mermaid completo del modelo actual](clases.mmd) incluye los
-constructores. Cada subclase hereda los atributos de su clase base, no necesita
-repetirlos dentro de su rectángulo.
+**`- __vida` y `+ vida` no son dos vidas diferentes.** El primero almacena el dato;
+el segundo es la propiedad pública que controla el acceso. Se separan en las
+imágenes para mostrar cómo funciona el encapsulamiento. En Mermaid se enumeran
+como miembros con distinta visibilidad; las propiedades públicas no representan
+almacenamiento adicional.
 
-## 1. Control y exploración — implementado
+Los constructores `__init__` son operaciones públicas especiales, aunque su
+nombre tenga doble guion bajo. Los diagramas incluyen sus parámetros, omitiendo
+los valores predeterminados y `self`. No se inventan anotaciones de tipo que el
+código no declara. Los atributos heredados se muestran en la clase base.
+Una raya sola indica que esa clase no añade miembros propios en ese apartado.
 
-![Control y exploración](uml/01-control-exploracion.png)
+## 1. Vista general
 
-[SVG para ampliar sin perder calidad](uml/01-control-exploracion.svg)
+![Relaciones generales](uml-actual/00-general.svg)
 
-`Partida` inicia sin héroe y sin mazmorra (`None`). Al elegir personaje y
-dificultad, guarda referencias a los objetos creados. Las estadísticas y el
-registro de héroes se crean al construir la partida. Cada mazmorra crea sus
-propias salas. El historial contiene diccionarios; no contiene instancias de
-la clase propuesta `Evento`.
+## 2. Héroes
 
-## 2. Héroes — implementado
+![Héroes](uml-actual/01-heroes.svg)
 
-![Héroes](uml/02-heroes.png)
+`Heroe` es abstracta. `Guerrero`, `Picaro` y `Mago` implementan
+`habilidad_especial`. Mago añade maná; Pícaro, probabilidad de crítico.
 
-[SVG](uml/02-heroes.svg)
+## 3. Ítems
 
-`Heroe` exige implementar `habilidad_especial(enemigo)`. Guerrero, Picaro y
-Mago la redefinen. El combate utiliza ese contrato sin preguntar el rol para
-seleccionar la habilidad. Solo Mago incorpora los atributos privados de maná.
+![Ítems](uml-actual/02-items.svg)
 
-## 3. Ítems — implementado
+Las cinco subclases implementan `aplicar_efecto`. El inventario conserva sus
+referencias. El equipo aplica mejoras al comprar; los consumibles registran
+sus usos exitosos por nombre en el héroe.
 
-![Ítems](uml/03-items.png)
+## 4. Monstruos
 
-[SVG](uml/03-items.svg)
+![Monstruos](uml-actual/03-monstruos.svg)
 
-`Item` exige implementar `aplicar_efecto(heroe)`. Las cinco subclases aplican
-sus efectos. `consumible` distingue lo que se gasta al usarlo del equipo que
-se aplica al comprar. El héroe mantiene referencias a los ítems del inventario.
+`Monstruo` ya está implementada como clase abstracta. Las cuatro subclases
+implementan sus habilidades y comparten el cálculo de estadísticas y daño.
+El nombre exacto de la clase del programa es `Zombies`.
 
-## Relaciones entre las láminas implementadas
+## 5. Mazmorra y salas
 
-| Origen | Relación navegable hacia | Cantidad en el destino | Motivo |
+![Mazmorra y salas](uml-actual/04-mazmorra.svg)
+
+La mazmorra crea y reemplaza sus salas: composición. `Sala` es una clase concreta;
+no existen clases `SalaTrampa`, `SalaTesoro` o `SalaMonstruo` en el programa actual.
+El constructor permite un mínimo de diez salas; el menú ofrece 11, 15 y 20.
+
+## 6. Control, estadísticas y persistencia
+
+![Control y persistencia](uml-actual/05-control.svg)
+
+`Partida` coordina el juego y crea su gestor y servicio de archivos. Comienza sin
+héroe ni mazmorra (`None`). Al crearlos, conserva sus referencias. Además mantiene
+las exploraciones finalizadas, cada una con su mazmorra y estadísticas.
+`Est_Partida` conserva los eventos de salas como diccionarios.
+`PersistenciaCSV` guarda y reconstruye los datos mediante Pandas.
+
+## Relaciones principales
+
+| Origen | Destino | Relación y cantidad | Correspondencia con el código |
 | --- | --- | --- | --- |
-| Partida | Heroe | 0..1 | Héroe activo |
-| Partida | Mazmorra | 0..1 | Mazmorra actual |
-| Partida | GestionHeroes | 1 | Gestor del registro |
-| Partida | Est_Partida | 1 actual; 0..* anteriores | Reportes de exploraciones |
-| GestionHeroes | Heroe | 0..* | Lista de registrados |
-| Heroe | Item | 0..* | Inventario |
-| Mazmorra | Sala | 10..* | Composición: crea y reemplaza sus salas |
-| Item | Heroe | Parámetro de operación | Dependencia para aplicar efectos |
-| Mazmorra | Heroe | Parámetro de operación | Dependencia durante la exploración |
-| Est_Partida | Sala y Heroe | Parámetros de operaciones | Consulta datos para registrar y reportar |
+| Partida | Heroe | Asociación, 0..1 actual | `__heroe` |
+| Partida | Mazmorra | Asociación, 0..1 actual y 0..* anteriores | `__mazmorra` y `__exploraciones` |
+| Partida | GestionHeroes | Composición, 1 | `__gestor`, creado por Partida |
+| Partida | PersistenciaCSV | Composición, 1 actual | `__archivos`, sustituido al elegir guardado |
+| Partida | Est_Partida | Asociación, 1 actual y 0..* anteriores | `__estadisticas` y `__exploraciones` |
+| GestionHeroes | Heroe | Agregación, 0..* | `__heroes`; recibe héroes ya creados |
+| Heroe | Item | Agregación, 0..* | `__inventario` |
+| Mazmorra | Sala | Composición, 10..* | `__salas`, creadas dentro de la mazmorra |
+| Mazmorra | Monstruo | Dependencia | Encuentros temporales; no almacena un enemigo permanente |
+| Heroe y Monstruo | Entre sí | Dependencias | Ataques y habilidades reciben al oponente |
+| Item | Heroe | Dependencia | Parámetro de `aplicar_efecto` |
+| Est_Partida | Sala y Heroe | Dependencias | Recibe parámetros para registrar y presentar resultados |
 
-Las listas actuales permiten compartir referencias; no representan una
-composición estricta en el inventario o en el registro de héroes. Las relaciones
-con el reporte representan referencias, no persistencia en disco.
+Una propiedad de solo lectura que devuelve una lista no la vuelve inmutable:
+por ejemplo, `inventario` permite `append` y `remove`. La composición de salas
+expresa quién las crea y reinicia; no afirma que Python borre objetos mientras
+existan otras referencias.
 
-## 4. Salas polimórficas — diseño previsto
+Pandas y Matplotlib son bibliotecas utilizadas por métodos; no son clases propias.
+Los reportes y gráficos están en `Partida`, no existe una clase `ReporteGrafico`.
+`vic_clase` y las funciones `pedir_opcion`, `usar_consumible`, `generarMonstruo` e
+`iniciarcombate` están fuera de las clases y por eso no aparecen como tales.
+No existe una clase `Evento`: el uso de diccionarios sí forma parte del código.
 
-![Salas previstas](uml/04-salas-previstas.png)
-
-[SVG](uml/04-salas-previstas.svg)
-
-Se propone convertir `Sala` en abstracta y trasladar los efectos que hoy
-resuelve `Mazmorra` a cada subclase. `Mazmorra` seguirá componiendo las salas.
-La decisión de construir un tipo de sala podrá utilizar una fábrica; la
-aplicación de su efecto se resolverá por polimorfismo.
-
-## 5. Monstruos polimórficos — diseño previsto
-
-![Monstruos previstos](uml/05-monstruos-previstos.png)
-
-[SVG](uml/05-monstruos-previstos.svg)
-
-Los diccionarios actuales se reemplazarían por objetos `Monstruo` con vida y
-ataque encapsulados. Cada subclase redefiniría su ataque. Se conservan nombres
-de los enemigos del programa (Gato, Payaso, Zombie y Leviatan) en lugar de
-introducir otros personajes. `SalaMonstruo` podrá mantener 0..1 enemigo.
-
-## 6. Persistencia y reportes — diseño previsto
-
-![Persistencia y reportes previstos](uml/06-persistencia-prevista.png)
-
-[SVG](uml/06-persistencia-prevista.svg)
-
-Se propone trasladar la función de combate a `Combate`, reemplazar los
-registros de eventos por objetos `Evento`, y agregar `PersistenciaCSV` y
-`ReporteGrafico`. `PersistenciaCSV` utilizaría Pandas para guardar y reconstruir
-el estado. El diseño de las columnas está en [la base del Hito 1](hito1.md).
-
-Este diseño no modifica el código ni afirma que guardar/cargar o generar
-gráficos ya funcione. Debe ajustarse si cambia el alcance acordado con el docente.
-
-## Archivos para el informe
-
-- PDF: las seis láminas reunidas.
-- PNG: imágenes para insertar en Word. Ampliarlas en pantalla o usar páginas
-  horizontales para los diagramas de mayor anchura.
-- SVG: formato vectorial para ampliar o insertar en versiones de Word compatibles.
-- DOT: fuentes editables de las imágenes para Graphviz.
-- Mermaid: fuente del modelo actual, con todos los constructores.
+Los archivos de `docs/uml/` pertenecen al diseño anterior del Hito 1 y contienen
+propuestas. Para describir el código actual, usar estas láminas de `docs/uml-actual/`.

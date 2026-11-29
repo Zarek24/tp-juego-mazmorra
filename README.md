@@ -324,3 +324,17 @@ el PNG sigue disponible en esa carpeta. Repetir un gráfico actualiza su imagen;
 las líneas usan nombres como `vida_exploracion_1.png` para conservar la selección.
 No modifica los CSV ni requiere volver a guardar la partida. Si no hay datos
 suficientes, muestra un mensaje. Las imágenes se pueden incorporar al informe.
+
+## UML actualizado
+
+El [diagrama de clases actual](docs/UML.md) representa las 21 clases implementadas,
+con los atributos privados, las propiedades públicas y los métodos, incluidos
+el guardado, los reportes y los gráficos. Incluye seis láminas para el informe
+y la presentación: vista general, héroes, ítems, monstruos, mazmorra y control.
+
+- [PDF completo](docs/uml-actual/UML-actual.pdf).
+- [ZIP con PNG, SVG y fuentes editables](docs/uml-actual/UML_Aurora_actual.zip).
+- [Mermaid completo](docs/clases.mmd).
+
+Las imágenes antiguas de `docs/uml/` corresponden al Hito 1; usar las nuevas
+imágenes de `docs/uml-actual/` para describir el programa actual.
