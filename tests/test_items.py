@@ -1,3 +1,4 @@
+from soporte_monstruos import MonstruoPrueba
 import contextlib
 import io
 import unittest
@@ -68,8 +69,8 @@ class ItemsTest(unittest.TestCase):
             mago = Mago('A')
             mago.mana = 0
             mago.inventario.append(item)
-            enemigo = {'nombre': 'Prueba', 'hp': 100, 'ataque': 6,
-                       'defensa': 0, 'oro': 0, 'exp': 0}
+            enemigo = MonstruoPrueba(**{'nombre': 'Prueba', 'hp': 100, 'ataque': 6,
+                       'defensa': 0, 'oro': 0, 'exp': 0})
             with patch('builtins.input', side_effect=['3', '1', '4']), patch('main.random.randint', return_value=1):
                 resultado = iniciarcombate(mago, enemigo)
             self.assertEqual(resultado[0], 'huida')
@@ -79,3 +80,4 @@ class ItemsTest(unittest.TestCase):
                 self.assertEqual(mago.mana, 40)
             else:
                 self.assertEqual(mago.ataque, 20)
+

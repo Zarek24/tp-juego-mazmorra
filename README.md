@@ -126,3 +126,27 @@ Regenerar una mazmorra crea salas nuevas y reinicia posición, rutas y estado.
 
 [UML del Hito 1: imágenes, PDF y explicación](docs/UML.md).
 Azul identifica lo implementado y ámbar el diseño previsto para el final.
+
+
+
+## Avance de monstruos orientados a objetos
+
+`Monstruo` es abstracta; `Gato`, `Payaso`, `Zombies` y `Leviatan` implementan
+habilidades especiales. Todos sus atributos se almacenan de forma privada;
+la vida se modifica mediante una propiedad validada.
+
+La generación conserva las probabilidades 35 %, 35 %, 25 % y 5 % mediante
+`random.randint`. Cada turno enemigo tiene un 15 % de probabilidad de habilidad
+especial. Se conservan las estadísticas y multiplicadores del archivo recibido;
+el balance todavía requiere revisión. Los reportes acumulan vida efectivamente
+perdida tanto en ataques normales como especiales.
+
+Las pruebas se adaptaron al uso de objetos en lugar de diccionarios. El UML y
+las secciones anteriores de diseño todavía describen el modelo del primer hito;
+se deberán actualizar para reflejar las nuevas clases implementadas.
+
+Pendientes para la versión final: persistencia con Pandas, reanudación completa,
+clase Evento e historial por turno y por consumible, métricas agregadas, ranking,
+gráficos y salas con efectos polimórficos. Guardar únicamente Est_Partida no
+permite reanudar el juego: también hacen falta héroe, inventario, mazmorra,
+posición actual, salas y rutas restantes.

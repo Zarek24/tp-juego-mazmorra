@@ -1,3 +1,4 @@
+from soporte_monstruos import MonstruoPrueba
 import contextlib
 import io
 import unittest
@@ -67,8 +68,8 @@ class HitoUnoTest(unittest.TestCase):
         partida = self.partida()
         partida.heroe.vida = 100
         partida.heroe.inventario.append(PocionVida())
-        enemigo = {'nombre': 'Prueba', 'hp': 5, 'ataque': 11,
-                   'defensa': 0, 'oro': 100, 'exp': 0}
+        enemigo = MonstruoPrueba(**{'nombre': 'Prueba', 'hp': 5, 'ataque': 11,
+                   'defensa': 0, 'oro': 100, 'exp': 0})
         with patch.object(Mazmorra, 'elegir_camino', return_value='monstruo'):
             with patch('main.generarMonstruo', return_value=enemigo):
                 with patch('builtins.input', side_effect=['1', '3', '1', '1', '5', 's']):
@@ -99,3 +100,4 @@ class HitoUnoTest(unittest.TestCase):
         heroe = Guerrero('A')
         self.assertFalse(heroe.consumir(PocionVida()))
         self.assertEqual(heroe.items_usados, 0)
+

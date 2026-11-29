@@ -1,3 +1,4 @@
+from soporte_monstruos import MonstruoPrueba
 import contextlib
 import io
 import unittest
@@ -60,8 +61,8 @@ class EncapsulamientoTest(unittest.TestCase):
     def test_combate_limita_vida_al_morir(self):
         from main import iniciarcombate
         heroe = Guerrero('Aurora')
-        monstruo = {'nombre': 'Prueba', 'hp': 1000, 'ataque': 999,
-                    'defensa': 100, 'oro': 0, 'exp': 0}
+        monstruo = MonstruoPrueba(**{'nombre': 'Prueba', 'hp': 1000, 'ataque': 999,
+                    'defensa': 100, 'oro': 0, 'exp': 0})
         with patch('builtins.input', return_value='1'), contextlib.redirect_stdout(io.StringIO()):
             resultado = iniciarcombate(heroe, monstruo)
         self.assertEqual(resultado[0], 'derrota')
@@ -70,3 +71,4 @@ class EncapsulamientoTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+

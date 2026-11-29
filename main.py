@@ -158,12 +158,12 @@ class Heroe(ABC):
 
     def infligir_dano(self, enemigo, fuerza, defensa, minimo=5):
         danio = max(minimo, fuerza - defensa)
-        enemigo["hp"] = max(0, enemigo["hp"] - danio)
-        print(f"{self.nombre} inflige {danio} de danio a {enemigo['nombre']}. (HP: {enemigo['hp']})")
+        enemigo.vida = max(0, enemigo.vida - danio)
+        print(f"{self.nombre} inflige {danio} de danio a {enemigo.nombre}. (HP: {enemigo.vida})")
         return danio
 
     def atacar(self, enemigo):
-        return self.infligir_dano(enemigo, self.ataque, enemigo["defensa"])
+        return self.infligir_dano(enemigo, self.ataque, enemigo.defensa)
 
     def restaurar_mana(self, cantidad):
         print("Este heroe no utiliza mana.")
@@ -214,7 +214,7 @@ class Guerrero(Heroe):
 
     def habilidad_especial(self, enemigo):
         print("[GOLPE FUERTE] Ataque con un 50% mas de fuerza.")
-        return self.infligir_dano(enemigo, self.ataque * 3 // 2, enemigo["defensa"])
+        return self.infligir_dano(enemigo, self.ataque * 3 // 2, enemigo.defensa)
 
 
 class Picaro(Heroe):
@@ -240,11 +240,11 @@ class Picaro(Heroe):
         fuerza = self.ataque_critico()
         if fuerza > self.ataque:
             print("[CRITICO] Golpe critico del Picaro!")
-        return self.infligir_dano(enemigo, fuerza, enemigo["defensa"])
+        return self.infligir_dano(enemigo, fuerza, enemigo.defensa)
 
     def habilidad_especial(self, enemigo):
         print("[GOLPE PRECISO] Ignoras la mitad de la defensa.")
-        return self.infligir_dano(enemigo, self.ataque, enemigo["defensa"] // 2)
+        return self.infligir_dano(enemigo, self.ataque, enemigo.defensa // 2)
 
     def ver_estado(self):
         super().ver_estado()
@@ -281,7 +281,7 @@ class Mago(Heroe):
             print("No tienes suficiente mana. Pierdes turno.")
             return 0
         print(f"[MAGIA] Mana restante: {self.mana}/{self.mana_max}")
-        return self.infligir_dano(enemigo, fuerza, enemigo["defensa"] // 2, 10)
+        return self.infligir_dano(enemigo, fuerza, enemigo.defensa // 2, 10)
 
     def opciones_especiales(self):
         opciones = super().opciones_especiales()
@@ -741,29 +741,127 @@ class Mazmorra:
         print("\nHas elegido continuar por ese camino.")
         return self.evento_sala(sala, heroe)
 
+class Monstruo(ABC):
+    def __init__(self, nombre, vida, ataque, defensa, oro, exp):
+        self.__nombre = nombre
+        self.__vida_max = max(1, vida)
+        self.vida = vida
+        self.__ataque = max(0, ataque)
+        self.__defensa = max(0, defensa)
+        self.__oro = max(0, oro)
+        self.__exp = max(0, exp)
+
+    @property
+    def nombre(self):
+        return self.__nombre
+
+    @property
+    def ataque(self):
+        return self.__ataque
+
+    @property
+    def defensa(self):
+        return self.__defensa
+
+    @property
+    def oro(self):
+        return self.__oro
+
+    @property
+    def exp(self):
+        return self.__exp
+
+    @property
+    def vida(self):
+        return self.__vida
+    @vida.setter
+    def vida(self, valor):
+        self.__vida = max(0, min(valor, self.__vida_max))
+
+    @property
+    def vida_max(self):
+        return self.__vida_max
+
+    @abstractmethod
+    def habilidad_especial(self, heroe):
+        pass
+
+class Gato(Monstruo):
+    def __init__(self, nivel):
+        vida = 15 + nivel * 10
+        ataque = 7 + nivel * 3
+        defensa = 15 + int(nivel * 1.5)
+        oro = 5 + int(nivel * 1.5)
+        exp = 50 + int(nivel * 1.5)
+        super().__init__("El Gato", vida, ataque, defensa, oro, exp)
+
+    def habilidad_especial(self, heroe):
+        print("El Gato utiliza ARAÑAZO!")
+        danio = max(1, self.ataque * 2 - heroe.defensa)
+        heroe.vida -= danio
+        print(f"El Gato infligió {danio} de daño")
+
+class Payaso(Monstruo):
+    def __init__(self, nivel):
+        vida = 20 + nivel * 10
+        ataque = 25 + nivel * 3
+        defensa = 20 + int(nivel * 1.5)
+        oro = 80 + int(nivel * 1.5)
+        exp = 10 + int(nivel * 1.5)
+        super().__init__("Payaso", vida, ataque, defensa, oro, exp)
+
+    def habilidad_especial(self, heroe):
+        print("Payaso utiliza el GLOBO ROJO!")
+        danio = max(1, self.ataque * 4 - heroe.defensa)
+        heroe.vida -= danio
+        print(f"Payaso infligió {danio} de daño")
+
+class Zombies(Monstruo):
+    def __init__(self, nivel):
+        vida = 30 + nivel * 10
+        ataque = 15 + nivel * 3
+        defensa = 5 + int(nivel * 1.5)
+        oro = 20 + int(nivel * 1.5)
+        exp = 15 + int(nivel * 1.5)
+        super().__init__("Zombies", vida, ataque, defensa, oro, exp)
+
+    def habilidad_especial(self, heroe):
+        print("Los zombies atacaron en masa!")
+        danio = max(1, self.ataque * 3 - heroe.defensa)
+        heroe.vida -= danio
+        print(f"Los Zombies infligieron {danio} de daño")
+
+class Leviatan(Monstruo):
+    def __init__(self, nivel):
+        vida = 100 + nivel * 10
+        ataque = 50 + nivel * 3
+        defensa = 10 + int(nivel * 1.5)
+        oro = 100 + int(nivel * 1.5)
+        exp = 50 + int(nivel * 1.5)
+        super().__init__("Leviatan", vida, ataque, defensa, oro, exp)
+
+    def habilidad_especial(self, heroe):
+        print("Leviatan te muerde y te lleva a lo profundo del mar peruano!")
+        danio = max(1, self.ataque * 2 - heroe.defensa)
+        heroe.vida -= danio
+        print(f"El Leviatan infligió {danio} de daño")
 
 def generarMonstruo(nivel_mazmorra):
-    monstruos = {
-        "monstruo1": {"nombre": "El Gato", "hp": 15, "ataque": 7, "defensa": 50, "oro": 5, "exp": 20},
-        "monstruo2": {"nombre": "Payaso", "hp": 25, "ataque": 25, "defensa": 30, "oro": 80, "exp": 10},
-        "monstruo3": {"nombre": "Zombies", "hp": 30, "ataque": 15, "defensa": 5, "oro": 20, "exp": 5},
-        "monstruo4": {"nombre": "Leviatan", "hp": 100, "ataque": 50, "defensa": 10, "oro": 100, "exp": 50},
-    }
-    monstruoBase = random.choice(list(monstruos.values()))
-    monstruo = monstruoBase.copy()
-    monstruo["hp"] += int(nivel_mazmorra * 10)
-    monstruo["ataque"] += int(nivel_mazmorra * 3)
-    monstruo["defensa"] += int(nivel_mazmorra * 1.5)
-    monstruo["oro"] += int(nivel_mazmorra * 1.5)
-    monstruo["exp"] += int(nivel_mazmorra * 1.5)
-    return monstruo
+    azar = random.randint(1, 100)
+    if azar <= 35:
+        return Gato(nivel_mazmorra)
+    elif azar <= 70:
+        return Payaso(nivel_mazmorra)
+    elif azar <= 95:
+        return Zombies(nivel_mazmorra)
+    return Leviatan(nivel_mazmorra)
 
 
 def iniciarcombate(heroe, monstruo):
-    print(f"COMBATE INICIADO! {heroe.nombre} VS {monstruo['nombre']} ({monstruo['hp']} HP)")
+    print(f"COMBATE INICIADO! {heroe.nombre} VS {monstruo.nombre} ({monstruo.vida} HP)")
     dano_rec = 0
 
-    while (heroe.vida > 0 and monstruo["hp"] > 0):
+    while (heroe.vida > 0 and monstruo.vida > 0):
         print(f"\n--- Tu turno ({heroe.vida}/{heroe.vida_max} HP) ---")
         especiales = heroe.opciones_especiales()
         print("1. Atacar")
@@ -786,32 +884,40 @@ def iniciarcombate(heroe, monstruo):
         elif opcion == "4":
             if random.randint(1, 100) <= 20:
                 print("Lograste huir del combate exitosamente.")
-                return "huida", monstruo["nombre"], dano_rec
+                return "huida", monstruo.nombre, dano_rec
             print("NO LOGRASTE HUIR DEL COMBATE!!")
         else:
             print("Dato incorrecto. Pierdes turno")
 
-        if monstruo["hp"] <= 0:
-            print(f"\nHas derrotado a {monstruo['nombre']}!")
-            heroe.oro += int(monstruo["oro"])
-            heroe.ganar_exp(int(monstruo["exp"]))
-            print(f"Recompensas obtenidas: +{int(monstruo['oro'])} de oro, +{int(monstruo['exp'])} de experiencia.")
+        if monstruo.vida <= 0:
+            print(f"\nHas derrotado a {monstruo.nombre}!")
+            heroe.oro += int(monstruo.oro)
+            heroe.ganar_exp(int(monstruo.exp))
+            print(f"Recompensas obtenidas: +{int(monstruo.oro)} de oro, +{int(monstruo.exp)} de experiencia.")
             heroe.recuperar_mana()
             if random.randint(1, 100) <= 35:
                 botin = PocionVida()
                 heroe.inventario.append(botin)
-                print(f"[BOTIN] {monstruo['nombre']} dejo caer una '{botin.nombre}'!")
-            return "victoria", monstruo["nombre"], dano_rec
+                print(f"[BOTIN] {monstruo.nombre} dejo caer una '{botin.nombre}'!")
+            return "victoria", monstruo.nombre, dano_rec
 
-        print(f"\n--- Turno del monstruo {monstruo['nombre']} ---")
-        danio_monstruo = max(1, monstruo["ataque"] - heroe.defensa)
-        heroe.vida -= danio_monstruo
-        dano_rec += danio_monstruo
+        print(f"\n--- Turno del monstruo {monstruo.nombre} ---")
 
-        print(f"{monstruo['nombre']} te ha atacado y te infligio {danio_monstruo} de danio. (Tu HP: {max(0, heroe.vida)})(Tu defensa: {max(0, heroe.defensa)})")
+        vida_anterior = heroe.vida
+        if random.randint(1, 100) <= 15:
+            monstruo.habilidad_especial(heroe)
+        else:
+            danio_monstruo = max(1, monstruo.ataque - heroe.defensa)
+            heroe.vida -= danio_monstruo
+            print(f"{monstruo.nombre} te ha atacado y te infligio {vida_anterior - heroe.vida} de danio.")
+
+        dano_rec += vida_anterior - heroe.vida
+        print(f"Tu HP actual: {heroe.vida}")
+        print(f"Tu defensa: {heroe.defensa}")
+
         if heroe.vida <= 0:
-            print(f"\n{heroe.nombre} ha caido en combate por {monstruo['nombre']}... DERROTA!")
-            return "derrota", monstruo["nombre"], dano_rec
+            print(f"\n{heroe.nombre} ha caido en combate por {monstruo.nombre}... DERROTA!")
+            return "derrota", monstruo.nombre, dano_rec
 
 
 class Est_Partida():

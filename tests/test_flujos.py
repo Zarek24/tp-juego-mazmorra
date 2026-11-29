@@ -1,3 +1,4 @@
+from soporte_monstruos import MonstruoPrueba
 import contextlib
 import io
 import unittest
@@ -13,8 +14,8 @@ class FlujosTest(unittest.TestCase):
         self.addCleanup(self.salida.__exit__, None, None, None)
 
     def enemigo(self, hp=5):
-        return {'nombre': 'Prueba', 'hp': hp, 'ataque': 11,
-                'defensa': 0, 'oro': 10, 'exp': 5}
+        return MonstruoPrueba(**{'nombre': 'Prueba', 'hp': hp, 'ataque': 11,
+                'defensa': 0, 'oro': 10, 'exp': 5})
 
     def test_ataque_y_recompensas_todas_las_clases(self):
         for clase in (Guerrero, Picaro, Mago):
@@ -93,3 +94,4 @@ class FlujosTest(unittest.TestCase):
         with patch('builtins.input', return_value='1'):
             partida.usar_item()
         self.assertEqual(partida.estadisticas.items_uso, 1)
+
