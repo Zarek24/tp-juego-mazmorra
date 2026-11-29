@@ -296,7 +296,7 @@ Consultar no guarda ni modifica los datos. Se pueden consultar después de carga
 que los demás CSV. Si falta en un guardado anterior, se puede cargar: los usos
 antiguos figuran como «Sin detalle (guardado anterior)». Los consumos nuevos sí
 conservan su nombre. Una fila corrupta o un héroe inexistente invalida la carga.
-El ranking queda para el siguiente avance.
+El ranking está disponible en la opción 10 del menú principal.
 
 ## Gráficos con Matplotlib
 
@@ -338,3 +338,27 @@ y la presentación: vista general, héroes, ítems, monstruos, mazmorra y contro
 
 Las imágenes antiguas de `docs/uml/` corresponden al Hito 1; usar las nuevas
 imágenes de `docs/uml-actual/` para describir el programa actual.
+
+## Ranking de héroes
+
+La opción **10. Ranking de héroes** muestra una tabla ordenada con Pandas:
+primero victorias de mazmorra, después nivel actual y finalmente oro acumulado
+por exploraciones finalizadas (`total_oro`), de mayor a menor. Una victoria
+significa llegar a la salida; ganar un combate no suma una victoria de mazmorra.
+Los empates mantienen el orden de registro. Se muestra el ID del héroe para
+poder distinguir nombres repetidos: no se agrupan personajes por su nombre.
+
+El ranking pertenece al guardado cargado y sus héroes registrados; no suma otras
+carpetas que podrían ser copias del mismo historial. El oro es la suma de las
+ganancias netas de exploraciones finalizadas, limitadas a cero, que ya registra
+el juego. El nivel refleja el estado actual del personaje. Consultar el ranking
+no cambia el orden del registro ni genera archivos adicionales.
+
+El contador privado `Heroe.__victorias` se consulta mediante una propiedad de
+solo lectura y se almacena en la nueva columna `victorias` de `heroes.csv`.
+Se conserva al renombrar, guardar y cargar. Los CSV anteriores sin esa columna
+se aceptan: el contador se reconstruye únicamente cuando el nombre/clase identifica
+un héroe único y su historial coincide con la cantidad de exploraciones jugadas.
+Si hay ambigüedad (por ejemplo, nombres duplicados o cambiados), se informa al
+cargar y el contador empieza en cero para registrar las nuevas victorias, sin
+atribuir resultados históricos al personaje equivocado.

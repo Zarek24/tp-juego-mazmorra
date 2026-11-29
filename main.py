@@ -34,6 +34,7 @@ class Heroe(ABC):
         self.__items_usados = 0
         self.__consumos = {}
         self.__partidas_jugadas = 0
+        self.__victorias = 0
         self.__total_salas = 0
         self.__total_oro = 0
         self.__ultimo_resultado = "Pendiente de explorar"
@@ -150,6 +151,10 @@ class Heroe(ABC):
 
 
     @property
+    def victorias(self):
+        return self.__victorias
+
+    @property
     def total_salas(self):
         return self.__total_salas
 
@@ -233,7 +238,7 @@ class Heroe(ABC):
             "partidas_jugadas": self.partidas_jugadas,
             "total_salas": self.total_salas, "total_oro": self.total_oro,
             "ultimo_resultado": self.ultimo_resultado,
-            "mana": 0, "mana_max": 0, "critico": 0
+            "mana": 0, "mana_max": 0, "critico": 0, "victorias": self.victorias
         }
 
     def restaurar(self, fila):
@@ -245,6 +250,8 @@ class Heroe(ABC):
             raise ValueError("Nivel o experiencia requerida invalidos.")
         if int(fila["vida_max"]) < 1 or not 0 <= int(fila["vida"]) <= int(fila["vida_max"]):
             raise ValueError("Vida guardada fuera de sus limites.")
+        if not 0 <= int(fila.get("victorias", 0)) <= int(fila["partidas_jugadas"]):
+            raise ValueError("Conteo de victorias invalido.")
         self.vida_max = int(fila["vida_max"])
         self.vida = int(fila["vida"])
         self.ataque = int(fila["ataque"])
@@ -256,12 +263,15 @@ class Heroe(ABC):
         self.__items_usados = int(fila["items_usados"])
         self.__consumos = {}
         self.__partidas_jugadas = int(fila["partidas_jugadas"])
+        self.__victorias = int(fila.get("victorias", 0))
         self.__total_salas = int(fila["total_salas"])
         self.__total_oro = int(fila["total_oro"])
         self.__ultimo_resultado = fila["ultimo_resultado"]
 
     def registrar_fin(self, salas, oro, resultado):
         self.__partidas_jugadas += 1
+        if resultado == "salida":
+            self.__victorias += 1
         self.__total_salas += max(0, salas)
         self.__total_oro += max(0, oro)
         resultados = {"salida": "Victoria (Mazmorra superada)",
@@ -1178,7 +1188,7 @@ class PersistenciaCSV:
             "heroes": ["id_heroe", "nombre", "clase", "vida", "vida_max", "ataque",
                        "defensa", "oro", "nivel", "exp", "exp_necesaria", "items_usados",
                        "partidas_jugadas", "total_salas", "total_oro", "ultimo_resultado",
-                       "mana", "mana_max", "critico"],
+                       "mana", "mana_max", "critico", "victorias"],
             "consumos": ["id_heroe", "nombre", "cantidad"],
             "items": ["id_heroe", "nombre", "tipo", "valor", "consumible"],
             "mazmorras": ["id_mazmorra", "num_salas", "pos_actual", "completada"],
@@ -1211,7 +1221,9 @@ class PersistenciaCSV:
     def leer(self, nombre):
         tabla = pd.read_csv(self.__carpeta + "/" + nombre + ".csv",
                             dtype=str, keep_default_na=False)
-        if list(tabla.columns) != self.__columnas[nombre]:
+        columnas = self.__columnas[nombre]
+        anterior = nombre == "heroes" and list(tabla.columns) == columnas[:-1]
+        if list(tabla.columns) != columnas and not anterior:
             raise ValueError("Columnas incorrectas en " + nombre + ".csv")
         filas = []
         for indice in tabla.index:
@@ -1460,6 +1472,18 @@ class Partida:
             if ident < 1 or ident in heroes:
                 raise ValueError("Identificador de heroe invalido.")
             heroe = tipos[fila["clase"]](fila["nombre"])
+            if "victorias" not in fila:
+                fila = fila.copy()
+                iguales = [f for f in datos["heroes"]
+                           if (f["nombre"], f["clase"]) == (fila["nombre"], fila["clase"])]
+                historial = [f for f in datos["partidas"] if int(f["id_partida"]) > 0
+                             and (f["heroe"], f["clase"]) == (fila["nombre"], fila["clase"])]
+                if len(iguales) == 1 and len(historial) == int(fila["partidas_jugadas"]):
+                    fila["victorias"] = sum(f["resultado"] == "salida" for f in historial)
+                else:
+                    fila["victorias"] = 0
+                    print("Guardado antiguo: no se pueden atribuir las victorias previas de "
+                          + fila["nombre"] + "; se contaran las nuevas.")
             heroe.restaurar(fila)
             heroes[ident] = heroe
             gestor.agregar_heroe(heroe)
@@ -1570,7 +1594,8 @@ class Partida:
             opcion = pedir_opcion([
                 'Jugar', 'Reportes de heroes (Historial)', 'Salir', 'Historial de exploraciones',
                 'Guardar partida con nombre', 'Continuar partida', 'Elegir partida guardada',
-                'Reportes estadisticos (Pandas)', 'Graficos (Matplotlib)'
+                'Reportes estadisticos (Pandas)', 'Graficos (Matplotlib)',
+                'Ranking de heroes'
             ])
 
             if opcion == "1":
@@ -1604,6 +1629,8 @@ class Partida:
                 self.ver_reportes()
             elif opcion == "9":
                 self.ver_graficos()
+            elif opcion == "10":
+                self.ver_ranking()
             elif opcion == "3":
                 if not self.gestor.heroes and not self.exploraciones and self.mazmorra is None:
                     print("\nSaliendo del juego...")
@@ -1669,6 +1696,24 @@ class Partida:
             else:
                 print("Opcion invalida.")
 
+
+    def tabla_ranking(self):
+        filas = [{"id_heroe": ident, "heroe": h.nombre, "clase": h.rol,
+                  "victorias": h.victorias, "nivel": h.nivel, "oro_acumulado": h.total_oro}
+                 for ident, h in enumerate(self.gestor.heroes, 1)]
+        tabla = pd.DataFrame(filas, columns=["id_heroe", "heroe", "clase", "victorias",
+                                            "nivel", "oro_acumulado"])
+        tabla = tabla.sort_values(["victorias", "nivel", "oro_acumulado"],
+                                  ascending=False, kind="stable").reset_index(drop=True)
+        tabla.insert(0, "puesto", range(1, len(tabla) + 1))
+        return tabla
+
+    def ver_ranking(self):
+        print("\n--- RANKING DE HEROES DEL GUARDADO ACTUAL ---")
+        print("Orden: victorias de mazmorra, nivel y oro acumulado (de mayor a menor).")
+        print("Los empates conservan el orden de registro. La columna ID distingue homonimos.")
+        tabla = self.tabla_ranking()
+        print("No hay heroes registrados." if tabla.empty else tabla.to_string(index=False))
 
     def tablas_reportes(self):
         partidas, eventos, consumos = [], [], []
