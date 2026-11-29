@@ -12,7 +12,7 @@ python main.py
 ```
 
 En Windows, la activación del entorno es `.venv\Scripts\activate`.
-Ejecutar desde la misma carpeta para encontrar los CSV guardados.
+Ejecutar desde la misma carpeta del proyecto para encontrar `saves/`.
 
 ## Encapsulamiento
 
@@ -163,14 +163,16 @@ consumible, métricas agregadas, ranking, gráficos y salas con efectos polimór
 
 ## Guardado y carga con Pandas
 
-- Al iniciar se cargan los datos guardados, si existen.
-- Menú principal: **5 Guardar**, **6 Continuar**, **7 Cargar**.
+- Al iniciar, elegir **7** para seleccionar un guardado de `saves/`.
+  La migración de los antiguos CSV de la raíz se realiza automáticamente una vez.
+- Menú principal: **5 Guardar con nombre**, **6 Continuar**, **7 Elegir guardado**.
 - Preparación: **7 Guardar y volver**.
 - Exploración: **6 Guardar y volver** conserva una incursión sin finalizarla.
 - Salir por la opción 3 guarda antes de cerrar. Cerrar la terminal a la fuerza
   no garantiza conservar lo que se hizo desde el último guardado.
-- Solo hay una partida activa por carpeta. Para otra partida independiente,
-  usar otra carpeta con sus propios CSV.
+- Cada carpeta de `saves/` es un guardado independiente. Al elegir Jugar se
+  propone el siguiente nombre libre: partida1, partida2, etc. Solo hay una
+  incursión activa dentro de cada guardado.
 
 Se guardan los héroes, atributos de cada subclase, inventarios, mejoras ya
 aplicadas, mazmorras de exploraciones anteriores y la actual, salas visitadas,
@@ -180,7 +182,8 @@ de batalla. Continuar no regenera la mazmorra ni duplica experiencia o equipo.
 
 Los archivos generados son `heroes.csv`, `items.csv`, `mazmorras.csv`,
 `salas.csv`, `rutas.csv`, `partidas.csv`, `eventos.csv`, `clases.csv` y
-`control.csv`. Copiar todos juntos para trasladar el progreso. No cambiar sus
+`control.csv`. Se almacenan dentro de la carpeta del guardado seleccionado;
+copiar esa carpeta completa para trasladar el progreso. No cambiar sus
 cabeceras o relaciones a mano. `partidas.csv` reserva el ID 0 para la fotografía
 del reporte actual; los IDs mayores que 0 son exploraciones finalizadas.
 Esa fila 0 no debe sumarse otra vez como una partida terminada al calcular
@@ -211,3 +214,48 @@ asegurar por sí solos qué otros temas se vieron en clase. No se utiliza JSON,
 SQLite, reflexión con `hasattr` ni manejo de `KeyboardInterrupt`.
 
 Pruebas: `python -m unittest discover -s tests -v`.
+
+
+## Carpetas de guardado
+
+```text
+saves/
+  partida1/
+    heroes.csv
+    items.csv
+    mazmorras.csv
+    salas.csv
+    rutas.csv
+    partidas.csv
+    eventos.csv
+    clases.csv
+    control.csv
+  partida2/
+    ...sus propios CSV...
+```
+
+La opción 5 permite indicar un nombre (letras, números, guion y guion bajo).
+Enter conserva el nombre propuesto. Si se elige otra carpeta ya existente,
+el juego pide confirmar antes de sobrescribirla. La opción 7 muestra los
+guardados disponibles; cargar uno sustituye el estado de la sesión, no mezcla
+los héroes de dos carpetas. Si hay una incursión en curso, se pide confirmar.
+
+Salir por el menú y guardar desde la exploración utilizan la carpeta actual.
+Salir sin iniciar o cargar una partida no crea un guardado vacío ni pisa uno
+existente. Cada carpeta contiene una fotografía completa del registro de
+héroes, historial y partida activa de esa sesión; no equivale necesariamente
+a un único héroe o una única incursión.
+
+Si se encuentran los antiguos CSV junto a main.py y no existe un control.csv
+en saves/partida1, al iniciar se leen y validan. Primero se escribe una copia
+en saves/partida1 y luego se trasladan los originales a
+saves/_respaldo_anterior. El respaldo conserva los bytes originales y no
+aparece entre las partidas cargables. Si falla el traslado, la copia migrada
+sigue disponible y el juego informa que quedaron archivos originales por mover.
+Nunca se sustituye una partida1 que ya tenga su control.csv.
+
+Para crear, listar y mover carpetas se añadió `os`, de la biblioteca estándar:
+`os.makedirs`, `os.listdir`, `os.rename` y consultas de rutas con `os.path`.
+Estas operaciones de carpetas no están ejemplificadas en los PDF recibidos.
+No requieren instalar otra dependencia, pero debe verificarse su uso frente
+al criterio del docente sobre contenidos del curso.

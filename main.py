@@ -1,4 +1,5 @@
 import random
+import os
 import pandas as pd
 from abc import ABC, abstractmethod
 
@@ -1189,7 +1190,16 @@ class PersistenciaCSV:
                         "oro_inicial", "usos_iniciales"]
         }
 
+    @property
+    def carpeta(self):
+        return self.__carpeta
+
+    @property
+    def archivos(self):
+        return tuple(self.__columnas)
+
     def guardar(self, datos):
+        os.makedirs(self.__carpeta, exist_ok=True)
         for nombre in self.__columnas:
             tabla = pd.DataFrame(datos[nombre], columns=self.__columnas[nombre])
             tabla.to_csv(self.__carpeta + "/" + nombre + ".csv", index=False)
@@ -1221,14 +1231,15 @@ class PersistenciaCSV:
         return datos
 
 class Partida:
-    def __init__(self, carpeta="."):
+    def __init__(self, carpeta=None, raiz="saves"):
         self.__heroe = None
         self.__mazmorra = None
         self.__dificultad = ""
         self.__estadisticas = Est_Partida()
         self.__gestor = GestionHeroes()
         self.__exploraciones = []
-        self.__archivos = PersistenciaCSV(carpeta)
+        self.__raiz_saves = raiz
+        self.__archivos = PersistenciaCSV(carpeta if carpeta is not None else raiz + "/partida1")
         self.__en_curso = False
         self.__oro_inicial = 0
         self.__usos_iniciales = 0
@@ -1252,6 +1263,107 @@ class Partida:
     @property
     def exploraciones(self):
         return self.__exploraciones
+
+    @property
+    def carpeta_guardado(self):
+        return self.__archivos.carpeta
+
+    def nuevo_guardado(self):
+        numero = 1
+        while os.path.exists(self.__raiz_saves + "/partida" + str(numero)):
+            numero += 1
+        self.__archivos = PersistenciaCSV(self.__raiz_saves + "/partida" + str(numero))
+
+    def guardar_como(self):
+        if not self.gestor.heroes and not self.exploraciones and self.mazmorra is None:
+            print("No hay una partida para guardar. Elige Jugar o carga una existente.")
+            return False
+        actual = os.path.basename(self.carpeta_guardado) or "partida1"
+        nombre = input(f"Nombre del guardado (Enter: {actual}): ").strip()
+        if not nombre:
+            nombre = actual
+        if nombre.startswith("_respaldo"):
+            print("Ese nombre esta reservado para respaldos.")
+            return False
+        for caracter in nombre:
+            if not caracter.isalnum() and caracter not in "_-":
+                print("Usa letras, numeros, guion o guion bajo para el nombre.")
+                return False
+        destino = self.__raiz_saves + "/" + nombre
+        if destino != self.carpeta_guardado and os.path.exists(destino):
+            respuesta = input("Ese guardado ya existe. Sobrescribir? (s/n): ").strip().lower()
+            if respuesta != "s":
+                print("Guardado cancelado.")
+                return False
+        anterior = self.__archivos
+        self.__archivos = PersistenciaCSV(destino)
+        if self.guardar():
+            return True
+        self.__archivos = anterior
+        return False
+
+    def elegir_carga(self):
+        if not os.path.isdir(self.__raiz_saves):
+            print("No hay partidas guardadas todavia.")
+            return False
+        nombres = []
+        for nombre in sorted(os.listdir(self.__raiz_saves)):
+            carpeta = self.__raiz_saves + "/" + nombre
+            if (not nombre.startswith("_respaldo") and os.path.isdir(carpeta)
+                    and os.path.isfile(carpeta + "/control.csv")):
+                nombres.append(nombre)
+        if not nombres:
+            print("No hay partidas guardadas todavia.")
+            return False
+        print("\n--- PARTIDAS GUARDADAS ---")
+        for numero, nombre in enumerate(nombres, 1):
+            print(f"{numero}. {nombre}")
+        print("0. Cancelar")
+        opcion = input("Selecciona una partida: ").strip()
+        if opcion == "0":
+            return False
+        if not opcion.isdigit() or not 1 <= int(opcion) <= len(nombres):
+            print("Opcion invalida.")
+            return False
+        if self.__en_curso:
+            respuesta = input("Cargar reemplazara el progreso actual. Continuar? (s/n): ").strip().lower()
+            if respuesta != "s":
+                return False
+        anterior = self.__archivos
+        self.__archivos = PersistenciaCSV(self.__raiz_saves + "/" + nombres[int(opcion) - 1])
+        if self.cargar():
+            return True
+        self.__archivos = anterior
+        return False
+
+    def migrar_antiguo(self, carpeta="."):
+        destino = self.__raiz_saves + "/partida1"
+        if (not os.path.isfile(carpeta + "/control.csv")
+                or os.path.exists(destino + "/control.csv")):
+            return False
+        anterior = self.__archivos
+        antiguo = PersistenciaCSV(carpeta)
+        self.__archivos = antiguo
+        if not self.cargar():
+            self.__archivos = anterior
+            return False
+        self.__archivos = PersistenciaCSV(destino)
+        if not self.guardar():
+            self.__archivos = antiguo
+            return False
+        respaldo = self.__raiz_saves + "/_respaldo_anterior"
+        numero = 1
+        while os.path.exists(respaldo):
+            respaldo = self.__raiz_saves + "/_respaldo_anterior" + str(numero)
+            numero += 1
+        try:
+            os.makedirs(respaldo)
+            for nombre in antiguo.archivos:
+                os.rename(carpeta + "/" + nombre + ".csv", respaldo + "/" + nombre + ".csv")
+        except OSError:
+            print("La partida se copio, pero no se pudieron mover todos los CSV originales al respaldo.")
+        print("Guardado anterior migrado a " + destino)
+        return True
 
     def guardar(self):
         if self.__en_curso:
@@ -1310,7 +1422,7 @@ class Partida:
         except OSError:
             print("No se pudieron guardar los CSV. Revisa la carpeta y sus permisos.")
             return False
-        print("Partida e historial guardados en CSV.")
+        print("Partida e historial guardados en " + self.carpeta_guardado)
         return True
 
     def cargar(self):
@@ -1434,19 +1546,22 @@ class Partida:
             print("\n==============================================")
             print("||          Las criptas de Aurora             ||")
             print("================================================")
+            if self.heroe is not None:
+                print("Guardado actual: " + os.path.basename(self.carpeta_guardado))
             print("1. Jugar")
             print("2. Reportes de heroes (Historial)")
             print("3. Salir")
             print("4. Historial de exploraciones")
-            print("5. Guardar partida")
+            print("5. Guardar partida con nombre")
             print("6. Continuar partida")
-            print("7. Cargar ultima partida guardada")
+            print("7. Elegir partida guardada")
             opcion = input("Ingrese una opcion (1-7): ").strip()
 
             if opcion == "1":
                 if self.__en_curso:
                     print("Primero continua o finaliza la exploracion pendiente.")
                     continue
+                self.nuevo_guardado()
                 self.crear_personaje()
 
                 print("\nElija su dificultad:")
@@ -1465,12 +1580,15 @@ class Partida:
                 self.ver_historial()
 
             elif opcion == "5":
-                self.guardar()
+                self.guardar_como()
             elif opcion == "6":
                 self.continuar()
             elif opcion == "7":
-                self.cargar()
+                self.elegir_carga()
             elif opcion == "3":
+                if not self.gestor.heroes and not self.exploraciones and self.mazmorra is None:
+                    print("\nSaliendo del juego...")
+                    break
                 if self.guardar():
                     print("\nSaliendo del juego...")
                     break
@@ -1766,5 +1884,5 @@ class Partida:
 
 if __name__ == "__main__":
     juego = Partida()
-    juego.cargar()
+    juego.migrar_antiguo()
     juego.menu()

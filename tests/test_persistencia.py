@@ -190,8 +190,10 @@ class PersistenciaTest(unittest.TestCase):
         self.assertTrue(otra.cargar())
         self.assertEqual(otra.heroe.nombre, partida.heroe.nombre)
 
-    def test_guardar_sin_carpeta_informa_error(self):
-        partida = Partida(self.carpeta+'/no_existe')
+    def test_guardar_en_archivo_informa_error(self):
+        ruta = Path(self.carpeta, 'es_un_archivo')
+        ruta.write_text('No es una carpeta')
+        partida = Partida(str(ruta))
         self.assertFalse(partida.guardar())
 
     def test_pausa_y_continuacion_no_duplican_oro_o_consumibles(self):

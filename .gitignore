@@ -11,3 +11,5 @@ __pycache__/
 /eventos.csv
 /clases.csv
 /control.csv
+
+/saves/
