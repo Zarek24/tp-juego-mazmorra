@@ -1005,7 +1005,7 @@ class Payaso(Monstruo):
 
     def habilidad_especial(self, heroe):
         print("Payaso utiliza el GLOBO ROJO!")
-        self.golpear(heroe, 4)
+        self.golpear(heroe, 2)
 
 
 class Zombies(Monstruo):
